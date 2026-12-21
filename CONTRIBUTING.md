@@ -13,7 +13,7 @@ python -m pip install -e '.[test]'
 python -m playwright install --only-shell chromium
 ```
 
-Run the following commands from the repository root. The same five gates run in [the validation workflow](.github/workflows/validate.yml). All checks after dependency installation use local data. The browser test uses Chromium in offline mode and can also use installed Chrome when the Playwright executable is absent.
+Run these checks from the repository root. The commands below split the tests into groups so you can rerun one group at a time. All checks after dependency installation use local data. The browser tests run offline in Chromium and can use installed Chrome if the Playwright executable is missing.
 
 ```sh
 python -m ruff check .
@@ -23,7 +23,9 @@ python -m pytest -q tests/test_scoring.py tests/test_insights.py
 python -m pytest -q tests/test_pipeline.py tests/test_reports.py tests/test_examples.py tests/test_insight_reports.py tests/test_scheduler.py tests/test_portability.py
 ```
 
-Use `python -m pytest -q` to run all tests together. Test cases live outside the distributable skill. Keep records in tests synthetic, label fixture runs, and never add user reports, external services or real credentials. A fixture exercises scheduling and data processing only.
+Use `python -m pytest -q` to run all tests together. The [validation workflow](.github/workflows/validate.yml) runs both Ruff checks and uses `python -m pytest -q -n 2 --dist=worksteal --durations=10` to split the full suite between two workers on each OS. If the macOS job stays queued, use **Run workflow** to select another macOS runner for a manual run.
+
+Test cases live outside the distributable skill. Keep records in tests synthetic, label fixture runs, and never add user reports, external services or real credentials. A fixture exercises scheduling and data processing only.
 
 ## Distribution checks
 
