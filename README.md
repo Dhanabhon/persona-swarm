@@ -2,25 +2,40 @@
 
 # Persona Swarm
 
-A multi-agent product evaluation skill that simulates diverse personas to assess usability, purchasing decisions, brand alignment, and customer experience.
+[![Persona Swarm version](https://img.shields.io/github/v/tag/Dhanabhon/persona-swarm?sort=semver&label=version&color=097161)](https://github.com/Dhanabhon/persona-swarm/releases)
 
-[![Persona Swarm version](https://img.shields.io/github/v/tag/Dhanabhon/persona-swarm?sort=semver&label=version&color=097161)](https://github.com/Dhanabhon/persona-swarm/releases) · English and Thai reports · Python 3.11+ · MIT
+Persona Swarm is a skill for reviewing a product with AI agents. Give it a task and a screenshot or transcript. Each agent takes on a different persona and reviews the material independently. The report shows where the agents disagree and which details led to each decision.
+
+In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day trial. A buyer might ask, "When will I be charged?" Someone who already uses the app might ask, "If I lose my phone, can I get my journal back?"
 
 ## Install with npx
 
-Run from your product project with Node.js, npx and Python 3.11+ available. Choose your client and project scope when prompted.
+You'll need Node.js with npx and Python 3.11 or later. Run this command in the project you want to review.
 
 ```sh
 npx skills add Dhanabhon/persona-swarm --skill persona-swarm
 ```
 
-For Codex and other clients using the shared skills directory, run the following once. For Claude Code substitute `.claude` for `.agents`. The Python helpers run locally with two direct dependencies.
+Choose your client and install the skill for this project. The examples use the shared `.agents` directory. For Claude Code, use `.claude` in place of `.agents` in both Python commands.
+
+Run setup once per project. It creates a virtual environment in `.persona-swarm/.venv` and installs the two Python dependencies.
 
 ```sh
 python .agents/skills/persona-swarm/scripts/setup_runtime.py --project .
 ```
 
-Activate with `source .persona-swarm/.venv/bin/activate` on macOS or Linux, or `.\.persona-swarm\.venv\Scripts\Activate.ps1` in Windows PowerShell. Run `python .agents/skills/persona-swarm/scripts/doctor.py --project .`. Open the product project in your agent and ask it to use Persona Swarm to initialize a review. Supply a task, a success criterion and sanitized evidence before requesting a run.
+Activate the environment, then run `doctor.py` to check the installation.
+
+| Shell | Activation command |
+|---|---|
+| Bash or Zsh on macOS and Linux | `source .persona-swarm/.venv/bin/activate` |
+| PowerShell on Windows | `.\.persona-swarm\.venv\Scripts\Activate.ps1` |
+
+```sh
+python .agents/skills/persona-swarm/scripts/doctor.py --project .
+```
+
+If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
 [Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.1.0)
 
@@ -28,11 +43,11 @@ Activate with `source .persona-swarm/.venv/bin/activate` on macOS or Linux, or `
 
 [Codex](docs/platforms/codex.md) · [Claude Code](docs/platforms/claude-code.md) · [Gemini CLI](docs/platforms/gemini-cli.md) · [Cursor](docs/platforms/cursor.md) · [OpenCode](docs/platforms/opencode.md) · [GitHub Copilot](docs/platforms/github-copilot.md) · [Antigravity](docs/platforms/antigravity.md) · [Windsurf](docs/platforms/windsurf.md) · [Cline](docs/platforms/cline.md) · [Roo Code (legacy)](docs/platforms/roo-code.md)
 
-Codex has completed a native run with 100 independent reviewers. Installation checks for all ten targets exercise the package and Python helpers. Independent dispatch depends on the tools and permissions in your active session.
+The installation and Python checks passed for all ten clients. In the [Leaflet test](docs/acceptance.md#native-swarm-result), Codex ran 100 independent reviewers in 35 batches. The other nine clients still need a live test with subagents. Check whether your session allows them.
 
 ## First evaluation
 
-Start in this repository. These POSIX commands create a temporary product project and install the self-contained skill there. Use a Codex environment with native subagents for independent evaluations. The helpers never call a model or require an API key.
+You can try Pocket Pages without installing anything in your own project. Start in a local clone of this repository and run the commands below in a POSIX shell. They create a temporary project with the skill, the demo briefs and two screen transcripts. You can skip the npx step.
 
 ```sh
 python3.11 -m venv .venv
@@ -43,69 +58,77 @@ python install.py --project "$PROJECT" --example mobile-app
 printf 'Open this project in Codex: %s\nPython: %s\n' "$PROJECT" "$VIRTUAL_ENV/bin/python"
 ```
 
-Open the printed project directory in Codex. Use the printed Python interpreter if the session does not inherit your environment. The demo includes sanitized briefs, two fictional screen transcripts, and one decision shared by Buyer, Customer and Brand. Send this prompt **in Codex**.
+Open the printed project path in Codex. If Codex can't find the dependencies, give it the Python path printed on the next line.
+
+The Buyer, Customer and Brand agents each read version A of the app's screens. Only the Brand agent sees the brand brief. Send this prompt in a Codex session with subagents enabled.
 
 ```text
 $persona-swarm full --evidence A.md --language en
 Use three independent native agents. Review the supplied screens only.
 ```
 
-Follow the returned links to `REPORT.md` and `DASHBOARD.html`. The dashboard opens from the filesystem in a browser without a server. To reopen the latest completed report **in a terminal** with the same variables, run
+Read the findings in `REPORT.md` or open `DASHBOARD.html` in your browser. The dashboard works without a web server. To rebuild the latest report from saved results, run this command in the same terminal.
 
 ```sh
 python "$PROJECT/.agents/skills/persona-swarm/scripts/generate_report.py" --project "$PROJECT"
 ```
 
-The helper prints the output directory and exported filenames. Codex understands the dollar-prefixed prompts. Python manages local data and waits for actual worker responses during evaluations. Running a Python evaluation command alone opens a queue.
+The script prints the output directory and filenames. The Python helpers manage local files and queue work without calling a model or using an API key. Codex starts the agents and collects their responses.
 
-For your own product, run `python install.py --project "/path/to/product"` with an existing directory, open that project in Codex, then ask for `$persona-swarm init`. The installer refuses to replace an existing skill. Provide safe, current evidence and a decision before evaluating. [Installation and first retest](docs/getting-started.md) explains the full workflow.
+To use this checkout with your own project, run `python install.py --project "/path/to/product"` from the repository root. The installer won't overwrite an existing skill. Open the target project in Codex and send `$persona-swarm init`. The [walkthrough](docs/getting-started.md) shows how to define a decision, share evidence and retest a change.
 
 ## Evaluation size
 
 | Mode | Default personas | Example |
 |---|---:|---|
-| Quick | 3 | `$persona-swarm quick` |
+| Quick | Up to 3 | `$persona-swarm quick` |
 | Standard | 10 | `$persona-swarm standard` |
 | Full | 30 | `$persona-swarm full` |
 | Deep | 50 | `$persona-swarm deep` |
 | Swarm | 100 | `$persona-swarm swarm` |
-| Custom | 1–100 | `$persona-swarm custom --agents 24` |
+| Custom | 1 to 100 | `$persona-swarm custom --agents 24` |
 
-Full honors an existing project's explicit profile counts. For instance the mobile demo defines three reviewers. Other sized modes use explicit counts as role weights. The quick and focused commands retain their own eligibility rules. The default concurrent ceiling is six, bounded by available runtime slots. One independent worker handles each eligible profile and all its assigned tasks. Never count Brand as customer feedback.
+If you set a count for each role, `full` uses those counts exactly. That's why [Pocket Pages](examples/mobile-app/config.yaml) uses just three reviewers for a full review, one each for Buyer, Customer and Brand. The `standard`, `deep` and `swarm` modes use the same counts as weights to distribute their fixed totals across roles.
 
-The operator can pause, inspect, and resume a run by ID. Automatic checkpoints preserve active and completed assignments. Use an optional admission budget such as `--token-budget 250000`. Estimated charges are not a provider billing guarantee. The dashboard exposes distinct profiles, batch progress, majority and minority outcomes, opposing evidence and how often new findings appear. [Cohorts and budgeting](docs/configuration.md#cohort-planning) explains how each number is derived.
+`quick` prioritizes Buyer, Customer and Brand. The `pricing`, `ux` and `brand` commands select roles for the task. Each agent handles all the tasks for one persona. By default, Persona Swarm runs up to six agents at a time, depending on how many slots your session has.
+
+Use the run ID to check progress, pause new assignments or resume a review. Persona Swarm saves active and completed assignments at each checkpoint. To set a local budget, add `--token-budget 250000` to your prompt. Your provider's bill may differ from the estimate.
+
+The dashboard tracks distinct personas and batch progress. You can compare majority and minority decisions, inspect conflicting evidence and see how often agents find new issues. [Cohorts and budgeting](docs/configuration.md#cohort-planning) explains the calculations.
 
 ## Prompt guide
 
-Replace sample paths and run IDs with the ones in the selected project.
+Send these prompts to Codex. Use your own file paths and run IDs.
 
 | English | ไทย |
 |---|---|
-| `$persona-swarm doctor` Check this environment and available worker slots. | `$persona-swarm doctor` ตรวจสภาพแวดล้อมและจำนวนผู้ประเมินที่เปิดพร้อมกันได้ |
-| `$persona-swarm init --preset mobile-app` Prepare my journal project. | `$persona-swarm init --preset mobile-app` ตั้งค่าแอปบันทึกของฉัน |
-| `$persona-swarm generate` Prepare the configured cohort. | `$persona-swarm generate` สร้างกลุ่มผู้ประเมินตามที่ตั้งไว้ |
-| `$persona-swarm quick --evidence A.md` Can I choose a plan? | `$persona-swarm quick --evidence A.md` ช่วยดูว่าฉันเลือกแผนได้ไหม |
-| `$persona-swarm full --preset mobile-app --language en --evidence A.md` Review every configured task. | `$persona-swarm full --preset mobile-app --language th --evidence A.md` ประเมินทุกภารกิจตามที่ตั้งไว้ |
-| `$persona-swarm standard --evidence A.md` Cover ten profiles. | `$persona-swarm standard --evidence A.md` ประเมินสิบโปรไฟล์ |
-| `$persona-swarm deep --evidence A.md` Review with fifty profiles. | `$persona-swarm deep --evidence A.md` ตรวจเชิงลึกด้วยห้าสิบโปรไฟล์ |
-| `$persona-swarm swarm --evidence A.md` Run the full hundred. | `$persona-swarm swarm --evidence A.md` ประเมินหนึ่งร้อยโปรไฟล์ |
-| `$persona-swarm custom --agents 24 --evidence A.md` Select 24 profiles. | `$persona-swarm custom --agents 24 --evidence A.md` ใช้ผู้ประเมิน 24 คน |
-| `$persona-swarm checkpoint --run ID` Check progress. | `$persona-swarm checkpoint --run ID` ตรวจความคืบหน้า |
-| `$persona-swarm pause --run ID --reason "Review"` Pause new work. | `$persona-swarm pause --run ID --reason "ตรวจผล"` พักการจ่ายงาน |
-| `$persona-swarm resume --run ID` Continue pending work. | `$persona-swarm resume --run ID` ทำงานที่ค้างต่อ |
-| `$persona-swarm pricing --evidence offers.json` Compare one year for eight people. | `$persona-swarm pricing --evidence offers.json` เทียบค่าใช้จ่ายหนึ่งปีสำหรับแปดคน |
-| `$persona-swarm ux --scenario onboarding --evidence A.md` Check first use. | `$persona-swarm ux --scenario onboarding --evidence A.md` ตรวจขั้นตอนเริ่มใช้งาน |
-| `$persona-swarm brand --evidence A.md` Check our promise against visible defaults. | `$persona-swarm brand --evidence A.md` เทียบค่าเริ่มต้นกับคำสัญญาแบรนด์ |
-| `$persona-swarm retest --baseline 2026-12-21_001 --evidence B.md --product-version B` Reuse the original tasks. | `$persona-swarm retest --baseline 2026-12-21_001 --evidence B.md --product-version B` ทดสอบรุ่นใหม่ด้วยโจทย์เดิม |
-| `$persona-swarm compare 2026-12-21_001 2026-12-22_001` Show only supported changes. | `$persona-swarm compare 2026-12-21_001 2026-12-22_001` สรุปสิ่งที่เปลี่ยนพร้อมหลักฐาน |
-| `$persona-swarm report --run 2026-12-21_001` Rebuild my exports offline. | `$persona-swarm report --run 2026-12-21_001` สร้างรายงานเดิมอีกครั้งแบบออฟไลน์ |
+| `$persona-swarm doctor` Check the setup and see how many agents can run at once. | `$persona-swarm doctor` ตรวจการตั้งค่าและดูว่ารันเอเจนต์พร้อมกันได้กี่ตัว |
+| `$persona-swarm init --preset mobile-app` Set up the journal app for review. | `$persona-swarm init --preset mobile-app` ตั้งค่าโปรเจกต์แอปบันทึกเพื่อเริ่มประเมิน |
+| `$persona-swarm generate` Preview the personas for this review. | `$persona-swarm generate` ดูโปรไฟล์ผู้ประเมินจำลองก่อนเริ่มงาน |
+| `$persona-swarm quick --evidence A.md` Do I have enough information to choose a plan? | `$persona-swarm quick --evidence A.md` ข้อมูลบนหน้าจอเพียงพอให้เลือกแพ็กเกจไหม |
+| `$persona-swarm full --preset mobile-app --language en --evidence A.md` Review all the tasks in the project. | `$persona-swarm full --preset mobile-app --language th --evidence A.md` ประเมินทุกงานที่กำหนดไว้ในโปรเจกต์ |
+| `$persona-swarm standard --evidence A.md` Use 10 personas. | `$persona-swarm standard --evidence A.md` ใช้ผู้ประเมินจำลอง 10 ราย |
+| `$persona-swarm deep --evidence A.md` Use 50 personas. | `$persona-swarm deep --evidence A.md` ใช้ผู้ประเมินจำลอง 50 ราย |
+| `$persona-swarm swarm --evidence A.md` Use 100 personas. | `$persona-swarm swarm --evidence A.md` ใช้ผู้ประเมินจำลอง 100 ราย |
+| `$persona-swarm custom --agents 24 --evidence A.md` Use 24 personas. | `$persona-swarm custom --agents 24 --evidence A.md` ใช้ผู้ประเมินจำลอง 24 ราย |
+| `$persona-swarm checkpoint --run ID` Which reviews are still running? | `$persona-swarm checkpoint --run ID` ดูว่างานไหนยังทำอยู่ |
+| `$persona-swarm pause --run ID --reason "Review"` Pause new assignments while active agents finish. | `$persona-swarm pause --run ID --reason "ตรวจผล"` พักงานใหม่และปล่อยให้งานที่เริ่มแล้วทำต่อจนเสร็จ |
+| `$persona-swarm resume --run ID` Pick up where the review left off. | `$persona-swarm resume --run ID` ทำงานที่เหลือต่อจากจุดที่พักไว้ |
+| `$persona-swarm pricing --evidence offers.json` What would each plan cost a team of eight for a year? | `$persona-swarm pricing --evidence offers.json` ถ้าใช้กัน 8 คน แต่ละแพ็กเกจจะตกปีละเท่าไร |
+| `$persona-swarm ux --scenario onboarding --evidence A.md` Where might a new user get stuck? | `$persona-swarm ux --scenario onboarding --evidence A.md` ผู้ใช้ใหม่อาจติดขัดตรงไหน |
+| `$persona-swarm brand --evidence A.md` Do the default settings match what we promise users? | `$persona-swarm brand --evidence A.md` ค่าเริ่มต้นตรงกับที่แบรนด์สัญญาไว้ไหม |
+| `$persona-swarm retest --baseline 2026-12-21_001 --evidence B.md --product-version B` Repeat the original tasks on version B. | `$persona-swarm retest --baseline 2026-12-21_001 --evidence B.md --product-version B` ทดสอบเวอร์ชัน B ด้วยโจทย์เดิม |
+| `$persona-swarm compare 2026-12-21_001 2026-12-22_001` Which changes can we verify from the two reviews? | `$persona-swarm compare 2026-12-21_001 2026-12-22_001` สองรอบนี้มีอะไรเปลี่ยนไปบ้าง ขอหลักฐานประกอบด้วย |
+| `$persona-swarm report --run 2026-12-21_001` Rebuild the reports offline from saved results. | `$persona-swarm report --run 2026-12-21_001` สร้างรายงานแบบออฟไลน์จากผลเดิม |
 
 ## Applying the results
 
-Use a simulated decision to prioritize what to test with people. A verdict covers the evaluated tasks and supplied evidence. Agents cannot establish conversion rates, sales, compliance or actual customer demand. Brand evaluates a promise separately from customer opinion. A transcript cannot demonstrate a working restore, a completed payment or keyboard accessibility.
+Use the report to decide what to test with people. A transcript can tell you whether Pocket Pages explains where it stores a backup. To find out whether you can recover a journal, you need to try restoring one. Payments and keyboard navigation also need hands-on testing.
 
-- [Configure a preset, privacy and retention](docs/configuration.md). Edit project YAML. The ignored local folder retains redacted run snapshots even when exports are disabled. To remove a run, select its specific folder and any dependent comparison exports for deletion after review.
-- [Add roles and scenarios](docs/custom-personas.md). Create Markdown files under the target's `.persona-swarm/custom/` and reference their slugs in the configuration.
-- [Understand evidence, scoring and regression](docs/evaluation-methodology.md). Inspect coverage, disagreements and retest criteria before acting on the average.
-- Try the [100-person Leaflet review](examples/landing-page/README.md), [mobile journal](examples/mobile-app/README.md), [subscription offers](examples/saas/README.md) or [store experiment](examples/e-commerce/README.md).
-- See [local and CI tests](CONTRIBUTING.md), the [acceptance record](docs/acceptance.md) and [changes](CHANGELOG.md).
+Each verdict covers only the tasks and evidence you supplied. The Brand agent checks the product against its promises. Keep that assessment separate from customer feedback. Simulated decisions can't establish market demand, predict sales or conversion rates, or prove compliance.
+
+- [Configure presets, privacy and retention](docs/configuration.md) in `.persona-swarm/config.yaml`. Even with exports off, the ignored `.persona-swarm/` folder keeps redacted snapshots. To remove a run, review its folder and any comparisons that include it before deleting them.
+- [Add roles and scenarios](docs/custom-personas.md) as Markdown files under `.persona-swarm/custom/` and list their slugs in the configuration.
+- [Read the scoring guide](docs/evaluation-methodology.md) to check coverage, disagreements and retest criteria before you rely on the average.
+- Try the [Leaflet review with 100 personas](examples/landing-page/README.md), [mobile journal](examples/mobile-app/README.md), [subscription offers](examples/saas/README.md) or [store experiment](examples/e-commerce/README.md).
+- See [local and CI tests](CONTRIBUTING.md), the [acceptance record](docs/acceptance.md) and the [changelog](CHANGELOG.md).
