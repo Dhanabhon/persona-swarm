@@ -8,11 +8,11 @@ on:
       macos_runner:
         description: macOS runner for this run
         type: choice
-        default: macos-15
+        default: macos-26-intel
         options:
-          - macos-15
-          - macos-26
           - macos-26-intel
+          - macos-26
+          - macos-15
 
 permissions:
   contents: read
@@ -28,7 +28,8 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - ${{ inputs.macos_runner || 'macos-15' }}
+          # ARM64 runners have timed out in the queue before starting a step.
+          - ${{ inputs.macos_runner || 'macos-26-intel' }}
           - windows-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
@@ -49,4 +50,4 @@ jobs:
       - run: python -m ruff format --check .
       - run: python -m playwright install --only-shell chromium
       - name: Run all offline tests
-        run: python -m pytest -q -n 2 --dist=worksteal --durations=10
+        run: python -m pytest -q -n 3 --dist=worksteal --durations=10

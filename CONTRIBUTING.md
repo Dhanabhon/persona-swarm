@@ -23,7 +23,9 @@ python -m pytest -q tests/test_scoring.py tests/test_insights.py
 python -m pytest -q tests/test_pipeline.py tests/test_reports.py tests/test_examples.py tests/test_insight_reports.py tests/test_scheduler.py tests/test_portability.py
 ```
 
-Use `python -m pytest -q` to run all tests together. The [validation workflow](.github/workflows/validate.yml) runs both Ruff checks and uses `python -m pytest -q -n 2 --dist=worksteal --durations=10` to split the full suite between two workers on each OS. If the macOS job stays queued, use **Run workflow** to select another macOS runner for a manual run.
+Use `python -m pytest -q` to run all tests together. The [validation workflow](.github/workflows/validate.yml) runs both Ruff checks and uses `python -m pytest -q -n 3 --dist=worksteal --durations=10` to split the full suite between three workers on each OS.
+
+Pushes and pull requests use `macos-26-intel` to avoid delays in the ARM64 queue. To test on Apple silicon, select **Run workflow** and choose `macos-26` or `macos-15`.
 
 Test cases live outside the distributable skill. Keep records in tests synthetic, label fixture runs, and never add user reports, external services or real credentials. A fixture exercises scheduling and data processing only.
 
