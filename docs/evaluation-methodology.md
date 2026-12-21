@@ -10,6 +10,23 @@ The queue reserves an assignment before dispatch. The operator accounts for fail
 
 Each response associates an assignment and persona with task-local evidence IDs, observations and locators. The operator checks the evidence before accepting any interpretation. A finding key describes cause and step. An exact locator distinguishes occurrences. The review may map equivalent keys at a given location without editing original submissions. A passed check can provide counterevidence. Reports separate reported harm, confidence, priority, severity, tested population and unknowns. Read the individual feedback for differing judgments and what would change them.
 
+## Anti-bias review
+
+Record the decision and observable criteria before choosing personas. Supply the smallest public brief that lets them do the job. Keep the owner's preferred outcome and internal business performance out of customer prompts. If a scenario prescribes a particular need, report how that assumption narrows the decision. Asking only people who require a paid feature can inflate apparent purchase interest.
+
+The [operator protocol](../skills/persona-swarm/references/anti-bias.md) defines the three levels. On strict and adversarial runs, inspect each alternative and the evidence that would reverse the decision. On adversarial runs, reconcile five separate audits before finalizing the verdict. Reviewers can identify a gap or challenge a conclusion without changing any persona's raw answer.
+
+### Read the integrity checks
+
+- Compare the number of rated cells with eligible cells. Check the evidence behind extreme ratings and explain which dimension each rating covers. Avoid treating an untested step as an average score.
+- Check whether matching outcomes hide opposite choices. Distinguish completing a task, accepting the product for a need, willingness to pay and observed payment. Leave unsupported conclusions unknown.
+- Compare interpretations of the same observation. Separate contexts can still share a model, instructions and product evidence. One screenshot reviewed 100 times still represents one screen state.
+- Keep minority objections visible, especially for accessibility and safety. Do not subtract points automatically for unanimity, missing ratings or disagreement.
+
+### Check sensitivity to framing
+
+For a controlled exercise, prepare neutral, approving and critical descriptions of one fictional product. Hold public facts, cohort, tasks, model settings and rubric constant. Withhold the commentary from participants. Repeat with fresh contexts, vary order, and compare matched decisions, evidence citations and scores against repeated neutral runs. Investigate drift before attributing it to framing. This exercise cannot certify the absence of bias.
+
 ## Consensus and disagreement
 
 The denominator for a scenario is the number of distinct non-Brand respondents with evidence, including those who answered unknown. A strict majority requires more than half to pass or more than half to fail. List the other known outcome as the minority only when a majority exists. With four passes, three failures and one unknown, neither side has a majority. Read the conditions behind each decision. A person can understand an offer and still decline it.

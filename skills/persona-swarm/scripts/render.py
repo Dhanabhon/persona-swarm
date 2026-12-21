@@ -229,6 +229,7 @@ def individual(agents, t):
                 "last_step": t("Last verified step", "ขั้นตอนสุดท้ายที่ตรวจได้"),
                 "helped": t("What helped", "สิ่งที่ช่วย"),
                 "blocked": t("What blocked progress", "อุปสรรค"),
+                "condition": t("Decision condition", "เงื่อนไขที่เปลี่ยนคำตัดสิน"),
                 "interpretation": t("Interpretation", "การตีความ"),
                 "unknown": t("Unknown", "สิ่งที่ยังไม่ทราบ"),
             }
@@ -238,6 +239,13 @@ def individual(agents, t):
             lines.append(
                 "**" + t("Evidence", "หลักฐาน") + "**\n\n" + evidence_lines(task["evidence"])
             )
+            if task.get("bias"):
+                for key, label in [
+                    ("counterevidence", t("Counterevidence", "หลักฐานคัดค้าน")),
+                    ("alternative", t("Alternative", "ทางเลือก")),
+                    ("change", t("What would change the conclusion", "สิ่งที่จะเปลี่ยนข้อสรุป")),
+                ]:
+                    lines.append(f"- **{label}** {md(task['bias'][key])}")
             for check in task["checks"]:
                 status = t("Pass", "ผ่าน") if check["passed"] else t("Fail", "ไม่ผ่าน")
                 lines.append(
@@ -747,11 +755,105 @@ def font_styles():
     return "\n".join(styles)
 
 
+def audit_view(e, t):
+    """Describe rating concentration and repeated sources without estimating a bias rate."""
+    sc = e["scorecard"]
+    cov = sc["coverage"]
+    readers = {}
+    outcomes = {}
+    for agent in e["agents"]:
+        for task in (agent["result"] or {}).get("tasks", []):
+            for item in task["evidence"]:
+                readers.setdefault(item["locator"], set()).add(agent["persona_id"])
+            if agent["type"] != "brand":
+                outcomes.setdefault(task["scenario_id"], Counter())[task["outcome"]] += 1
+    repeated = sum(len(ids) > 1 for ids in readers.values())
+    notes = [
+        t(
+            "A task can pass even when the persona rejects the product. Read decisions, barriers and conditions separately. Purchase intent is simulated. Actual payment is unverified.",
+            "ภารกิจอาจผ่านแม้ผู้ประเมินปฏิเสธผลิตภัณฑ์ อ่านคำตัดสิน อุปสรรค และเงื่อนไขแยกกัน ความตั้งใจซื้อเป็นผลจำลอง ยังไม่มีการยืนยันการจ่ายเงินจริง",
+        ),
+        t(
+            f"Supported ratings {cov['rated']}/{cov['possible']}. Evidence locations cited by multiple personas {repeated}/{len(readers)}. Shared input or models can lead to similar answers.",
+            f"คะแนนที่มีหลักฐาน {cov['rated']}/{cov['possible']} จุดอ้างอิงที่หลายโปรไฟล์ใช้ร่วมกัน {repeated}/{len(readers)} การใช้ข้อมูลหรือโมเดลร่วมกันอาจทำให้คำตอบคล้ายกัน",
+        ),
+        t(
+            "Read support as coverage of eligible tasks. Counts include repeated ratings across tasks. Concentrated scores and agreement warrant review but cannot establish accuracy or bias.",
+            "ความครอบคลุมคิดจากงานที่เข้าเกณฑ์ นับคะแนนแยกตามภารกิจแม้มาจากโปรไฟล์เดียวกัน คะแนนที่กระจุกตัวหรือคำตอบที่ตรงกันควรตรวจสอบ แต่ยังสรุปความถูกต้องหรือความลำเอียงไม่ได้",
+        ),
+    ]
+    bins = ["0–<3", "3–<5", "5–<7", "7–<9", "9–<10", "10"]
+    rows = []
+    for key, dim in sc["dimensions"].items():
+        scores = [s["score"] for s in dim["sources"]]
+        buckets = Counter(sum(value >= bound for bound in (3, 5, 7, 9, 10)) for value in scores)
+        rows.append(
+            [
+                t(*DIMENSIONS[key]),
+                f"{len(scores)}/{len(scores) + dim['na']}",
+                len({s["persona_id"] for s in dim["sources"]}),
+                *[buckets[i] for i in range(len(bins))],
+            ]
+        )
+    splits = []
+    for scenario, counts in outcomes.items():
+        split = [
+            scenario,
+            *(f"{outcome_name(k, t)} {counts[k]}" for k in ("pass", "fail", "unknown")),
+        ]
+        if len(counts) == 1 and sum(counts.values()) > 1:
+            split.append(t("Uniform outcomes", "ผลเหมือนกันทุกคน"))
+        splits.append(" · ".join(split))
+    return {
+        "title": t("Evaluation integrity", "การตรวจสอบความน่าเชื่อถือ"),
+        "level": e["manifest"].get("bias", t("Legacy · unrecorded", "รุ่นก่อน · ไม่บันทึกระดับ")),
+        "notes": notes,
+        "header": [
+            t("Rating distribution", "การกระจายคะแนน"),
+            t("Support", "ความครอบคลุม"),
+            t("Personas", "โปรไฟล์"),
+            *bins,
+        ],
+        "rows": rows,
+        "split": t("Task outcomes excluding Brand", "ผลภารกิจแยกจากแบรนด์"),
+        "outcomes": splits,
+        "roles": {
+            "evidence": t("Evidence auditor", "ผู้ตรวจหลักฐาน"),
+            "bias": t("Bias auditor", "ผู้ตรวจความลำเอียง"),
+            "devil": t("Devil’s advocate", "ผู้ท้าทายข้อสรุป"),
+            "statistics": t("Statistical reviewer", "ผู้ตรวจสถิติ"),
+            "business": t("Business reviewer", "ผู้ตรวจด้านธุรกิจ"),
+        },
+        "review_title": t(
+            "Reviewer assessments · excluded from votes", "ความเห็นผู้ตรวจสอบ · ไม่นับเป็นคะแนนเสียง"
+        ),
+    }
+
+
+def audit_md(e, t):
+    view = audit_view(e, t)
+    lines = [
+        f"### {view['title']} · {md(view['level'])}",
+        *view["notes"],
+        table(view["header"], view["rows"]),
+    ]
+    if view["outcomes"]:
+        lines.extend([f"**{view['split']}**", bullets(view["outcomes"])])
+    if e["review"].get("reviewers"):
+        lines.append(f"**{view['review_title']}**")
+        for r in e["review"]["reviewers"]:
+            lines.append(
+                f"- **{md(view['roles'][r['role']])}** · {md(r['id'])} · {md(r['assessment'])}"
+            )
+    return "\n\n".join(lines)
+
+
 def dashboard(e):
     text = (TEMPLATES / "dashboard.html").read_text(encoding="utf-8")
     display = {
         "tasks": {s["id"]: localized(s["task"], "th") for s in e["scenarios"]},
         "reasons": decision_reasons(e)[1],
+        "audit": {lang: audit_view(e, translator(lang)) for lang in ("en", "th")},
         "execution": {lang: execution_view(e, translator(lang)) for lang in ("en", "th")},
         "constraints": {p["id"]: localized(p["constraints"], "th") for p in e["personas"]},
     }
@@ -1055,7 +1157,7 @@ def render(e):
             **fields,
             executive=t("Executive Summary", "บทสรุปผู้บริหาร"),
             overview="\n\n".join(overview),
-            coverage=coverage,
+            coverage=coverage + "\n\n" + audit_md(e, t),
             limits=limitations,
             profiles=t("Persona Profiles", "ข้อมูลผู้ประเมินจำลอง"),
             people="\n\n".join(profiles) or "N/A",
@@ -1091,6 +1193,12 @@ def render(e):
             metrics=coverage
             + "\n\n"
             + outcomes_text
+            + "\n\n"
+            + t(
+                "Task success can include rejection. Payment is unverified.",
+                "ภารกิจที่ผ่านอาจรวมการปฏิเสธผลิตภัณฑ์ ยังไม่ยืนยันการจ่ายเงินจริง",
+            )
+            + (f" · Anti-Bias {m['bias']}" if "bias" in m else "")
             + "\n\n"
             + levels
             + brief_metrics(e, execution, t),

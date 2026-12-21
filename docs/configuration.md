@@ -48,6 +48,8 @@ safety:
   allow_real_transactions: false
 ```
 
+Choose `--bias standard`, `--bias strict` or `--bias adversarial` when starting an evaluation. This is a run option independent of the YAML cohort mode. New runs default to standard. Retest inherits the baseline level. A different level or a pre-0.3.0 snapshot requires a new baseline. [Review procedures](../skills/persona-swarm/references/anti-bias.md) explain the worker fields and separate adversarial review costs.
+
 Use `full` or its alias `comprehensive` for the configured matrix. When requesting the configured mode, Codex reads `evaluation.mode`. Explicit commands take precedence. With a clear task and no depth requested the Skill starts with quick. A quick evaluation accepts one scenario. Focused commands choose their own scenario defaults. Repeat `--scenario` to specify a subset for other evaluations. Run `--language th` or `--language en` to override the project language. A retest uses the old cohort, assignments, criteria, rubric, weights and settings, with fresh evidence and optional version and language overrides. Supply `--product-version` to identify the new build. An omitted version is marked unspecified.
 
 Weights are positive numbers keyed by the seven [rubric names](../skills/persona-swarm/references/scoring-system.md). Unspecified dimensions weigh one. Capacity is the lower of the runtime slots supplied by the operator and the configured positive ceiling. The CLI defaults to one slot. Do not mix native, single-agent and fixture runs when comparing outcomes.
@@ -81,7 +83,7 @@ evaluation:
 
 At 100 the built-in mix gives Buyer, Customer and First-time user 15 seats each, Power user, Price-sensitive and Privacy-conscious 10 each, Churned customer 8, Accessibility and Decision-maker 7 each, and Brand 3. When resizing, assign one seat per role if possible, then fill the largest gaps against proportional quotas. Ties use declaration order.
 
-Use `generate --mode custom --agents 24` to preview the roster for `custom --agents 24`. The planner rejects an oversized cohort instead of truncating it. The absolute cap is 100 identities per evaluation. A retry uses the same identity and can add a worker start. The operator declares available subagent slots with `--capacity`. Each eligible worker handles all assigned scenarios for one identity.
+Use `generate --mode custom --agents 24` to preview the roster for `custom --agents 24`. The planner rejects an oversized cohort instead of truncating it. The cap is 100 persona identities per evaluation. Adversarial review adds five independent auditors outside this count. A retry uses the same identity and can add a worker start. The operator declares available subagent slots with `--capacity`. Each eligible worker handles all assigned scenarios for one identity.
 
 The scheduler reserves an estimate for input, instructions and each task's reply. A positive `--token-budget` overrides the local limit. The ledger distinguishes estimated usage, worker totals supplied through `--tokens-used` and failed launches. Provider billing can differ. See [batch controls](../skills/persona-swarm/references/orchestration.md#pausing-and-resuming) for recovery.
 

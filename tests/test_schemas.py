@@ -46,7 +46,7 @@ def test_all_resources_and_discovery(tmp_path):
     for file in ROOT.rglob("*.md"):
         for href in re.findall(r"\]\(([^)]+)\)", file.read_text()):
             assert (file.parent / href).is_file(), href
-    assert len(list((ROOT / "references").glob("*.md"))) == 7
+    assert len(list((ROOT / "references").glob("*.md"))) == 8
     assert len(list((ROOT / "assets/templates").glob("*"))) == 4
     assert {
         "agent",

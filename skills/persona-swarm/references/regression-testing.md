@@ -6,6 +6,10 @@ the assigned cohort and revisions, scenario start, job, pass conditions and
 rubric. Keep the baseline immutable. A changed product decision or rubric
 needs a fresh evaluation and an explicit account of changed scope.
 
+Retest inherits the baseline's anti-bias level. An explicit `--bias` must
+match. Start a fresh baseline for a different level or a legacy run without
+a recorded level. Keep earlier snapshots for offline reporting.
+
 Blind workers to previous verdicts, issue lists, proposed solutions, expected
 results and each other's output. Give them the original tasks, neutral
 criterion definitions and new evidence. With the new answers in hand, the

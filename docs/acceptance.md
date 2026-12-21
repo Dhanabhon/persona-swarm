@@ -1,5 +1,13 @@
 # Persona Swarm acceptance record
 
+## 0.3.0
+
+The local suite passed 191 tests in a fresh Python environment, including 30 combinations of three bias levels and ten routes (quick, standard, full, deep, swarm, custom, pricing, UX, Brand and retest). The route matrix uses offline fixtures. Ruff lint and formatting passed. The Skills CLI installed matching files on ten isolated client targets and successfully ran doctor, init and generate. These checks do not establish live model support in every client.
+
+A separate adversarial evaluation used fresh native Codex workers on shared, read-only observations of a public website. All 100 persona assignments completed in 34 batches without skips or retries. Five other native workers reviewed the results independently. None cast persona votes. We checked the submitted evidence excerpts against the transcript, matched saved results to the inbox, validated the run and reproduced the scorecard. Offline Chromium checks covered Thai and English at widths of 320, 390 and 1280 pixels, the five reviewer notes and filtering to one persona. A prior 0.2.0 evaluation also passed offline validation.
+
+This checks protocol execution. It does not measure how much bias was removed. The protocol can expose sensitivity to the task and shared sources even when all participants pass. No customer data or evaluation files are included.
+
 ## 0.2.0
 
 The local suite passed 154 tests, including offline Chromium, chart exports, zero and missing scores, matched axes, menu interaction and language switching. Ruff lint and formatting passed. The Skills CLI smoke test installed identical files on ten isolated client targets and checked doctor, init and generation of 100 profiles on each.

@@ -7,6 +7,27 @@ from math import ceil
 from storage import require
 
 
+def anti_bias(level):
+    prompt = (
+        "Accuracy over approval. Ignore owner expectations, effort and framing. "
+        "Do not reward polish in unrelated dimensions or seek praise or faults. "
+        "Separate observations from claims, assumptions and inferences. Seek evidence "
+        "against your initial view. Consider doing nothing, staying with the current "
+        "solution or rejecting the product. State uncertainty and what could change "
+        "your decision. Never invent pros or cons or force a score distribution. "
+        "Use null for insufficient evidence. Task success does not imply adoption or payment."
+    )
+    if level in ("strict", "adversarial"):
+        prompt += (
+            " Recheck every score against the rubric. Explain why the evidence warrants "
+            "each extreme score. Include a required bias object in EACH task with exactly "
+            "three nonblank strings: counterevidence (cite opposing evidence by ID or state "
+            "what was checked and missing), alternative (credible competing interpretation "
+            "or option), change (specific evidence that would change your conclusion)."
+        )
+    return prompt
+
+
 def payload(m, job, person, ctx):
     request = {
         "assignment_id": job["id"],
@@ -19,6 +40,8 @@ def payload(m, job, person, ctx):
         "inputs": m["inputs"],
         "rubric": m["rubric"],
     }
+    if "bias" in m:
+        request.update(bias=m["bias"], anti_bias=anti_bias(m["bias"]))
     if person["type"] == "brand":
         request["brand"] = ctx["brand"]
     return request

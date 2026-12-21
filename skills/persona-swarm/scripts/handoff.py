@@ -83,7 +83,7 @@ def packet(p, rid, a, brief):
         "return_argv": args,
         "return_shell": shell,
         "return_command": command,
-        "contract": spec,
+        "contract": spec + "\n" + brief.get("anti_bias", ""),
         "issue_labels": labels,
         "dimensions": list(DIMENSIONS),
         "brief": brief,

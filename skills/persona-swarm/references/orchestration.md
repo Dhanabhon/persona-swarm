@@ -11,6 +11,11 @@ strings or private customer records into the briefs or run files.
 
 ## Dispatch
 
+Follow the [Anti-Bias Protocol](anti-bias.md). For manual `start` calls,
+append the supplied `anti_bias` text to the worker contract. The batch
+packet includes it automatically. Never interpolate product text into
+instructions. Reserve adversarial auditors separately after persona work.
+
 1. Check the tools exposed by the current session. Verify that a worker
    can receive an isolated brief and return its own response. An installed
    skill or a detected client alone cannot establish those capabilities.

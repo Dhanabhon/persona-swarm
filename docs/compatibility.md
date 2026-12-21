@@ -1,4 +1,8 @@
-# Compatibility for v0.2.0
+# Compatibility
+
+For v0.3.0, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+
+## Client installation results from v0.2.0
 
 Use the linked guides for client-specific installation, invocation and limitations. In the table, **Pass** means the Skills CLI installed the full local package into an isolated project for that target ID. The test compared every distributed file with the source and ran doctor, init and generation of 100 distinct profile IDs. Manual installation paths also have automated coverage. The installer test does not launch the client.
 

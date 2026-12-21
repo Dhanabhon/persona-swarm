@@ -20,9 +20,9 @@ For a local checkout, replace `Dhanabhon/persona-swarm` with the absolute checko
 
 Review the installed code before running it. The [CLI documentation](https://skills.sh/docs/cli) describes its telemetry. Set `DISABLE_TELEMETRY=1` to opt out. The CLI's default GitHub source follows the repository default branch. Use the release archive for a fixed version.
 
-### Download v0.2.0 or install manually
+### Download v0.3.0 or install manually
 
-Download [the release and checksums](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.2.0). Check the ZIP with `shasum -a 256` on macOS, `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256` in PowerShell. Compare with the checksum file. Extract the complete `persona-swarm/` directory into your client's project skills folder. Check that `SKILL.md`, `requirements.txt`, `assets`, `schemas` and `scripts` are siblings. Keep one active copy.
+Download [the release and checksums](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.3.0). Check the ZIP with `shasum -a 256` on macOS, `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256` in PowerShell. Compare with the checksum file. Extract the complete `persona-swarm/` directory into your client's project skills folder. Check that `SKILL.md`, `requirements.txt`, `assets`, `schemas` and `scripts` are siblings. Keep one active copy.
 
 Alternatively, from the source checkout run the following command, replacing the target and client ID. The installer preserves an existing destination. No Node.js installation is required for either manual method.
 

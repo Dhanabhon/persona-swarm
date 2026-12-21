@@ -9,6 +9,7 @@ from playwright.sync_api import Error, sync_playwright
 from render import DIMENSIONS, radar_svg
 from runs import begin, finish, transition
 from storage import atomic, read
+from test_bias_engine import complete as complete_review
 
 POISON = "</script><img src=x onerror=alert(1)>[bad](https://example.invalid)" + "ยาว" * 400
 
@@ -76,6 +77,7 @@ def test_offline_browser(project):
     p = project
     a = run_fixture(p, language="th")["manifest"]["run_id"]
     b = run_fixture(p, "retest", version="B", baseline=a)["manifest"]["run_id"]
+    reviewed = complete_review(p, "adversarial")["manifest"]["run_id"]
     atomic(p.path("product.md"), POISON)
     rid = begin(p, "quick", kind="fixture", language="en")["run_id"]
     for i in range(1, 4):
@@ -128,7 +130,19 @@ def test_offline_browser(project):
                 == read(p.run(run, "SCORECARD.json"))["verdict"]
             )
 
+        show(reviewed)
+        assert page.locator("#bias-level").inner_text() == "adversarial"
+        assert page.locator("#bias-reviews .note").count() == 5
+        assert page.locator("#bias-body tbody tr").count() == 7
+        assert "Keep a paper diary." in page.locator("#journey").text_content()
+        choose(page, "#language", "en")
+        assert "Evaluation integrity" in page.locator("#bias-audit").inner_text()
+        choose(page, "#language", "th")
+        assert "การตรวจสอบความน่าเชื่อถือ" in page.locator("#bias-audit").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         show(rid)
+        assert page.locator("#bias-level").inner_text() == "standard"
+        assert page.locator("#bias-reviews .note").count() == 0
         page.evaluate("document.fonts.ready")
         assert (
             page.evaluate(

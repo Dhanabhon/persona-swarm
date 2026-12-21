@@ -314,6 +314,29 @@
               }
             },
             "minItems": 0
+          },
+          "bias": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "counterevidence",
+              "alternative",
+              "change"
+            ],
+            "properties": {
+              "counterevidence": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "alternative": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "change": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
           }
         }
       },

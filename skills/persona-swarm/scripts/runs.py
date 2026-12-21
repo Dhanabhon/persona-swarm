@@ -12,6 +12,7 @@ from insights import analyze_insights, saturation
 from integrity import (
     analyze,
     audit,
+    check_review,
     check_worker,
     counts,
     final_status,
@@ -127,6 +128,7 @@ def begin(
     command,
     *,
     kind="native",
+    bias=None,
     capacity=1,
     method=None,
     preset=None,
@@ -154,6 +156,12 @@ def begin(
         require(baseline and sources, "Retest requires --baseline ID and --evidence FILE")
         old = load_run(p, baseline)
         prior = old["manifest"]
+        require(
+            "bias" in prior, "Legacy baseline lacks the bias protocol. Start a fresh evaluation"
+        )
+        if bias is None:
+            bias = prior["bias"]
+        require(bias == prior["bias"], "Retest must use the same --bias as the baseline")
         require(prior["status"] == "complete", "Use a completed baseline")
         require(prior["kind"] == kind, "Choose the same --kind as the baseline")
         require(
@@ -188,6 +196,13 @@ def begin(
         people = generate(p, cfg, quick=scope == "quick")
         guides = {person["type"]: role_data(p, person["type"])[2] for person in people}
         rubric = (ROOT / "references/scoring-system.md").read_text(encoding="utf8")
+    if bias is None:
+        bias = "standard"
+    require(bias in ("standard", "strict", "adversarial"), "Invalid bias level")
+    require(
+        bias != "adversarial" or kind != "single-agent",
+        "Adversarial requires independent native reviewers",
+    )
     if token_budget is not None:
         cfg["evaluation"]["token_budget"] = token_budget
     validate("config", cfg)
@@ -219,7 +234,8 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.2.0",
+        "version": "0.3.0",
+        "bias": bias,
         "kind": kind,
         "status": "running",
         "command": command,
@@ -487,6 +503,7 @@ def comparison(p, old, new):
 def finish(p, rid, review, skip_reason=None):
     m = running(p, rid)
     review = validate("review", clean(review))
+    check_review(m, review)
     people = read(p.run(rid, "PERSONAS.json"))
     scenarios = read(p.run(rid, "context.json"))["scenarios"]
     profiles = unique(people, "id")

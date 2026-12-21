@@ -132,6 +132,10 @@ article .note,.note .note{background:#f5f7f4}
 #execution .facts dd{font-size:1.2rem;font-weight:660}
 #execution summary,#insights summary,.hero summary{cursor:pointer;font-weight:620}
 .scroll-table{overflow-x:auto}
+#bias-audit td{min-width:0;font-variant-numeric:tabular-nums}
+#bias-audit td:nth-child(n+4){background:linear-gradient(90deg,#cdece0 var(--share,0%),transparent var(--share,0%))}
+#bias-audit h3{margin-top:1.25rem}
+#bias-audit{margin-block:1.25rem}
 table{border-collapse:collapse;text-align:left;width:100%;font-size:.9rem;margin-top:12px}
 td,th{padding:.5rem .65rem;white-space:nowrap;border-bottom:1px solid var(--line)}
 th{background:var(--fog)}
@@ -236,6 +240,14 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
     <summary data-en="Method, coverage and limitations" data-th="วิธีทดสอบ ความครอบคลุม และข้อจำกัด"></summary>
     <div class="note" id="method"></div>
   </details>
+  <section class="panel" id="bias-audit">
+    <div class="between">
+      <h2 data-en="Evaluation integrity" data-th="การตรวจสอบความน่าเชื่อถือ"></h2>
+      <span id="bias-level" class="tag"></span>
+    </div>
+    <div id="bias-body"></div>
+    <div id="bias-reviews"></div>
+  </section>
   <section class="panel" id="execution" hidden>
     <div class="between">
       <h2 data-en="Diversity and budget" data-th="ความหลากหลายและงบโทเคน"></h2>
@@ -549,6 +561,44 @@ function perspectives() {
 function options(id, values) {
   setChoices(el(id),[["",t("All","ทั้งหมด")],...values.map(value=>[value,value])]);
 }
+function audit() {
+  const view = display.audit[lang.value];
+  el("bias-level").textContent = view.level;
+  const body = clear("bias-body");
+  for (const note of view.notes) add(body,"p",note,"muted");
+  const scroll = add(body,"div",undefined,"scroll-table");
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role","region");
+  scroll.setAttribute("aria-label",view.header[0]);
+  const table = add(scroll,"table");
+  const head = add(add(table,"thead"),"tr");
+  for (const label of view.header) add(head,"th",label).scope = "col";
+  const rows = add(table,"tbody");
+  for (const [label,coverage,count,...bins] of view.rows) {
+    const row = add(rows,"tr");
+    add(row,"th",label).scope = "row";
+    add(row,"td",coverage);
+    add(row,"td",count);
+    const total = bins.reduce((a,b)=>a+b,0);
+    for (const value of bins) {
+      const cell = add(row,"td",total ? value : "–");
+      if (total) cell.style.setProperty("--share",100*value/total+"%");
+    }
+  }
+  if (view.outcomes.length) {
+    add(body,"h3",view.split);
+    list(body,view.outcomes);
+  }
+  const reviews = clear("bias-reviews");
+  if (review.reviewers?.length) {
+    add(reviews,"h3",view.review_title);
+    for (const r of review.reviewers) {
+      const entry = add(reviews,"div",undefined,"note");
+      add(entry,"strong",join(view.roles[r.role],r.id));
+      add(entry,"p",r.assessment);
+    }
+  }
+}
 function overview() {
   el("product").textContent = product.name;
   el("version").textContent = product.version;
@@ -685,6 +735,11 @@ function step(parent, {persona, type, assignment, scenario, task}) {
   fact(facts, t("Friction", "อุปสรรค"), task.blocked);
   fact(facts, t("Decision condition", "เงื่อนไขที่เปลี่ยนคำตัดสิน"), task.condition);
   fact(facts, t("Unknown", "สิ่งที่ยังไม่ทราบ"), task.unknown);
+  if (task.bias) {
+    fact(facts,t("Counterevidence","หลักฐานคัดค้าน"),task.bias.counterevidence);
+    fact(facts,t("Alternative","ทางเลือก"),task.bias.alternative);
+    fact(facts,t("What would change the conclusion","สิ่งที่จะเปลี่ยนข้อสรุป"),task.bias.change);
+  }
   evidence(article, task.evidence);
 }
 function matches(value, query) {
@@ -737,6 +792,7 @@ function render() {
   options("scenario", scenarios.map(s => s.id));
   options("priority", ["P0", "P1", "P2", "P3"]);
   overview();
+  audit();
   execution();
   perspectives();
   compare();

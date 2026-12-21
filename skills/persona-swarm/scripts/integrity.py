@@ -28,6 +28,8 @@ def snapshot_digest(m, people, ctx):
         ctx,
         plan,
     ]
+    if "bias" in m:
+        bound.append(m["bias"])
     return digest(json.dumps(bound, sort_keys=True))
 
 
@@ -57,6 +59,11 @@ def check_worker(m, a, role, worker):
         "Return one task per assigned scenario, including unknowns",
     )
     for sid, t in tasks.items():
+        strict = m.get("bias") in ("strict", "adversarial")
+        require(
+            ("bias" in t) == strict,
+            f"{sid}: task bias required only in strict and adversarial runs",
+        )
         evidence = unique(t["evidence"], "id")
         rated = {k for k, v in t["scores"].items() if v is not None}
         require(
@@ -126,9 +133,29 @@ def final_status(m):
     )
 
 
+def check_review(m, review):
+    if m.get("bias") != "adversarial":
+        require("reviewers" not in review, "Separate reviewers are only for adversarial runs")
+        return
+    require(m["kind"] != "single-agent", "Independent reviewers required")
+    reviewers = review.get("reviewers", [])
+    require(len(reviewers) == 5, "Adversarial review requires five reviewers")
+    unique(reviewers, "role")
+    ids = {r["id"].strip().casefold() for r in reviewers}
+    reserved = {a[key] for a in m["assignments"] for key in ("id", "persona_id")}
+    require(
+        len(ids) == 5 and ids.isdisjoint(reserved), "Use five distinct non-persona reviewer IDs"
+    )
+    require(
+        len({r["assessment"].strip().casefold() for r in reviewers}) == 5,
+        "Use distinct reviewer assessments",
+    )
+
+
 def audit(e):
     validate("evaluation", e)
     m = e["manifest"]
+    check_review(m, e["review"])
     require(
         m["counts"] == counts(m) and m["status"] == final_status(m) and m["finished_at"],
         "Manifest counts or status disagree",

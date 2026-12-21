@@ -115,6 +115,13 @@ custom resources to the project configuration. Preserve unrelated settings.
 
 ## Evaluate
 
+Apply the [Anti-Bias Protocol](references/anti-bias.md) before dispatch and
+during synthesis. Use `--bias standard` by default for new evaluations.
+`--bias strict` adds a challenge to each task. `--bias adversarial` adds five
+independent native auditors after the strict evaluation. Keep their starts
+and costs separate from the 1–100 personas. Retest inherits its baseline's
+level. Start a fresh baseline for a different level or a pre-0.3.0 run.
+
 Read [task criteria](references/evaluation-criteria.md) and only the relevant
 role and scenario guides. For retest or comparison first read
 [regression testing](references/regression-testing.md). Use project-relative,
@@ -129,7 +136,7 @@ storage is allowed. Supply its project-relative path with `--evidence`.
 ```sh
 python "$CLI" quick --project "$PROJECT" --evidence "screens.md" --capacity 3
 python "$CLI" full --project "$PROJECT" --preset mobile-app --language th --evidence "screens.md" --capacity 3 --method "ตรวจเอกสารชุดเดียวกัน"
-python "$CLI" standard --project "$PROJECT" --evidence "screens.md" --capacity 3
+python "$CLI" standard --project "$PROJECT" --bias strict --evidence "screens.md" --capacity 3
 python "$CLI" deep --project "$PROJECT" --evidence "screens.md" --capacity 3
 python "$CLI" swarm --project "$PROJECT" --evidence "screens.md" --capacity 3
 python "$CLI" custom --agents 24 --project "$PROJECT" --evidence "screens.md" --capacity 3
@@ -178,6 +185,11 @@ a failed task.
 ```sh
 python "$CLI" fail --project "$PROJECT" --run "$RUN" --assignment "$ID" --error "Worker timed out"
 ```
+
+For adversarial runs, collect all five independent assessments as
+`reviewers` in the final review JSON following the
+[auditor instructions](references/anti-bias.md).
+Do not substitute a single agent for the auditors.
 
 Apply [consensus and conflict review](references/consensus-analysis.md).
 Include a `synthesis` string explaining shared observations, disagreements

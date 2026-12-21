@@ -275,6 +275,7 @@ def _basis(e):
         "product": (product["name"], product["type"]),
         "scope": (m["scope"], product.get("audience"), product.get("task"), product.get("success")),
         "kind": m["kind"],
+        "bias": m.get("bias"),
         "personas": {p["id"]: p for p in e["personas"]},
         "scenarios": {s["id"]: {**s, "roles": sorted(s["roles"])} for s in e["scenarios"]},
         "assignments": _pairs(m),
@@ -424,6 +425,7 @@ def compare(old, new, history=()):
     names = {
         "product": t("Product", "ผลิตภัณฑ์"),
         "scope": t("Decision scope", "ขอบเขตการตัดสินใจ"),
+        "bias": t("Anti-bias protocol", "ระดับการตรวจอคติ"),
         "kind": t("Evaluation kind", "ประเภทการประเมิน"),
         "personas": t("Persona cohort or revisions", "กลุ่มผู้ประเมินหรือรุ่นของผู้ประเมิน"),
         "scenarios": t("Tasks or acceptance criteria", "ภารกิจหรือเกณฑ์ผ่าน"),

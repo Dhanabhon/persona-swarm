@@ -28,7 +28,11 @@
     "capacity",
     "inputs"
   ],
+  "if": {"properties": {"version": {"const": "0.3.0"}}},
+  "then": {"required": ["bias"]},
+  "else": {"not": {"required": ["bias"]}},
   "properties": {
+    "bias": {"enum": ["standard", "strict", "adversarial"]},
     "schema_version": {
       "type": "integer",
       "const": 1
@@ -53,7 +57,7 @@
       ]
     },
     "version": {
-      "enum": ["0.1.0", "0.2.0"]
+      "enum": ["0.1.0", "0.2.0", "0.3.0"]
     },
     "kind": {
       "enum": [

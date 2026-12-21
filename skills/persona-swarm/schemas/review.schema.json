@@ -60,6 +60,39 @@
           "to_key"
         ]
       }
+    },
+    "reviewers": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "id",
+          "assessment"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "evidence",
+              "bias",
+              "devil",
+              "statistics",
+              "business"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "assessment": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
     }
   }
 }

@@ -66,6 +66,7 @@ def parser():
             required=name == "retest",
             help="Project-relative product file, repeat as needed",
         )
+        cmd.add_argument("--bias", choices=["standard", "strict", "adversarial"])
         cmd.add_argument("--product-version")
         cmd.add_argument("--kind", choices=["native", "single-agent", "fixture"], default="native")
         cmd.add_argument("--capacity", type=int, default=1)

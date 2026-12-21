@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Added standard, strict and adversarial anti-bias review levels across evaluation routes. Strict reviews capture counterevidence, alternatives and decision conditions for each task.
+- Added an independent five-role review for adversarial runs. These assessments stay separate from persona outcomes and scores.
+- Added integrity diagnostics to the English and Thai reports, with guidance on interpreting score concentration, evidence coverage and disagreements.
+- Retest inherits the baseline review level. Create a fresh baseline for a different level or a run from before v0.3.0. Preserve earlier runs for offline reporting.
+
 ## 0.2.0
 
 - Added seven-axis score radars and matched Before/After overlays to offline dashboards and Markdown exports, including standalone comparisons.

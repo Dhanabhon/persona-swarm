@@ -51,7 +51,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.2.0)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.3.0)
 
 ### Choose your client
 
@@ -115,6 +115,26 @@ If you set a count for each role, `full` uses those counts exactly. That's why [
 Use the run ID to check progress, pause new assignments or resume a review. Persona Swarm saves active and completed assignments at each checkpoint. To set a local budget, add `--token-budget 250000` to your prompt. Your provider's bill may differ from the estimate.
 
 The dashboard tracks distinct personas and batch progress. You can compare majority and minority decisions, inspect conflicting evidence and see how often agents find new issues. [Cohorts and budgeting](docs/configuration.md#cohort-planning) explains the calculations.
+
+## Anti-Bias Protocol
+
+Choose a review level independently of the number of personas. The same options work for focused reviews such as `pricing`, `ux` and `brand`.
+
+| Level | What reviewers do | Example prompt |
+|---|---|---|
+| `standard` (default) | Evaluate a neutral brief, verify claims and leave unsupported scores blank. | `$persona-swarm quick` |
+| `strict` | Also record the strongest counterevidence, a realistic alternative and what would change each decision. | `$persona-swarm standard --bias strict` |
+| `adversarial` | Add five independent native reviewers after the strict evaluation. They audit the analysis and cast no votes. | `$persona-swarm swarm --bias adversarial` |
+
+A 100-person adversarial review requires **100 persona assignments plus five additional reviewers**. Plan for their time and token use separately. To keep the same persona count with fewer calls, use `$persona-swarm swarm --bias strict`.
+
+### Reading an integrity audit
+
+A buyer who correctly calculates the annual cost and decides to keep a free alternative can **pass the task and decline the offer**. Read the decision, conditions and opposing evidence alongside the scores. Check how many ratings support each dimension and whether many reviewers relied on the same observation. A cluster of perfect ratings warrants a closer look. It cannot establish bias or market demand on its own.
+
+Retests inherit the baseline's review level. Start a fresh baseline to change levels or upgrade from a pre-0.3.0 evaluation. Earlier reports remain available offline.
+
+See [how to interpret the audit](docs/evaluation-methodology.md#anti-bias-review) and the [operator protocol](skills/persona-swarm/references/anti-bias.md).
 
 ## Prompt guide
 
