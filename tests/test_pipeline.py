@@ -166,7 +166,13 @@ def test_controls_and_memory(project):
     assert not export(p, second)["exports"] and select(p) == second
     atomic(p.path("config.yaml"), "output: {formats: [markdown], generate_backlog: false}")
     third = run_fixture(p, "quick")
-    assert set(export(p, third)["exports"]) == {"SUMMARY.md", "REPORT.md", "COMPARISON.md"}
+    assert set(export(p, third)["exports"]) == {
+        "SUMMARY.md",
+        "REPORT.md",
+        "COMPARISON.md",
+        "RADAR.svg",
+        "BEFORE-AFTER.svg",
+    }
     atomic(p.path("config.yaml"), "output: {formats: [json, html], generate_dashboard: false}")
     assert export(p, run_fixture(p, "quick"))["exports"] == ["REPORT.json"]
     p.path("product.md").unlink()
@@ -187,6 +193,8 @@ def test_config_changes_and_default_selection(project):
     assert pair["current"] == b and pair["baseline"] == a
     other = compare_runs(p, [a, c])
     assert not other["comparable"] and all(x is None for x in other["deltas"].values())
+    assert Path(pair["path"], "BEFORE-AFTER.svg").is_file()
+    assert not Path(other["path"], "BEFORE-AFTER.svg").exists()
     assert Path(pair["path"], "COMPARISON.md").is_file() and pair["path"] != other["path"]
 
 

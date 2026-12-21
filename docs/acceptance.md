@@ -1,4 +1,12 @@
-# Persona Swarm 0.1.0 acceptance record
+# Persona Swarm acceptance record
+
+## 0.2.0
+
+The local suite passed 154 tests, including offline Chromium, chart exports, zero and missing scores, matched axes, menu interaction and language switching. Ruff lint and formatting passed. The Skills CLI smoke test installed identical files on ten isolated client targets and checked doctor, init and generation of 100 profiles on each.
+
+Three fresh native Codex reviewers retested Pocket Pages B against a stored 0.1.0 baseline. All delivered valid results. Five matched axes showed both scores, and two axes remained unavailable. The [example](example-output.md) illustrates why the retest verdict was inconclusive despite the score change. English and Thai charts were checked against the underlying scores at 320, 390 and 1280 px.
+
+## 0.1.0 historical results
 
 Local verification on 22 December 2026 used Python 3.11.15, a fresh environment, isolated product directories and the installed Codex runtime. All product data was synthetic. The result labels below describe whether the **command** worked. A scoped INCONCLUSIVE product verdict can be the correct output of a successful evaluation.
 

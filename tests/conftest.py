@@ -145,3 +145,8 @@ def run_fixture(p, cmd="full", version="A", empty=False, **opts):
             assert "error" not in status, status
     finish(p, rid, REVIEW)
     return read(p.run(rid, "evaluation.json"))
+
+
+def choose(page, selector, value):
+    page.locator(selector).click()
+    page.locator(f'#choices [role="option"][data-value="{value}"]').click()

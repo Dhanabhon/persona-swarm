@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Added seven-axis score radars and matched Before/After overlays to offline dashboards and Markdown exports, including standalone comparisons.
+- Embedded Google Sans for Latin and Thai text with its license. Replaced system pickers and disclosure markers with styled keyboard-accessible controls.
+- Preserved offline reporting from 0.1.0 snapshots. Missing or unmatched dimensions stay unplotted.
+
 ## 0.1.0
 
 - Added an English skill with six evaluation sizes, ten role guides, nine scenarios and six product presets.

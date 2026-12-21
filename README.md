@@ -8,6 +8,20 @@ Persona Swarm is a skill for reviewing a product with AI agents. Give it a task 
 
 In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day trial. A buyer might ask, "When will I be charged?" Someone who already uses the app might ask, "If I lose my phone, can I get my journal back?"
 
+[Install with npx](#install-with-npx) · [Example output](#example-output) · [Run a review](#first-evaluation)
+
+## Example output
+
+Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fictional journal app. Version B explains when the trial renews and how to cancel. Its pricing score rose from **5 to 10**. The retest verdict was **INCONCLUSIVE** because the screens still do not show how to recover a journal after losing a phone.
+
+![Pocket Pages dashboard in Thai with the pricing evidence expanded and a score of 8.20 out of 10](docs/assets/pocket-pages-scores.png)
+
+### Before and after a retest
+
+![Pocket Pages radar comparing five matched scores. Pricing rose from 5 to 10. Ease of use and accessibility have no matched scores.](docs/assets/pocket-pages-retest.png)
+
+[Read the sample report in English](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
+
 ## Install with npx
 
 You'll need Node.js with npx and Python 3.11 or later. Run this command in the project you want to review.
@@ -37,7 +51,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.1.0)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.2.0)
 
 ### Choose your client
 
@@ -66,6 +80,12 @@ The Buyer, Customer and Brand agents each read version A of the app's screens. O
 $persona-swarm full --evidence A.md --language en
 Use three independent native agents. Review the supplied screens only.
 ```
+
+### Read the score charts
+
+The seven-axis radar shows scores from 0 to 10. A dashed axis labeled N/A means the review lacks a usable score. A measured zero sits at the center. Expand a score to read its evidence.
+
+A retest overlays **Before** (dashed line, squares) and **After** (solid line, circles) for dimensions with matching reviewers and tasks. The [retest guide](docs/getting-started.md#read-a-retest) explains gaps and exports. The bilingual dashboard embeds Google Sans for English and Thai, with custom controls that also work by keyboard.
 
 Read the findings in `REPORT.md` or open `DASHBOARD.html` in your browser. The dashboard works without a web server. To rebuild the latest report from saved results, run this command in the same terminal.
 

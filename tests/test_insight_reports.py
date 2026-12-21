@@ -4,7 +4,7 @@ import json
 import re
 
 import pytest
-from conftest import REVIEW, response, run_fixture
+from conftest import REVIEW, choose, response, run_fixture
 from playwright.sync_api import Error, sync_playwright
 from render import render
 from runs import begin, finish, queue, running, transition
@@ -91,20 +91,20 @@ def test_swarm_dashboard_has_bounded_initial_render_and_keyboard_access(project)
         assert page.locator("#voices article").count() == 12
         page.locator("#voices .more").press("Enter")
         assert page.locator("#voices article").count() == 24
-        page.select_option("#perspective", "minority")
+        choose(page, "#perspective", "minority")
         assert page.locator("#voices article").count() == 0
-        page.select_option("#perspective", "brand")
+        choose(page, "#perspective", "brand")
         assert "brand-" in page.locator("#voices article").first.inner_text()
         page.locator("#execution summary").press("Enter")
         assert page.locator("#schedule table").is_visible()
         assert page.locator("#schedule tbody tr").count() == len(
             e["insights"]["saturation"]["batches"]
         )
-        page.select_option("#language", "th")
+        choose(page, "#language", "th")
         assert "เสียงข้างมาก" in page.locator("#split").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert page.locator("#journey article").count() == 12
-        page.select_option("#persona", e["personas"][-1]["id"])
+        choose(page, "#persona", e["personas"][-1]["id"])
         assert page.locator("#journey article").count() == 1
         assert not errors
         browser.close()

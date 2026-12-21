@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Persona Swarm</title>
 <style>
+{{FONTS}}
 :root{
   color-scheme:light;
   --paper:#f5f6f2;--ink:#132d2c;--muted:#536864;--line:#dce4de;--accent:#097161;
   --deep:#113e38;--mint:#b6f2ce;--white:#fff;--fog:#ecf3ed;--rust:#9b4512;
-  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --mono:"Google Sans",sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font:normal 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body{margin:0;background:var(--paper);color:var(--ink);font:normal 16px/1.52 "Google Sans",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 h1,h2,h3,p,ul,dl,dd{margin:0}
 h1,h2,h3{line-height:1.23;text-wrap:balance;letter-spacing:-.03em}
 h1{font-size:clamp(2.1rem,5vw,3.65rem);font-weight:650}
@@ -26,12 +27,30 @@ ul{padding-inline-start:1.25rem}
 li+li{margin-top:.45em}
 a{color:var(--accent);text-underline-offset:.2em}
 a:hover{text-decoration:underline}
-button,select,input,summary{font:inherit;color:inherit}
-button,select,input{border:1px solid #bbc9c1;border-radius:8px;background:white;min-width:0;max-width:100%;width:100%;height:44px;padding:0 12px}
-button,select,summary{cursor:pointer}
-button:hover,select:hover,input:hover{border-color:var(--accent)}
+button,input,summary{font:inherit;color:inherit}
+button,input{border:1px solid #bbc9c1;border-radius:8px;background:white;min-width:0;max-width:100%;width:100%;height:44px;padding:0 12px}
+button,summary{cursor:pointer}
+button:hover,input:hover{border-color:var(--accent)}
 button{font-weight:600;background:var(--deep);color:white;border-color:var(--deep)}
 button:hover{background:var(--accent)}
+button,input,summary{appearance:none;-webkit-appearance:none}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:not(#dimensions summary)::before{content:"+";display:inline-block;width:1.4em;font-weight:700}
+details[open]>summary:not(#dimensions summary)::before{content:"−"}
+.choice,.choice:hover{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#fff;color:var(--ink);font-weight:500}
+.choice span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice::after{content:"";width:7px;height:7px;flex:none;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.choice[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#choices{position:fixed;z-index:50;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);background:white;color:var(--ink);border-radius:12px;padding:5px;box-shadow:0 12px 36px #123b3226}
+#choices [role=option]{cursor:pointer;padding:10px 12px;border-radius:7px}
+#choices [aria-selected=true]{font-weight:700;color:var(--accent)}
+#choices [aria-selected=true]::after{content:" ✓"}
+#choices [role=option]:hover,#choices [role=option]:focus{background:var(--fog);outline-offset:-3px}
+#before-after:not(:empty){margin:20px auto}
+#before-after svg{max-width:600px}
+.radar svg{font-family:"Google Sans",sans-serif}
+
 :focus-visible{outline:3px solid #d86b12;outline-offset:3px}
 section{scroll-margin-top:1rem}
 .skip{position:absolute;top:8px;left:8px;padding:.5rem;background:#fff;transform:translateY(-200%)}
@@ -62,6 +81,9 @@ nav a{text-decoration:none;color:var(--muted)}
 .hero .between{align-items:flex-end}
 #verdict{font-size:clamp(1.82rem,3.1vw,2.63rem);color:var(--mint);margin-top:.45rem;letter-spacing:-.04em}
 #overall{font-size:2.4rem;font-weight:650;line-height:1.15;letter-spacing:-.05em}
+.radar{margin:auto 0}
+.radar:empty,html[lang=en] .radar svg[lang=th],html[lang=th] .radar svg[lang=en]{display:none}
+.radar svg{display:block;width:100%;height:auto;max-width:480px;margin:auto}
 #reasons{font-size:1.04rem}
 #metrics{margin-top:auto;border-top:1px solid #ffffff42;padding-top:1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 #metrics div{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
@@ -86,7 +108,7 @@ nav a{text-decoration:none;color:var(--muted)}
 .block>.between,.block>h2{margin-bottom:1rem}
 .controls{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(2,minmax(120px,1fr)) minmax(100px,.75fr) auto;gap:14px;align-items:end}
 .controls label{display:grid;gap:.35rem;font-size:.91rem;font-weight:600}
-.controls input,.controls select{font-size:1rem;font-weight:400}
+.controls input,.controls .choice{font-size:1rem;font-weight:400}
 .filters{padding:20px 22px}
 .results{display:grid;gap:14px}
 article{padding:22px 26px}
@@ -114,7 +136,7 @@ table{border-collapse:collapse;text-align:left;width:100%;font-size:.9rem;margin
 td,th{padding:.5rem .65rem;white-space:nowrap;border-bottom:1px solid var(--line)}
 th{background:var(--fog)}
 td:last-child{white-space:normal;min-width:145px}
-#insights .between select{width:auto}
+#insights .between .choice{width:auto}
 #insights p{margin:.45rem 0}
 #insights .facts{margin:1rem 0}
 #voices{display:grid;gap:12px;margin-top:1rem}
@@ -181,7 +203,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
       <a href="#finding-section" data-en="Findings" data-th="ประเด็น"></a>
       <a href="#journey-section" data-en="Journey" data-th="เส้นทาง"></a>
     </nav>
-    <select id="language" aria-label="Language / ภาษา"><option value="en">English</option><option value="th">ไทย</option></select>
+    <button type="button" class="choice" id="language" aria-haspopup="listbox" aria-expanded="false"></button>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -199,6 +221,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
         <div><span id="overall"></span> <span class="muted">/ 10</span></div>
       </div>
       <div id="reasons"></div>
+      <div class="radar">{{RADAR}}</div>
       <dl id="metrics"></dl>
     </div>
     <div class="panel" id="scorecard">
@@ -228,7 +251,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
     <div class="between">
       <h2 data-en="Evidence-backed outcomes" data-th="ผลภารกิจที่มีหลักฐาน"></h2>
       <label><span data-en="Scenario" data-th="สถานการณ์"></span>
-        <select id="insight-scenario"></select>
+        <button type="button" class="choice" id="insight-scenario" aria-haspopup="listbox" aria-expanded="false"></button>
       </label>
     </div>
     <p class="muted" data-en="Counts include unknown outcomes and exclude Brand. A majority describes task outcomes only." data-th="นับรวมงานที่ยังไม่ทราบผล แยกบทบาทแบรนด์ออก เสียงข้างมากสะท้อนผลภารกิจเท่านั้น"></p>
@@ -236,7 +259,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
     <div id="conflicts"></div>
     <div class="between">
       <label><span data-en="Show responses" data-th="แสดงคำตอบ"></span>
-        <select id="perspective"></select>
+        <button type="button" class="choice" id="perspective" aria-haspopup="listbox" aria-expanded="false"></button>
       </label>
       <span id="voices-count" aria-live="polite" class="muted"></span>
     </div>
@@ -244,14 +267,15 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
   </section>
   <section id="comparison" class="block panel">
     <h2 data-en="Comparison" data-th="เปรียบเทียบผล"></h2>
+    <div class="radar" id="before-after">{{OVERLAY}}</div>
     <div id="diff"></div>
   </section>
   <section class="block filters panel" id="filters">
     <div class="controls">
-      <label><span data-en="Search findings and journey" data-th="ค้นหาประเด็นและเส้นทาง"></span><input type="search" id="search"></label>
-      <label><span data-en="Persona" data-th="ผู้ประเมิน"></span><select id="persona"></select></label>
-      <label><span data-en="Scenario" data-th="สถานการณ์"></span><select id="scenario"></select></label>
-      <label><span data-en="Priority" data-th="ลำดับความสำคัญ"></span><select id="priority"></select></label>
+      <label><span data-en="Search findings and journey" data-th="ค้นหาประเด็นและเส้นทาง"></span><input type="text" inputmode="search" autocomplete="off" spellcheck="false" id="search"></label>
+      <label><span data-en="Persona" data-th="ผู้ประเมิน"></span><button type="button" class="choice" id="persona" aria-haspopup="listbox" aria-expanded="false"></button></label>
+      <label><span data-en="Scenario" data-th="สถานการณ์"></span><button type="button" class="choice" id="scenario" aria-haspopup="listbox" aria-expanded="false"></button></label>
+      <label><span data-en="Priority" data-th="ลำดับความสำคัญ"></span><button type="button" class="choice" id="priority" aria-haspopup="listbox" aria-expanded="false"></button></label>
       <button type="button" id="reset" data-en="Reset" data-th="ล้างตัวกรอง"></button>
     </div>
   </section>
@@ -277,6 +301,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
 <footer class="wrap between">
   <span class="muted" data-en="AI simulation only. These results cannot predict sales." data-th="ผลจำลองโดย AI เท่านั้น ไม่ใช้คาดการณ์ยอดขาย"></span>
   <a href="#main" data-en="Back to top ↑" data-th="กลับด้านบน ↑"></a>
+<details><summary>Google Sans · SIL Open Font License 1.1</summary><div style="white-space:pre-wrap">{{LICENSE}}</div></details>
 </footer>
 <noscript>Enable JavaScript to view this offline report. เปิด JavaScript เพื่ออ่านรายงานออฟไลน์</noscript>
 <script type="application/json" id="display">{{DISPLAY}}</script>
@@ -306,6 +331,84 @@ const journey = agents.flatMap(agent =>
   }))
 );
 const lang = el("language");
+// One keyboard-accessible listbox shared by all filter triggers.
+const menu = add(document.body,"div");
+menu.id = "choices";
+menu.hidden = true;
+menu.setAttribute("role","listbox");
+let trigger, openY;
+function closeMenu(restore = true) {
+  if (!trigger) return;
+  const button = trigger;
+  trigger = null;
+  button.setAttribute("aria-expanded","false");
+  menu.hidden = true;
+  if (restore) button.focus({preventScroll:true});
+}
+function setChoices(button, rows, value=button.value) {
+  button.rows = rows;
+  const [key,label] = rows.find(([key])=>key===value) || rows[0];
+  button.value = key;
+  button.replaceChildren();
+  add(button,"span",label);
+  const field = button.closest("label")?.querySelector("span").textContent || t("Language","ภาษา");
+  button.setAttribute("aria-label", field+" · "+label);
+}
+function showMenu(button) {
+  if (trigger===button) return closeMenu();
+  closeMenu(false);
+  trigger = button;
+  openY = scrollY;
+  button.setAttribute("aria-expanded","true");
+  button.setAttribute("aria-controls",menu.id);
+  menu.setAttribute("aria-label",button.getAttribute("aria-label"));
+  menu.replaceChildren();
+  for (const [key,label] of button.rows) {
+    const option=add(menu,"div",label);
+    option.tabIndex=-1;
+    option.dataset.value=key;
+    option.setAttribute("role","option");
+    option.setAttribute("aria-selected",String(button.value===key));
+    option.onclick=()=>{
+      closeMenu();
+      setChoices(button,button.rows,key);
+      button.dispatchEvent(new Event("change"));
+    };
+  }
+  const box=button.getBoundingClientRect();
+  const above=innerHeight-box.bottom<220 && box.top>innerHeight-box.bottom;
+  const width=Math.min(innerWidth-24,Math.max(200,box.width));
+  Object.assign(menu.style,{
+    width:width+"px",left:Math.max(12,Math.min(box.left,innerWidth-width-12))+"px",
+    top:above?"auto":box.bottom+5+"px",bottom:above?innerHeight-box.top+5+"px":"auto",
+    maxHeight:Math.min(310,(above?box.top:innerHeight-box.bottom)-18)+"px"
+  });
+  menu.hidden=false;
+  const active=menu.querySelector('[aria-selected=true]');
+  active.focus({preventScroll:true});
+  menu.scrollTop=active.offsetTop-menu.clientHeight/2;
+}
+for (const button of document.querySelectorAll(".choice")) {
+  button.onclick=()=>showMenu(button);
+  button.onkeydown=e=>{
+    if (["ArrowDown","ArrowUp"].includes(e.key)) {e.preventDefault();showMenu(button)}
+  };
+}
+menu.onkeydown=e=>{
+  const items=Array.from(menu.children), i=items.indexOf(e.target);
+  if(e.key==="Tab") return closeMenu();
+  e.preventDefault();
+  if(e.key==="Escape") return closeMenu();
+  if(e.key==="Enter" || e.key===" ") return e.target.click();
+  const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:items.length-1}[e.key];
+  if(Number.isInteger(next)) items[(next+items.length)%items.length].focus();
+  else if(e.key.length===1) [...items.slice(i+1),...items.slice(0,i+1)].find(o=>o.textContent.toLowerCase().startsWith(e.key.toLowerCase()))?.focus();
+};
+document.addEventListener("pointerdown",e=>{
+  if(trigger && !menu.contains(e.target) && !trigger.contains(e.target)) closeMenu(false);
+});
+window.addEventListener("resize",()=>closeMenu());
+window.addEventListener("scroll",()=>{if(trigger && scrollY!==openY) closeMenu(false)});
 lang.value = manifest.config.evaluation.language;
 const t = (en, th) => lang.value === "th" ? th : en;
 const score = n => n == null ? "N/A" : n.toFixed(2);
@@ -388,7 +491,7 @@ function perspectives() {
   el("insights-link").hidden = el("insights").hidden = !scenarios.length;
   if (!scenarios.length) return;
   const select = el("insight-scenario");
-  if (!select.options.length) scenarios.forEach(s => select.add(new Option(s.scenario_id,s.scenario_id)));
+  setChoices(select,scenarios.map(s=>[s.scenario_id,s.scenario_id]));
   const s = scenarios.find(s => s.scenario_id === select.value);
   const chart = clear("split");
   const totals = add(chart,"dl",undefined,"facts");
@@ -426,7 +529,7 @@ function perspectives() {
     });
   }
   const pick = el("perspective");
-  const previous = pick.value;
+
   const groups = [
     ["all", t("All","ทั้งหมด"), null],
     ["majority",t("Majority","เสียงข้างมาก"),s.majority ? s[s.majority] : []],
@@ -434,9 +537,7 @@ function perspectives() {
     ["conflict", t("Conflicting checks","ผลตรวจที่ขัดแย้งกัน"), [...ids]],
     ["unknown", outcome("unknown"), s.unknown], ["brand","Brand",s.brand]
   ];
-  pick.replaceChildren();
-  for (const [value,label] of groups) pick.add(new Option(label,value));
-  pick.value = previous || "all";
+  setChoices(pick,groups);
   function voices() {
     const selected = groups.find(([name])=>name===pick.value)[2];
     const rows = s.responses.filter(r => !selected || selected.includes(r.persona_id));
@@ -446,11 +547,7 @@ function perspectives() {
   voices();
 }
 function options(id, values) {
-  const select = el(id);
-  const current = select.value;
-  select.replaceChildren(new Option(t("All", "ทั้งหมด"), ""));
-  for (const value of values) select.add(new Option(value, value));
-  select.value = current;
+  setChoices(el(id),[["",t("All","ทั้งหมด")],...values.map(value=>[value,value])]);
 }
 function overview() {
   el("product").textContent = product.name;
@@ -635,6 +732,7 @@ function render() {
   document.querySelectorAll("[data-en]").forEach(node => {
     node.textContent = t(node.dataset.en, node.dataset.th);
   });
+  setChoices(lang,[["en","English"],["th","ไทย"]]);
   options("persona", personas.map(p => p.id));
   options("scenario", scenarios.map(s => s.id));
   options("priority", ["P0", "P1", "P2", "P3"]);
@@ -648,7 +746,8 @@ el("search").addEventListener("input", filter);
 el("insight-scenario").addEventListener("change", perspectives);
 for (const id of ["persona", "scenario", "priority"]) el(id).addEventListener("change", filter);
 el("reset").addEventListener("click", () => {
-  for (const id of ["search", "persona", "scenario", "priority"]) el(id).value = "";
+  el("search").value = "";
+  for (const id of ["persona","scenario","priority"]) setChoices(el(id),el(id).rows,"");
   filter();
   el("search").focus();
 });

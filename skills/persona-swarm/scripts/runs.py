@@ -21,7 +21,7 @@ from integrity import (
     verify_snapshot,
 )
 from profiles import ROUTES, brief, config, diversity, generate, role_data, scenario
-from render import comparison_md, render
+from render import comparison_md, radar_svg, render
 from scheduler import (
     budget,
     charge,
@@ -219,7 +219,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.1.0",
+        "version": "0.2.0",
         "kind": kind,
         "status": "running",
         "command": command,
@@ -454,7 +454,7 @@ def export(p, e):
     formats = options["formats"]
     for name, body in render(e).items():
         if (
-            name.endswith(".md")
+            (name.endswith((".md", ".svg")))
             and "markdown" in formats
             and (name != "BACKLOG.md" or options["generate_backlog"])
         ):
@@ -548,5 +548,8 @@ def compare_runs(p, ids):
     prefix = ("comparisons", result["baseline"] + "--" + result["current"])
     lang = new["manifest"]["config"]["evaluation"]["language"]
     atomic(p.path(*prefix, "comparison.json"), result)
-    atomic(p.path(*prefix, "COMPARISON.md"), comparison_md(result, lang))
+    overlay = radar_svg(new["scorecard"], lang, result)
+    if overlay:
+        atomic(p.path(*prefix, "BEFORE-AFTER.svg"), overlay)
+    atomic(p.path(*prefix, "COMPARISON.md"), comparison_md(result, lang, bool(overlay)))
     return dict(path=str(p.path(*prefix)), **result)

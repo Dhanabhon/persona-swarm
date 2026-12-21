@@ -98,3 +98,9 @@ The target owns all data under `.persona-swarm/`. Initialization creates a local
 ## User-controlled removal
 
 Review the precise project path and back up permitted data first. To forget a profile, remove its chosen file in `personas/` and change the configuration if that slot should disappear. To remove history, delete the selected run directory and any comparison directories or later exports containing copied evidence. Check downstream reports for references. Deleting the entire local data directory also removes the config, briefs and custom resources. No background purge, sync or upload is performed by these helpers. Native workers receive the evidence passed to Codex under the user's runtime settings.
+
+## Offline report assets
+
+- Markdown includes `RADAR.svg` for a scored run and `BEFORE-AFTER.svg` when at least one dimension has a valid delta. Both `REPORT.md` and `COMPARISON.md` reference the comparison graphic. The separate compare command writes its own chart beside the comparison.
+- The dashboard embeds bilingual SVG charts and the Latin and Thai subsets of [Google Sans](https://fonts.google.com/specimen/Google+Sans) under the [SIL Open Font License](../skills/persona-swarm/assets/fonts/OFL.txt). The HTML includes the license and makes no font requests. Filter menus use a shared keyboard-operable listbox. No web server or chart package is required.
+- JSON continues to store the evaluation and unrounded score changes. Rebuilding charts never starts reviewers or changes scores.

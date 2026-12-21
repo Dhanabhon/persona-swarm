@@ -33,3 +33,12 @@ Compare and report operate from stored snapshots without running workers or
 reading the current product. For an absent or failed baseline, identify a
 valid completed run or run the initial evaluation first. Never backfill
 historical data from the current configuration.
+
+## Read the Before/After radar
+
+The dashed line with square markers shows the baseline. The solid line with
+circles shows the later run. Read values from left to right, on a 0–10 scale.
+Only dimensions with a valid delta appear. A gap indicates unavailable or
+unmatched evidence. A measured zero appears at the center. Without any
+matched axis, use the written limitations and finding history alone.
+Keep `BEFORE-AFTER.svg` next to `COMPARISON.md` when sharing an offline export.

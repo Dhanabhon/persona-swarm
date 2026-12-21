@@ -205,6 +205,15 @@ python "$CLI" report --project "$PROJECT" --run "$RUN"
 python "$CLI" compare --project "$PROJECT" 2026-12-21_001 2026-12-22_001
 ```
 
+The dashboard embeds a bilingual seven-axis radar chart when ratings exist.
+Keep `RADAR.svg` beside `REPORT.md` when moving a Markdown report. Each axis
+uses the 0–10 dimension mean. Gaps mark unavailable evidence. Use the score
+table for exact values and coverage. Do not infer a verdict from chart area.
+For retest, include the Before/After radar and link the comparison when available.
+Keep `BEFORE-AFTER.svg` with both Markdown reports. Describe only matched
+dimensions and explain gaps. The dashboard embeds Google Sans and both
+charts for offline use. See [regression testing](references/regression-testing.md).
+
 The dedicated [report](scripts/generate_report.py), [dashboard](scripts/generate_dashboard.py)
 and [comparison](scripts/compare_runs.py) helpers expose the corresponding
 offline operations. Use the requested evaluation language, preserving UI

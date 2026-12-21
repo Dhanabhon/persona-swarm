@@ -68,3 +68,19 @@ python "$SKILL/scripts/compare_runs.py" --project "$PROJECT"
 ```
 
 Report and result helpers accept `--run ID`. Comparison takes two positional IDs or neither. For an interrupted evaluation inspect `swarm.py queue --project "$PROJECT" --run ID`. Resume pending assignments. For a lost active worker, record `fail` with a sanitized reason and retry only when safe. The [operator instructions](../skills/persona-swarm/SKILL.md) describe each transition and the worker response format.
+
+## Read a retest
+
+Run the [Pocket Pages walkthrough](../examples/mobile-app/README.md) to create a baseline. Use its actual ID when you ask the host to evaluate fresh evidence.
+
+```text
+$persona-swarm retest --baseline 2026-12-21_001 --evidence B.md --product-version B
+```
+
+Open the new run's dashboard and choose Comparison. Dashed amber squares show the older run and solid teal circles show the later run. Read each label from left to right. Check the signed delta underneath. Differences use unrounded scores.
+
+A gap means a rating is missing or its contributors changed. With no comparable dimensions the report omits the overlay. The overall delta also requires matching weights and coverage. Use the issue evidence to determine whether a specific problem was resolved.
+
+The language and filter menus support Enter or Space, arrow keys, Home, End, Escape and Tab. Use the search field and Reset to narrow or clear results. The charts cover the original run and stay fixed while filtering.
+
+For existing 0.1.0 snapshots, update the skill and run `$persona-swarm report --run ID` to regenerate exports offline. Use `$persona-swarm compare OLD_ID NEW_ID` to compare two stored evaluations without new workers. Keep the generated SVG files with the Markdown documents when copying them elsewhere.

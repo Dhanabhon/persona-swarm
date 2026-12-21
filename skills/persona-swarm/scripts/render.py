@@ -1,6 +1,8 @@
 """Offline views of a validated evaluation. No access to project files or live data."""
 
+import base64
 import json
+import math
 import re
 from collections import Counter
 from html import escape
@@ -60,7 +62,15 @@ def translator(code):
     return lambda en, th: th if code == "th" else en
 
 
-def comparison_md(comparison, language):
+def comparison_image(t):
+    label = t(
+        "Before and after on matched axes only. Gaps indicate unavailable comparisons.",
+        "คะแนนก่อนและหลังเฉพาะมิติที่เทียบได้ เว้นช่องว่างเมื่อเปรียบเทียบไม่ได้",
+    )
+    return f"![{label}](BEFORE-AFTER.svg)"
+
+
+def comparison_md(comparison, language, chart=False):
     t = translator(language)
     c = comparison
     lines = [
@@ -83,6 +93,8 @@ def comparison_md(comparison, language):
         ),
         "## " + t("Finding status", "สถานะประเด็น"),
     ]
+    if chart:
+        lines.insert(3, comparison_image(t))
     if c["issues"]:
         lines.append(
             table(
@@ -574,6 +586,106 @@ def consensus(e, people, t):
     )
 
 
+def radar_svg(sc, lang, comparison=None):
+    """Keep axes fixed across runs. A missing score breaks both adjacent edges."""
+    t = translator(lang)
+    axes = [
+        ("first_impression", t("First impression", "ความประทับใจแรก")),
+        ("ease_of_use", t("Ease of use", "ใช้งานง่าย")),
+        ("value_proposition", t("Value", "คุณค่า")),
+        ("brand_consistency", t("Brand fit", "แบรนด์")),
+        ("pricing", t("Pricing", "ราคา")),
+        ("privacy_trust", t("Privacy & trust", "ความไว้วางใจ")),
+        ("accessibility", t("Accessibility", "การเข้าถึง")),
+    ]
+    values = [sc["dimensions"][key]["score"] for key, _ in axes]
+    before = []
+    if comparison:
+        # Stored deltas use unrounded matched means. This also reads 0.1 snapshots.
+        for i, (key, _) in enumerate(axes):
+            delta = comparison["deltas"][key]
+            if delta is None or values[i] is None:
+                before.append(None)
+                values[i] = None
+            else:
+                before.append(max(0, min(10, values[i] - delta)))
+    if all(v is None for v in values):
+        return ""
+
+    def point(i, value):
+        angle = math.tau * i / len(axes)
+        return 240 + 11.6 * value * math.sin(angle), 170 - 11.6 * value * math.cos(angle)
+
+    def xy(i, value):
+        x, y = point(i, value)
+        return f"{x:.2f},{y:.2f}"
+
+    title = t("Radar chart · Scores out of 10", "กราฟเรดาร์ · คะแนนเต็ม 10")
+
+    def pair(i):
+        if comparison and values[i] is not None:
+            return f"{score(before[i])} → {score(values[i])}"
+        return score(values[i])
+
+    height = 380 if comparison else 340
+    if comparison:
+        title = t("Before → After · Scores out of 10", "ก่อน → หลัง · คะแนนเต็ม 10")
+    desc = ", ".join(f"{t(*DIMENSIONS[k])} {pair(i)}" for i, (k, _) in enumerate(axes))
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" lang="{lang}" viewBox="0 0 480 {height}" width="480" height="{height}" role="img" aria-label="{escape(title + ". " + desc)}" font-family="Google Sans, sans-serif" font-size="16" fill="#163d36">',
+        f"<title>{title}</title><desc>{escape(desc)}</desc>",
+        f'<rect width="480" height="{height}" rx="14" fill="#f8fbf9"/>',
+    ]
+    for level in (10, 8, 6, 4, 2):
+        ring = " ".join(xy(i, level) for i in range(len(axes)))
+        parts.append(f'<polygon points="{ring}" fill="none" stroke="#b7cec6"/>')
+    for i, v in enumerate(values):
+        dash = ' stroke-dasharray="4 4"' if v is None else ""
+        parts.append(f'<path d="M240,170 L{xy(i, 10)}" stroke="#9db9b2"{dash}/>')
+    for i, v in enumerate(values):
+        if v is not None and values[i - 1] is not None:
+            edge = f"M{xy(i - 1, values[i - 1])} L{xy(i, v)}"
+            parts.append(f'<path d="{edge} L240,170 Z" fill="#13a481" fill-opacity=".19"/>')
+            parts.append(f'<path d="{edge}" stroke="#00765e" stroke-width="3"/>')
+    if comparison:
+        parts.append(
+            '<path d="M106 354h32" stroke="#984417" stroke-width="3" stroke-dasharray="6 4"/><rect x="118" y="350" width="8" height="8" fill="#984417"/>'
+        )
+        parts.append(f'<text x="147" y="360">{t("Before", "ก่อน")}</text>')
+        parts.append(
+            '<path d="M262 354h32" stroke="#00765e" stroke-width="3"/><circle cx="278" cy="354" r="5" fill="#00765e"/>'
+        )
+        parts.append(f'<text x="303" y="360">{t("After", "หลัง")}</text>')
+        for i, v in enumerate(before):
+            if v is None:
+                continue
+            if before[i - 1] is not None:
+                parts.append(
+                    f'<path d="M{xy(i - 1, before[i - 1])} L{xy(i, v)}" stroke="#984417" stroke-width="2.5" stroke-dasharray="6 4"/>'
+                )
+            x, y = point(i, v)
+            parts.append(
+                f'<rect x="{x - 6:.2f}" y="{y - 6:.2f}" width="12" height="12" fill="#984417"/>'
+            )
+    for level in (0, 5, 10):
+        parts.append(
+            f'<text x="232" y="{174 - 11.6 * level}" text-anchor="end" font-size="13" fill="#43635c">{level}</text>'
+        )
+    for i, ((key, label), v) in enumerate(zip(axes, values)):
+        if v is not None:
+            x, y = point(i, v)
+            parts.append(
+                f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" stroke="white" stroke-width="2" fill="#00765e"><title>{escape(t(*DIMENSIONS[key]))} · {score(v)}</title></circle>'
+            )
+        x, y = point(i, 11.1)
+        anchor = "middle" if i in (0, 3, 4) else "start" if i < 3 else "end"
+        y += -19 if i == 0 else 19 if i in (3, 4) else -4
+        parts.append(
+            f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="{anchor}">{escape(label)}<tspan x="{x:.2f}" dy="20" font-weight="700" font-size="{14 if comparison else 16}">{pair(i)}</tspan></text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
 def scorecard_md(sc, t):
     rows, reasons = [], []
     for key, dimension in sc["dimensions"].items():
@@ -619,6 +731,22 @@ def safe_json(value):
     return data.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
 
 
+def font_styles():
+    fonts = TEMPLATES.parent / "fonts"
+    styles = []
+    for subset in ("latin", "thai"):
+        payload = base64.b64encode((fonts / f"{subset}.woff2").read_bytes()).decode()
+        ranges = (
+            "U+0E00-0E7F,U+25CC"
+            if subset == "thai"
+            else "U+0000-02FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215"
+        )
+        styles.append(
+            f'@font-face{{font-family:"Google Sans";font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,{payload}) format("woff2");unicode-range:{ranges}}}'
+        )
+    return "\n".join(styles)
+
+
 def dashboard(e):
     text = (TEMPLATES / "dashboard.html").read_text(encoding="utf-8")
     display = {
@@ -627,6 +755,16 @@ def dashboard(e):
         "execution": {lang: execution_view(e, translator(lang)) for lang in ("en", "th")},
         "constraints": {p["id"]: localized(p["constraints"], "th") for p in e["personas"]},
     }
+    charts = "".join(radar_svg(e["scorecard"], lang) for lang in ("en", "th"))
+    overlay = (
+        "".join(radar_svg(e["scorecard"], lang, e["comparison"]) for lang in ("en", "th"))
+        if e["comparison"]
+        else ""
+    )
+    text = text.replace("{{RADAR}}", charts).replace("{{OVERLAY}}", overlay)
+    text = text.replace("{{FONTS}}", font_styles()).replace(
+        "{{LICENSE}}", escape((TEMPLATES.parent / "fonts/OFL.txt").read_text(encoding="utf-8"))
+    )
     values = {"EVALUATION": e, "DISPLAY": display}
     return re.sub(r"\{\{(EVALUATION|DISPLAY)\}\}", lambda m: safe_json(values[m[1]]), text)
 
@@ -904,6 +1042,13 @@ def render(e):
     output = m["config"]["output"]
     if output["generate_backlog"] and findings:
         actions = "[BACKLOG.md](BACKLOG.md)\n\n" + actions
+    radar = radar_svg(sc, lang)
+    caption = t(
+        "Radar chart of dimension scores out of 10. Gaps indicate N/A.",
+        "กราฟเรดาร์คะแนนรายมิติเต็ม 10 เว้นช่องว่างเมื่อไม่มีข้อมูล",
+    )
+    chart = f"![{caption}](RADAR.svg)\n\n" if radar else ""
+    overlay = radar_svg(sc, lang, e["comparison"]) if e["comparison"] else ""
     files = {
         "REPORT.md": template(
             "report.md",
@@ -917,7 +1062,7 @@ def render(e):
             feedback=t("Individual Agent Feedback", "ผลรายบุคคล"),
             agents=individual(e["agents"], t),
             score_title=t("Evaluation Scorecard", "ตารางคะแนน"),
-            scores=scorecard_md(sc, t),
+            scores=chart + (comparison_image(t) + "\n\n" if overlay else "") + scorecard_md(sc, t),
             journey_title=t("Customer Journey Analysis", "เส้นทางของลูกค้า"),
             journey=table(headers, journey)
             if journey
@@ -960,6 +1105,10 @@ def render(e):
         ),
         "DASHBOARD.html": dashboard(e),
     }
+    if radar:
+        files["RADAR.svg"] = radar
+    if overlay:
+        files["BEFORE-AFTER.svg"] = overlay
     if e["comparison"]:
-        files["COMPARISON.md"] = comparison_md(e["comparison"], lang)
+        files["COMPARISON.md"] = comparison_md(e["comparison"], lang, bool(overlay))
     return files

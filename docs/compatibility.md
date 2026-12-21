@@ -1,4 +1,4 @@
-# Compatibility for v0.1.0
+# Compatibility for v0.2.0
 
 Use the linked guides for client-specific installation, invocation and limitations. In the table, **Pass** means the Skills CLI installed the full local package into an isolated project for that target ID. The test compared every distributed file with the source and ran doctor, init and generation of 100 distinct profile IDs. Manual installation paths also have automated coverage. The installer test does not launch the client.
 
@@ -17,7 +17,7 @@ Use the linked guides for client-specific installation, invocation and limitatio
 
 ## Interpret support in the active session
 
-- **Full support** requires a working Python environment and native workers that receive separate briefs and return independently reviewable responses. Codex completed a 100-person run in 35 batches. The installed release candidate also completed a separate three-worker review.
+- **Full support** requires a working Python environment and native workers that receive separate briefs and return independently reviewable responses. Codex retested Pocket Pages with three native reviewers on 0.2.0. On 0.1.0, Codex completed a 100-person run in 35 batches. The installed release candidate also completed a separate three-worker review.
 - **Limited support** applies when local helpers can run but independent dispatch is unavailable. Initialization, generation, comparison and reporting are still available. Only an explicitly accepted single-agent simulation may proceed without workers. Its native count stays zero.
 - **Not verified** means there is no live evidence for the client or session in question. Check its tool list, delegation permission and context isolation. A fresh quick review can establish whether dispatch works.
 

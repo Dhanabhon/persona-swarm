@@ -47,6 +47,9 @@ def diagnose(project, runtime="auto", native="unknown", slots=None):
         "scripts/handoff.py",
         "references/orchestration.md",
         "assets/templates/dashboard.html",
+        "assets/fonts/latin.woff2",
+        "assets/fonts/thai.woff2",
+        "assets/fonts/OFL.txt",
         "schemas/manifest.schema.json",
     ):
         if not (ROOT / leaf).is_file():
