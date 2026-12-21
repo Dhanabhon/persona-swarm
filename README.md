@@ -1,8 +1,10 @@
+![AI agents with different human avatars testing the same mobile app](docs/assets/persona-swarm.jpg)
+
 # Persona Swarm
 
 A multi-agent product evaluation skill that simulates diverse personas to assess usability, purchasing decisions, brand alignment, and customer experience.
 
-**Version 0.1.0** · English and Thai reports · Python 3.11+ · MIT
+[![Persona Swarm version](https://img.shields.io/github/v/tag/Dhanabhon/persona-swarm?sort=semver&label=version&color=097161)](https://github.com/Dhanabhon/persona-swarm/releases) · English and Thai reports · Python 3.11+ · MIT
 
 ## Install with npx
 
