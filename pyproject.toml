@@ -1,0 +1,25 @@
+[project]
+name = "persona-swarm"
+version = "0.1.0"
+description = "A multi-agent product evaluation skill that simulates diverse personas to assess usability, purchasing decisions, brand alignment, and customer experience."
+requires-python = ">=3.11"
+dependencies = ["PyYAML==6.0.5", "jsonschema==4.26.0"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0", "ruff==0.17.8", "playwright==1.66.1"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+pythonpath = ["skills/persona-swarm/scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".local", ".venv*", ".persona-swarm", ".agents"]

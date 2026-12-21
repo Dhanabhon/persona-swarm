@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Persona Swarm</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f5f6f2;--ink:#132d2c;--muted:#536864;--line:#dce4de;--accent:#097161;
+  --deep:#113e38;--mint:#b6f2ce;--white:#fff;--fog:#ecf3ed;--rust:#9b4512;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:normal 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+h1,h2,h3{line-height:1.23;text-wrap:balance;letter-spacing:-.03em}
+h1{font-size:clamp(2.1rem,5vw,3.65rem);font-weight:650}
+h2{font-size:1.55rem}
+h3{font-size:1.13rem}
+:lang(th) h1,:lang(th) h2,:lang(th) h3{line-height:1.42;letter-spacing:normal}
+p+p{margin-top:.5em}
+ul{padding-inline-start:1.25rem}
+li+li{margin-top:.45em}
+a{color:var(--accent);text-underline-offset:.2em}
+a:hover{text-decoration:underline}
+button,select,input,summary{font:inherit;color:inherit}
+button,select,input{border:1px solid #bbc9c1;border-radius:8px;background:white;min-width:0;max-width:100%;width:100%;height:44px;padding:0 12px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover,input:hover{border-color:var(--accent)}
+button{font-weight:600;background:var(--deep);color:white;border-color:var(--deep)}
+button:hover{background:var(--accent)}
+:focus-visible{outline:3px solid #d86b12;outline-offset:3px}
+section{scroll-margin-top:1rem}
+.skip{position:absolute;top:8px;left:8px;padding:.5rem;background:#fff;transform:translateY(-200%)}
+.skip:focus{transform:none}
+.wrap{width:min(calc(100% - 64px),1160px);margin:auto}
+header{background:var(--white);border-bottom:1px solid var(--line)}
+.row,.between,.identity,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.between{justify-content:space-between;gap:1rem}
+header .wrap{min-height:70px;padding-block:10px}
+.identity{font-size:1.1rem;font-weight:730;letter-spacing:-.03em}
+nav{gap:clamp(14px,2vw,26px);font-size:.91rem;font-weight:580}
+nav a{text-decoration:none;color:var(--muted)}
+#language{width:auto;height:36px;font-weight:600;font-size:.9rem;padding-inline:.6rem}
+.title{padding:36px 0 24px;align-items:end}
+.label,.meta,.muted,.byline{color:var(--muted)}
+.label,.tag{font-size:.78rem;font-weight:670}
+.label{text-transform:uppercase;letter-spacing:.095em}
+:lang(th) .label{letter-spacing:normal}
+.meta{font:500 .82rem/1.65 var(--mono)}
+.title .row{gap:1rem}
+.tag{display:inline-block;line-height:1.45;padding:.22rem .62rem;border-radius:6px;background:var(--fog);color:#28564b}
+.version{background:#e3e8e1;color:var(--ink);font:550 .87rem/1.45 var(--mono)}
+.grid{display:grid;grid-template-columns:.94fr 1.06fr;gap:20px}
+.grid>*,.between>*,.row>*,.controls>*{min-width:0}
+.panel,article{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.3vw,30px)}
+.hero{background:var(--deep);color:white;display:flex;flex-direction:column;gap:1.3rem}
+.hero .label,.hero .muted{color:#bcd9cf}
+.hero .between{align-items:flex-end}
+#verdict{font-size:clamp(1.82rem,3.1vw,2.63rem);color:var(--mint);margin-top:.45rem;letter-spacing:-.04em}
+#overall{font-size:2.4rem;font-weight:650;line-height:1.15;letter-spacing:-.05em}
+#reasons{font-size:1.04rem}
+#metrics{margin-top:auto;border-top:1px solid #ffffff42;padding-top:1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+#metrics div{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+#metrics dt{color:#c2ddd4;font-size:.88rem}
+#metrics dd{font-size:1.36rem;font-weight:650;order:-1}
+#scorecard .between{margin-bottom:12px}
+#dimensions details{border-top:1px solid #edf0ed}
+#dimensions summary{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(50px,1fr) 3em 10px;gap:12px;align-items:center;padding:10px 0;line-height:1.35;font-size:.92rem;font-weight:540}
+#dimensions summary::after{content:'+';color:var(--muted)}
+#dimensions details[open] summary::after{content:'−'}
+#dimensions summary::-webkit-details-marker{display:none}
+#dimensions strong{text-align:right}
+.track{height:8px;background:#e8eee8;border-radius:8px;overflow:hidden}
+.track i{display:block;background:#208572;height:100%;border-radius:8px}
+.track.empty{background:repeating-linear-gradient(120deg,#d4ddd5,#d4ddd5 2px,#f4f6f4 2px,#f4f6f4 5px)}
+.note{font-size:.9rem;line-height:1.5;background:var(--fog);padding:14px;border-radius:9px;margin:.55rem 0}
+.note strong{display:block;margin-bottom:.25em}
+.info{padding:1.15rem 0 .5rem}
+.info summary,article summary{font-weight:630;color:var(--accent)}
+.info .note{background:white;border:1px solid var(--line)}
+.block{margin-top:2.1rem}
+.block>.between,.block>h2{margin-bottom:1rem}
+.controls{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(2,minmax(120px,1fr)) minmax(100px,.75fr) auto;gap:14px;align-items:end}
+.controls label{display:grid;gap:.35rem;font-size:.91rem;font-weight:600}
+.controls input,.controls select{font-size:1rem;font-weight:400}
+.filters{padding:20px 22px}
+.results{display:grid;gap:14px}
+article{padding:22px 26px}
+article h3{margin:11px 0 7px;font-size:1.2rem}
+article summary{margin-top:1rem;width:fit-content;max-width:100%}
+article .byline{font-size:.9rem;margin:.5rem 0}
+article .note,.note .note{background:#f5f7f4}
+.P0,.fail,.regressed{color:#922335;background:#fbe6e9}
+.P1,.unknown,.unverified,.persists{color:var(--rust);background:#fff0da}
+.P2,.new{color:#304e85;background:#e6eefb}
+.P3{color:#505962;background:#edf1f2}
+.pass,.resolved{background:#def5e6;color:#075a37}
+.empty-state{border:1px dashed #b7c8be;color:var(--muted);text-align:center;padding:22px;border-radius:13px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;margin-top:1rem}
+.facts dt{font-size:.85rem;font-weight:640;color:var(--muted)}
+.facts dd{margin-top:.16rem}
+.facts div{min-width:0}
+.more{justify-self:start;width:auto;max-width:100%;margin-top:12px}
+#execution{margin-top:1.4rem}
+#execution .facts{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));margin-bottom:1rem}
+#execution .facts dd{font-size:1.2rem;font-weight:660}
+#execution summary,#insights summary,.hero summary{cursor:pointer;font-weight:620}
+.scroll-table{overflow-x:auto}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:.9rem;margin-top:12px}
+td,th{padding:.5rem .65rem;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:var(--fog)}
+td:last-child{white-space:normal;min-width:145px}
+#insights .between select{width:auto}
+#insights p{margin:.45rem 0}
+#insights .facts{margin:1rem 0}
+#voices{display:grid;gap:12px;margin-top:1rem}
+#voices article{border-radius:10px;padding:15px}
+#insights .note{margin:1rem 0}
+.proportion{display:flex;overflow:hidden;height:10px;border-radius:5px;background:var(--fog);margin:.9rem 0}
+.proportion .pass{background:var(--accent)}
+.proportion .fail{background:#b63f4e}
+.proportion .unknown{background:#cb873a}
+#comparison .facts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+#comparison .facts dd{font-size:1.22rem;font-weight:600}
+#comparison ul{margin-top:.8rem}
+footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font-size:.88rem}
+@media(max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls label:first-child{grid-column:1/-1}
+  nav{order:3;flex-basis:100%;padding:4px 0}
+}
+@media(max-width:560px){
+  .wrap{width:calc(100% - 32px)}
+  .title{padding:24px 0 16px}
+  nav{gap:7px 16px;font-size:.85rem}
+  .grid, .controls{gap:12px}
+  #metrics{column-gap:.75rem}
+  #metrics div{display:block}
+  .hero{gap:1rem}
+  .filters,article{padding:16px}
+  #dimensions summary{gap:7px;font-size:.88rem}
+  .facts{grid-template-columns:1fr}
+  .block{margin-top:1.75rem}
+  .block>.between{gap:.45rem}
+  .identity{font-size:1rem}
+}
+@media print{
+  body{background:white;font-size:11pt}
+  .wrap{width:100%}
+  header,footer,.filters,.skip{display:none}
+  .hero,.hero .label,.hero .muted,#verdict,#metrics dt{background:white;color:black}
+  .panel,article{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to report" data-th="ข้ามไปยังรายงาน">Skip to report</a>
+<header>
+  <div class="wrap between">
+    <div class="identity">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="10" fill="#113e38"/>
+        <g fill="#b6f2ce">
+          <circle cx="17" cy="8" r="3"/><circle cx="9" cy="13" r="3"/>
+          <circle cx="9" cy="22" r="3"/><circle cx="17" cy="26" r="3"/>
+          <circle cx="25" cy="21" r="3"/><circle cx="25" cy="12" r="3"/>
+        </g>
+        <circle cx="17" cy="17" r="3.5" fill="white"/>
+      </svg>
+      Persona Swarm
+    </div>
+    <nav>
+      <a href="#scorecard" data-en="Scores" data-th="คะแนน"></a>
+      <a href="#insights" id="insights-link" data-en="Perspectives" data-th="มุมมอง"></a>
+      <a href="#comparison" id="compare-link" data-en="Comparison" data-th="เปรียบเทียบ"></a>
+      <a href="#finding-section" data-en="Findings" data-th="ประเด็น"></a>
+      <a href="#journey-section" data-en="Journey" data-th="เส้นทาง"></a>
+    </nav>
+    <select id="language" aria-label="Language / ภาษา"><option value="en">English</option><option value="th">ไทย</option></select>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div class="between title">
+    <div class="row"><h1 id="product"></h1><span class="tag version" id="version"></span></div>
+    <div><p class="meta" id="run"></p><p id="scope" class="muted"></p></div>
+  </div>
+  <section class="grid">
+    <div class="panel hero">
+      <div class="between">
+        <div>
+          <div class="label" data-en="Verdict" data-th="คำแนะนำ"></div>
+          <h2 id="verdict"></h2>
+        </div>
+        <div><span id="overall"></span> <span class="muted">/ 10</span></div>
+      </div>
+      <div id="reasons"></div>
+      <dl id="metrics"></dl>
+    </div>
+    <div class="panel" id="scorecard">
+      <div class="between">
+        <h2 data-en="Scorecard" data-th="ตารางคะแนน"></h2>
+        <span class="muted" id="rated"></span>
+      </div>
+      <div id="dimensions"></div>
+    </div>
+  </section>
+  <details class="info">
+    <summary data-en="Method, coverage and limitations" data-th="วิธีทดสอบ ความครอบคลุม และข้อจำกัด"></summary>
+    <div class="note" id="method"></div>
+  </details>
+  <section class="panel" id="execution" hidden>
+    <div class="between">
+      <h2 data-en="Diversity and budget" data-th="ความหลากหลายและงบโทเคน"></h2>
+      <span id="saturation" class="tag"></span>
+    </div>
+    <dl id="execution-stats" class="facts"></dl>
+    <details>
+      <summary data-en="Batch schedule and measurement notes" data-th="กำหนดการแบ่งชุดงานและวิธีวัดผล"></summary>
+      <div id="schedule"></div>
+    </details>
+  </section>
+  <section class="block panel" id="insights" hidden>
+    <div class="between">
+      <h2 data-en="Evidence-backed outcomes" data-th="ผลภารกิจที่มีหลักฐาน"></h2>
+      <label><span data-en="Scenario" data-th="สถานการณ์"></span>
+        <select id="insight-scenario"></select>
+      </label>
+    </div>
+    <p class="muted" data-en="Counts include unknown outcomes and exclude Brand. A majority describes task outcomes only." data-th="นับรวมงานที่ยังไม่ทราบผล แยกบทบาทแบรนด์ออก เสียงข้างมากสะท้อนผลภารกิจเท่านั้น"></p>
+    <div id="split" aria-live="polite"></div>
+    <div id="conflicts"></div>
+    <div class="between">
+      <label><span data-en="Show responses" data-th="แสดงคำตอบ"></span>
+        <select id="perspective"></select>
+      </label>
+      <span id="voices-count" aria-live="polite" class="muted"></span>
+    </div>
+    <div class="results" id="voices"></div>
+  </section>
+  <section id="comparison" class="block panel">
+    <h2 data-en="Comparison" data-th="เปรียบเทียบผล"></h2>
+    <div id="diff"></div>
+  </section>
+  <section class="block filters panel" id="filters">
+    <div class="controls">
+      <label><span data-en="Search findings and journey" data-th="ค้นหาประเด็นและเส้นทาง"></span><input type="search" id="search"></label>
+      <label><span data-en="Persona" data-th="ผู้ประเมิน"></span><select id="persona"></select></label>
+      <label><span data-en="Scenario" data-th="สถานการณ์"></span><select id="scenario"></select></label>
+      <label><span data-en="Priority" data-th="ลำดับความสำคัญ"></span><select id="priority"></select></label>
+      <button type="button" id="reset" data-en="Reset" data-th="ล้างตัวกรอง"></button>
+    </div>
+  </section>
+  <section class="block" id="finding-section">
+    <div class="between">
+      <h2 data-en="Findings" data-th="ประเด็นที่พบ"></h2>
+      <span class="muted" aria-live="polite" id="findings-count"></span>
+    </div>
+    <div class="results" id="findings"></div>
+  </section>
+  <section class="block" id="journey-section">
+    <div class="between">
+      <h2 data-en="Customer journey" data-th="เส้นทางของลูกค้า"></h2>
+      <span class="muted" aria-live="polite" id="journey-count"></span>
+    </div>
+    <div class="results" id="journey"></div>
+  </section>
+  <section class="block panel">
+    <h2 data-en="Validate with real users" data-th="ตรวจสอบกับผู้ใช้จริง"></h2>
+    <dl class="facts" id="validation"></dl>
+  </section>
+</main>
+<footer class="wrap between">
+  <span class="muted" data-en="AI simulation only. These results cannot predict sales." data-th="ผลจำลองโดย AI เท่านั้น ไม่ใช้คาดการณ์ยอดขาย"></span>
+  <a href="#main" data-en="Back to top ↑" data-th="กลับด้านบน ↑"></a>
+</footer>
+<noscript>Enable JavaScript to view this offline report. เปิด JavaScript เพื่ออ่านรายงานออฟไลน์</noscript>
+<script type="application/json" id="display">{{DISPLAY}}</script>
+<script type="application/json" id="evaluation">{{EVALUATION}}</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const data = JSON.parse(el("evaluation").textContent);
+const display = JSON.parse(el("display").textContent);
+const {manifest, scorecard, personas, scenarios, agents, comparison, review} = data;
+const product = manifest.config.product;
+const dimensions = {
+  first_impression: ["First Impression", "ความประทับใจแรก"],
+  ease_of_use: ["Ease of Use", "ความง่ายในการใช้งาน"],
+  value_proposition: ["Value Proposition", "คุณค่าที่เสนอ"],
+  brand_consistency: ["Brand Consistency", "ความสอดคล้องกับแบรนด์"],
+  pricing: ["Pricing", "ราคา"],
+  privacy_trust: ["Privacy & Trust", "ความเป็นส่วนตัวและความไว้วางใจ"],
+  accessibility: ["Accessibility", "การเข้าถึง"],
+  overall: ["Overall", "คะแนนรวม"]
+};
+const findings = [...data.findings].sort((a,b) => a.priority.localeCompare(b.priority) || a.id.localeCompare(b.id));
+const journey = agents.flatMap(agent =>
+  (agent.result?.tasks || []).filter(task => task.evidence.length).map(task => ({
+    task, persona:agent.persona_id, type:agent.type, assignment:agent.assignment_id,
+    scenario:scenarios.find(s => s.id === task.scenario_id)
+  }))
+);
+const lang = el("language");
+lang.value = manifest.config.evaluation.language;
+const t = (en, th) => lang.value === "th" ? th : en;
+const score = n => n == null ? "N/A" : n.toFixed(2);
+const join = (...values) => values.filter(v => v !== undefined).join(" · ");
+
+// Only DOM text nodes receive evaluation content, including evidence and identifiers.
+function add(parent, tag, text, cls) {
+  const child = document.createElement(tag);
+  if (text !== undefined) child.textContent = text;
+  if (cls) child.className = cls;
+  parent.append(child);
+  return child;
+}
+function clear(id) {
+  const target = el(id);
+  target.replaceChildren();
+  return target;
+}
+function fact(list, label, value) {
+  const pair = add(list, "div");
+  add(pair, "dt", label);
+  add(pair, "dd", value);
+}
+function tag(parent, value, tone = "") {
+  add(parent, "span", value, "tag " + tone);
+}
+function list(parent, items) {
+  if (!items.length) return;
+  const ul = add(parent, "ul");
+  items.forEach(item => add(ul, "li", item));
+}
+function onOpen(details, draw) {
+  function reveal() {
+    if (!details.open) return;
+    details.removeEventListener("toggle", reveal);
+    draw();
+  }
+  details.addEventListener("toggle", reveal);
+}
+function execution() {
+  const view = display.execution[lang.value];
+  el("execution").hidden = !view;
+  if (!view) return;
+  const stats = clear("execution-stats");
+  for (const [key, value] of view.stats) fact(stats, key, value);
+  el("saturation").hidden = !view.signal;
+  el("saturation").textContent = t("Saturation", "ความอิ่มตัว") + " · " + view.signal;
+  const body = clear("schedule");
+  list(add(body, "div", undefined, "note"), view.notes);
+  if (!view.schedule.length) return;
+  const scroll = add(body,"div",undefined,"scroll-table");
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role","region");
+  scroll.setAttribute("aria-label", t("Batch schedule", "กำหนดการแบ่งชุดงาน"));
+  const table = add(scroll, "table");
+  const head = add(add(table, "thead"), "tr");
+  for (const label of view.header) add(head, "th", label).scope = "col";
+  const rows = add(table,"tbody");
+  for (const record of view.schedule) {
+    const row = add(rows,"tr");
+    for (const value of record) add(row,"td",value);
+  }
+}
+const outcome = key => ({
+  pass:t("Pass","ผ่าน"), fail:t("Fail","ไม่ผ่าน"), unknown:t("Unknown","ยังไม่ทราบ")
+})[key];
+function voice(parent, response) {
+  const card = add(parent, "article");
+  const top = add(card, "div", undefined, "row");
+  tag(top, outcome(response.outcome), response.outcome);
+  add(top, "strong", join(response.persona_id, response.role));
+  add(card, "p",response.decision);
+  const facts = add(card, "dl", undefined, "facts");
+  fact(facts,t("Constraints","ข้อจำกัด"),t(response.constraints,display.constraints[response.persona_id]));
+  fact(facts,t("Decision condition","เงื่อนไขที่เปลี่ยนคำตัดสิน"),response.condition);
+  evidence(card, response.evidence);
+}
+function perspectives() {
+  const scenarios = data.insights?.scenarios || [];
+  el("insights-link").hidden = el("insights").hidden = !scenarios.length;
+  if (!scenarios.length) return;
+  const select = el("insight-scenario");
+  if (!select.options.length) scenarios.forEach(s => select.add(new Option(s.scenario_id,s.scenario_id)));
+  const s = scenarios.find(s => s.scenario_id === select.value);
+  const chart = clear("split");
+  const totals = add(chart,"dl",undefined,"facts");
+  fact(totals,t("Majority","เสียงข้างมาก"),s.majority
+    ? outcome(s.majority) + " " + s[s.majority].length + "/" + s.eligible
+    : t("No majority","ไม่มีเสียงข้างมาก"));
+  fact(totals,t("Minority","เสียงข้างน้อย"),s.majority ? s.minority.length + "/" + s.eligible : "N/A");
+  const bar = add(chart,"div",undefined,"proportion");
+  bar.setAttribute("aria-hidden","true");
+  const labels = add(chart,"div",undefined,"row");
+  for (const key of ["pass","fail","unknown"]) {
+    add(bar,"div",undefined,key).style.width = (s.eligible ? 100*s[key].length/s.eligible : 0) + "%";
+    tag(labels, outcome(key) + " " + s[key].length, key);
+  }
+  tag(labels,"Brand " + s.brand.length);
+  if (s.pass.length && s.fail.length) add(chart, "p", t("Opposing task outcomes. Compare constraints and decision conditions.", "ผลภารกิจต่างกัน ลองเทียบข้อจำกัดและเงื่อนไขการตัดสินใจ"));
+  const matches = data.insights.conflicts.filter(c => c.scenario_id === s.scenario_id);
+  const conflicts = add(clear("conflicts"),"details",undefined,"note");
+  add(conflicts,"summary",t("Conflicting checks","ผลตรวจที่ขัดแย้งกัน") + " · " + matches.length);
+  if (!matches.length) add(conflicts,"p",t("No conflicting checks at the same location.","ไม่พบผลตรวจที่ขัดแย้งกันในตำแหน่งเดียวกัน"));
+  const ids = new Set();
+  const speakers = new Map(s.responses.map(r => [r.persona_id,r]));
+  for (const c of matches) {
+    const block = add(conflicts,"details");
+    add(block,"summary",join(c.key,c.locator));
+    const checks = ["pass","fail","brand_pass","brand_fail"];
+    checks.forEach(k => c[k].forEach(id => ids.add(id)));
+    onOpen(block, () => {
+      for (const key of checks) for (const id of c[key]) {
+        const response = speakers.get(id);
+        add(block,"strong",join(outcome(key.replace("brand_","")),id,response.role));
+        add(block,"p",response.condition);
+        list(block, response.evidence.filter(i => i.locator === c.locator).map(i => join(i.id,i.observation)));
+      }
+    });
+  }
+  const pick = el("perspective");
+  const previous = pick.value;
+  const groups = [
+    ["all", t("All","ทั้งหมด"), null],
+    ["majority",t("Majority","เสียงข้างมาก"),s.majority ? s[s.majority] : []],
+    ["minority",t("Minority","เสียงข้างน้อย"),s.minority],
+    ["conflict", t("Conflicting checks","ผลตรวจที่ขัดแย้งกัน"), [...ids]],
+    ["unknown", outcome("unknown"), s.unknown], ["brand","Brand",s.brand]
+  ];
+  pick.replaceChildren();
+  for (const [value,label] of groups) pick.add(new Option(label,value));
+  pick.value = previous || "all";
+  function voices() {
+    const selected = groups.find(([name])=>name===pick.value)[2];
+    const rows = s.responses.filter(r => !selected || selected.includes(r.persona_id));
+    results("voices",s.responses,rows,voice,t("No responses with evidence.","ไม่มีคำตอบที่มีหลักฐาน"));
+  }
+  pick.onchange = voices;
+  voices();
+}
+function options(id, values) {
+  const select = el(id);
+  const current = select.value;
+  select.replaceChildren(new Option(t("All", "ทั้งหมด"), ""));
+  for (const value of values) select.add(new Option(value, value));
+  select.value = current;
+}
+function overview() {
+  el("product").textContent = product.name;
+  el("version").textContent = product.version;
+  el("run").textContent = manifest.run_id;
+  el("scope").textContent = join(manifest.scope, manifest.kind, manifest.status);
+  el("verdict").textContent = scorecard.verdict;
+  el("overall").textContent = score(scorecard.overall);
+  const reasons = clear("reasons");
+  display.reasons.slice(0,3).forEach(reason => add(reasons, "p", reason));
+  if (display.reasons.length > 3) {
+    const more = add(reasons,"details");
+    add(more,"summary",t("Other reasons","เหตุผลอื่น") + " · " + (display.reasons.length - 3));
+    onOpen(more,()=>list(more,display.reasons.slice(3)));
+  }
+  const coverage = scorecard.coverage;
+  const metrics = clear("metrics");
+  fact(metrics, t("Tasks reviewed", "ภารกิจที่ประเมินแล้ว"), coverage.completed + "/" + coverage.planned);
+  fact(metrics, t(coverage.evidence === 1 ? "Evidence item" : "Evidence items", "หลักฐาน"), coverage.evidence);
+  fact(metrics, t(manifest.counts.workers === 1 ? "Native worker" : "Native workers", "จำนวน Agent จริง"), manifest.counts.workers);
+  fact(metrics, t(findings.length === 1 ? "Finding" : "Findings", "ประเด็น"), findings.length);
+
+  el("rated").textContent = coverage.rated + "/" + coverage.possible + t(" ratings", " รายการที่ให้คะแนน");
+  const chart = clear("dimensions");
+  for (const [key, labels] of Object.entries(dimensions)) {
+    if (key === "overall") continue;
+    const dim = scorecard.dimensions[key];
+    const disclosure = add(chart, "details");
+    const summary = add(disclosure, "summary");
+    add(summary, "span", t(...labels));
+    const track = add(summary, "span", undefined, "track");
+    track.setAttribute("aria-hidden", "true");
+    if (dim.score === null) track.classList.add("empty");
+    else add(track, "i").style.width = 10 * dim.score + "%";
+    add(summary, "strong", score(dim.score));
+    const note = add(disclosure, "div", undefined, "note");
+    add(note, "strong", join(t("Weight ", "น้ำหนัก ") + dim.weight, t("Count ", "จำนวน ") + dim.count, "N/A " + dim.na));
+    onOpen(disclosure,()=>list(note, dim.sources.map(s => join(s.persona_id, s.scenario_id, score(s.score), s.reason))));
+    if (!dim.sources.length) add(note, "p", t("No eligible rating.", "ไม่มีคะแนนที่เข้าเกณฑ์"));
+  }
+
+  const method = clear("method");
+  add(method, "strong", t("AI simulation only. No market forecast.", "ผลจำลองโดย AI เท่านั้น ไม่ใช้พยากรณ์ตลาด"));
+  add(method, "p", manifest.method);
+  add(method, "p", t("Each persona contributes one mean per dimension. The overall score uses available dimensions only. Missing evidence and blockers can override the score.", "ใช้ค่าเฉลี่ยรายคนในแต่ละมิติ คะแนนรวมคิดเฉพาะมิติที่มีข้อมูล คำแนะนำยังพิจารณาอุปสรรคและหลักฐานที่ขาดร่วมด้วย"));
+  add(method, "p", join(t("Rubric ", "เกณฑ์ ") + manifest.rubric_version, manifest.created_at));
+  const counts = manifest.counts;
+  add(method, "p", join(
+    t("Requested ", "ขอ ") + counts.requested, t("Started ", "เริ่ม ") + counts.started,
+    t("Completed ", "สำเร็จ ") + counts.completed, t("Failed ", "ล้มเหลว ") + counts.failed,
+    t("Skipped ", "ข้าม ") + counts.skipped
+  ));
+  list(method, [...manifest.limitations, ...review.missing]);
+  if (!manifest.brand_available) add(method, "p", t("No brand promise to assess.", "ไม่มีเกณฑ์คำสัญญาของแบรนด์ให้ประเมิน"));
+  list(method, manifest.skipped.map(s => join(s.persona_id, s.scenario_id, s.reason)));
+  const validation = clear("validation");
+  if (review.synthesis) fact(validation, t("Agreement and disagreement", "ความเห็นร่วมและความเห็นต่าง"), review.synthesis);
+  fact(validation, t("Riskiest assumption", "สมมติฐานที่เสี่ยงที่สุด"), review.risk);
+  fact(validation, t("Experiment", "วิธีทดสอบ"), review.experiment);
+}
+function compare() {
+  el("comparison").hidden = el("compare-link").hidden = !comparison;
+  if (!comparison) return;
+  const parent = clear("diff");
+  const row = add(parent, "div", undefined, "row");
+  add(row, "strong", comparison.baseline + " → " + comparison.current);
+  tag(row, comparison.comparable ? t("Comparable", "เปรียบเทียบได้") : t("Limited", "มีข้อจำกัด"), comparison.comparable ? "pass" : "unknown");
+  list(parent, comparison.differences);
+  const deltas = add(parent, "dl", undefined, "facts");
+  for (const [key, value] of Object.entries(comparison.deltas)) {
+    fact(deltas, "Δ " + t(...dimensions[key]), (value > 0 ? "+" : "") + score(value));
+  }
+  if (comparison.issues.length) add(parent, "p", t(
+    "IDs are local to each run. Each row uses the current ID if available, otherwise the baseline ID. Match issues by cause, step and location.",
+    "รหัสประเด็นใช้เฉพาะในแต่ละรอบ ตารางใช้รหัสรอบล่าสุดของคู่นี้ ถ้าไม่มีจึงใช้รหัสรอบอ้างอิง เทียบประเด็นจากสาเหตุ ขั้นตอน และตำแหน่งเดียวกัน"
+  ), "muted");
+  for (const issue of comparison.issues) {
+    const note = add(parent, "div", undefined, "note");
+    const top = add(note, "div", undefined, "row");
+    tag(top, issue.status, issue.status);
+    add(top, "span", join(issue.id, issue.key, issue.locator));
+    const details = add(note,"details");
+    add(details,"summary",t("Evidence","หลักฐาน") + " · " + issue.evidence.length);
+    onOpen(details,()=>list(details, issue.evidence));
+  }
+  if (!comparison.issues.length) add(parent, "p", t("No findings in either run.", "ไม่พบประเด็นในทั้งสองรอบ"));
+}
+function evidence(parent, items, counters = []) {
+  const details = add(parent, "details");
+  add(details, "summary", t("Evidence", "หลักฐาน") + " (" + (items.length + counters.length) + ")");
+  function entry(item) {
+    const note = add(details, "div", undefined, "note");
+    add(note, "strong", join(item.persona_id, item.scenario_id, item.assignment_id, item.id, item.locator));
+    add(note, "p", item.observation);
+  }
+  onOpen(details, () => {
+    items.forEach(entry);
+    if (counters.length) {
+      add(details, "h3", t("Counterevidence", "หลักฐานคัดค้าน"));
+      counters.forEach(entry);
+    }
+  });
+}
+function finding(parent, f) {
+  const article = add(parent, "article");
+  const row = add(article, "div", undefined, "row");
+  tag(row, f.priority, f.priority);
+  add(row, "strong", f.id);
+  add(row, "span", join(f.certainty, t("severity ", "ความรุนแรง ") + f.severity, t("confidence ", "ความมั่นใจ ") + f.confidence), "muted");
+  add(article, "h3", f.title);
+  add(article, "p", join(f.persona_ids.join(", "), f.scenario_ids.join(", "), f.locator), "byline");
+  add(article, "p", f.impact);
+  if (f.severity === "P0" && f.certainty !== "confirmed") {
+    add(article, "strong", t("Verify this risk urgently.", "ตรวจยืนยันความเสี่ยงนี้โดยด่วน"));
+  }
+  const facts = add(article, "dl", undefined, "facts");
+  fact(facts, t("Reporters in eligible group", "ผู้รายงานในกลุ่มที่ประเมินได้"), f.reporters + "/" + f.eligible);
+  fact(facts, t("Suggested solution", "แนวทางแก้"), f.solution);
+  fact(facts, t("Acceptance criteria", "เกณฑ์ตรวจรับ"), f.acceptance);
+  fact(facts, t("Retest", "วิธีทดสอบซ้ำ"), f.retest);
+  evidence(article, f.evidence, f.counterevidence);
+}
+function step(parent, {persona, type, assignment, scenario, task}) {
+  const article = add(parent, "article");
+  const row = add(article, "div", undefined, "row");
+  tag(row, task.outcome, task.outcome);
+  add(row, "strong", persona);
+  add(row, "span", join(type, scenario.id, assignment), "muted");
+  add(article, "h3", t(scenario.task, display.tasks[scenario.id]));
+  add(article, "p", task.decision);
+  const facts = add(article, "dl", undefined, "facts");
+  fact(facts, t("Last verified step", "ขั้นตอนสุดท้ายที่ตรวจได้"), task.last_step);
+  fact(facts, t("Simulated feeling", "ความรู้สึกจำลอง"), task.feeling);
+  fact(facts, t("What helped", "สิ่งที่ช่วย"), task.helped);
+  fact(facts, t("Friction", "อุปสรรค"), task.blocked);
+  fact(facts, t("Decision condition", "เงื่อนไขที่เปลี่ยนคำตัดสิน"), task.condition);
+  fact(facts, t("Unknown", "สิ่งที่ยังไม่ทราบ"), task.unknown);
+  evidence(article, task.evidence);
+}
+function matches(value, query) {
+  if (!query) return true;
+  if (typeof value === "object" && value) return Object.values(value).some(v => matches(v, query));
+  return typeof value === "string" && value.toLocaleLowerCase().includes(query);
+}
+function results(id, all, filtered, show, empty) {
+  const parent = clear(id);
+  el(id + "-count").textContent = filtered.length + " / " + all.length;
+  if (!filtered.length) add(parent, "p", all.length ? t("No matches. Try another filter.", "ไม่พบผลลัพธ์ ลองเปลี่ยนตัวกรอง") : empty, "empty-state");
+  function append(start) {
+    const end = Math.min(start+12, filtered.length);
+    const first = parent.children.length;
+    for (let i=start;i<end;i++) show(parent,filtered[i]);
+    if (start) {
+      const next = parent.children[first];
+      next.tabIndex = -1;
+      next.focus();
+    }
+    if (end < filtered.length) {
+      const more = add(parent,"button",t("Show more","แสดงเพิ่ม") + " · " + end + "/" + filtered.length,"more");
+      more.onclick = () => { more.remove(); append(end); };
+    }
+  }
+  append(0);
+}
+function filter() {
+  const query = el("search").value.trim().toLocaleLowerCase();
+  const persona = el("persona").value, scenario = el("scenario").value, priority = el("priority").value;
+  const pair = (p, s) => (!persona || p === persona) && (!scenario || s === scenario);
+  const selected = findings.filter(f =>
+    (!priority || priority === f.priority) && f.evidence.some(x => pair(x.persona_id,x.scenario_id)) && matches(f,query)
+  );
+  const steps = journey.filter(j => pair(j.persona,j.scenario.id) &&
+    (!priority || findings.some(f => f.priority === priority && f.evidence.some(x => x.persona_id === j.persona && x.scenario_id === j.scenario.id))) &&
+    (matches(j,query) || matches(display.tasks[j.scenario.id],query))
+  );
+  results("findings", findings, selected, finding, t("No findings recorded in this scope.", "ไม่มีประเด็นที่บันทึกในขอบเขตนี้"));
+  results("journey", journey, steps, step, t("No verified journey steps.", "ไม่มีขั้นตอนที่ตรวจได้"));
+}
+function render() {
+  document.documentElement.lang = lang.value;
+  document.title = product.name + " · Persona Swarm · " + manifest.run_id;
+  document.querySelectorAll("[data-en]").forEach(node => {
+    node.textContent = t(node.dataset.en, node.dataset.th);
+  });
+  options("persona", personas.map(p => p.id));
+  options("scenario", scenarios.map(s => s.id));
+  options("priority", ["P0", "P1", "P2", "P3"]);
+  overview();
+  execution();
+  perspectives();
+  compare();
+  filter();
+}
+el("search").addEventListener("input", filter);
+el("insight-scenario").addEventListener("change", perspectives);
+for (const id of ["persona", "scenario", "priority"]) el(id).addEventListener("change", filter);
+el("reset").addEventListener("click", () => {
+  for (const id of ["search", "persona", "scenario", "priority"]) el(id).value = "";
+  filter();
+  el("search").focus();
+});
+lang.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

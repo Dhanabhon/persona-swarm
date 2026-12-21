@@ -1,0 +1,43 @@
+version: 1
+product:
+  name: Mobile application
+  type: mobile-app
+  version: "0.1.0"
+  stage: pre-launch
+  audience: New and returning phone users with different privacy and access needs
+  task: Open the app, complete the first useful action and check what persists on return.
+  success: The user can identify saved state and tell which optional permissions or paid features affect it.
+evaluation:
+  mode: full
+  language: en
+  max_concurrent_agents: 6
+personas:
+  - type: buyer
+    count: 1
+  - type: customer
+    count: 1
+  - type: brand
+    count: 1
+  - type: first-time-user
+    count: 1
+  - type: privacy-conscious
+    count: 1
+  - type: accessibility
+    count: 1
+scenarios:
+  - onboarding
+  - usability
+  - pricing
+  - retention
+  - brand-consistency
+memory:
+  enabled: true
+  reuse_personas: true
+  compare_previous_run: true
+output:
+  formats: [markdown, json, html]
+  generate_backlog: true
+  generate_dashboard: true
+safety:
+  read_only: true
+  allow_real_transactions: false

@@ -1,0 +1,38 @@
+version: 1
+product:
+  name: Once
+  type: mobile-app
+  version: "0.1.0"
+  stage: pre-launch
+evaluation:
+  mode: comprehensive
+  language: th
+  max_concurrent_agents: 6
+personas:
+  - type: buyer
+    count: 2
+  - type: customer
+    count: 2
+  - type: brand
+    count: 1
+  - type: privacy-conscious
+    count: 2
+  - type: first-time-user
+    count: 3
+scenarios:
+  - onboarding
+  - usability
+  - pricing
+  - retention
+  - brand-consistency
+memory:
+  enabled: true
+  reuse_personas: true
+  compare_previous_run: true
+output:
+  formats: [markdown, json, html]
+  generate_backlog: true
+  generate_dashboard: true
+safety:
+  read_only: true
+  allow_real_transactions: false

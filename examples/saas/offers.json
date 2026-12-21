@@ -1,0 +1,8 @@
+{
+  "currency": "THB",
+  "months": 12,
+  "branches": 3,
+  "people": 8,
+  "A": {"monthly": 1490, "included_branches": 3, "included_people": 10, "billing": "monthly"},
+  "B": {"person_monthly": 129, "included_branches": 1, "extra_branch_yearly": 2400, "billing": "annual"}
+}

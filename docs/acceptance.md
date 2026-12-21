@@ -1,0 +1,77 @@
+# Persona Swarm 0.1.0 acceptance record
+
+Local verification on 22 December 2026 used Python 3.11.15, a fresh environment, isolated product directories and the installed Codex runtime. All product data was synthetic. The result labels below describe whether the **command** worked. A scoped INCONCLUSIVE product verdict can be the correct output of a successful evaluation.
+
+## Release candidate checks
+
+The final local suite passed 152 tests on macOS. The workflow groups passed 63 schema, runtime and configuration checks, 39 scoring and insight checks and 50 integration, portability and browser checks. Lint, formatting, actionlint and Skill Creator validation passed. See [GitHub Actions](https://github.com/Dhanabhon/persona-swarm/actions/workflows/validate.yml) for hosted results. The earlier milestones below record the suite sizes at the time of each check.
+
+The [installer smoke test](../tools/check_install.py) used Skills CLI 1.12.1 with a local source. Ten isolated project installs matched the distributable file contents and passed doctor, init and generation. A separate fresh Codex installation created its own virtual environment, then evaluated Leaflet in quick mode. Three fresh native reviewers returned 12 text observations. All three responses were accepted, all five configured exports were written and validation passed. No private runs are included in the distribution. See [the client matrix](compatibility.md) for unverified host behavior.
+
+## Scale verification
+
+The expanded local suite passed all 129 tests in a clean Python 3.11.15 environment. The workflow groups passed 46 configuration and schema tests, 39 scoring and insight tests and 44 integration and browser tests. Ruff lint, formatting, actionlint, dependency checks and Skill Creator validation passed. Hosted Actions was not run.
+
+| Route | Offline verification | Native exercise |
+|---|---|---|
+| quick | 3 core roles | Original mobile check below |
+| standard | 10 roles, batched delivery in reverse order, reports and replay | No separate native run |
+| full | 30 by default, preserve explicit cohorts | Original configured cohorts below |
+| deep | 50 profiles, six-slot batches, reports and replay | No separate native run |
+| swarm | 100 profiles, paginated offline dashboard | Leaflet |
+| custom | 1–100, explicit lists, invalid counts and budget recovery | No separate native run |
+| checkpoint, pause, resume | Saved state, modified inputs, crash recovery, capacity and budget changes | Leaflet, paused with 20 accepted and one active |
+
+### Native Swarm result
+
+On 22 December 2026, Codex ran [Leaflet](../examples/landing-page/README.md) with a single fictional offer and one concept-validation task. The operator started fresh native subagents with isolated instructions and reviewed every response. Each received a single role, task and rubric. Only the three Brand workers received the brand promise. No fixture replies entered this evaluation.
+
+- 100 distinct profiles across 10 roles, 100 actual worker starts and 100 completions across 35 batches. Up to three subagents could run at once. One initial launch could not acquire a slot. The operator recorded it as unstarted and retried that assignment. Final failures and skips were zero.
+- The operator paused after 20 accepted responses with one active assignment and resumed the same run. The provisional trend used raw keys. After equivalent keys were reviewed, the final 35 responses added no new finding. The operator completed the full cohort.
+- 407 cited observations matched the supplied text. The 97 non-Brand responses and all three Brand responses passed offer comprehension and next-step identification. No directly opposing criterion checks were observed. Decisions to try or defer still differed. Seven issues remained after grouping, six P2 and one P3. The scoped verdict was GO at 7.67/10. Later screens, purchases and actual customer behavior were outside scope.
+- The local estimate was 391,956 tokens against a 750,000 limit. The runtime supplied no metered totals. This run started before overlong response accounting and the additional snapshot digest were added. Separate offline tests cover both changes.
+- A fresh installation then replayed the same 100 unmodified worker replies in fixture mode, with zero additional worker starts. All scores, findings, scenario outcomes and individual results matched. The revised estimate including response overages was 431,271 tokens. The replay paused and resumed after 30 results.
+- The installed helper validated the final run from a different working directory. All 100 inbox responses matched their saved results. All 307 internal JSON files retained their hashes after export. A second regeneration left all 312 files identical, including exports.
+- Offline Chromium at 360 and 1280 px showed all 35 schedule rows. Keyboard pagination reached all 100 responses. The Brand filter returned three. Both languages fit the viewport with no external requests or page errors.
+
+The original records for eight native runs were separately loaded and revalidated with the expanded implementation. The sections below preserve the original results and test counts.
+
+## Original command checks
+
+The CLI opens work and processes results. Codex operators read the installed skill, called its helpers and dispatched real, independent workers. A second operator exercised the project setup and offline prompts. These checks exercised skill behavior and local discovery. They did not automate the desktop prompt picker.
+
+| Command | Offline helper coverage | Codex exercise | Native worker starts | Result |
+|---|---|---|---:|---|
+| init | Idempotence, inputs, missing briefs and isolated install | Fresh SaaS target, existing mobile target | 0 | PASS |
+| generate | Stable revisions, custom roles and memory switches | Five SaaS profiles and three journal profiles | 0 | PASS |
+| quick | One scenario, one participant per core role | Mobile app, Buyer, Customer, Brand | 3 | PASS |
+| full | Complete matrix, eligibility and queue limits | Pocket Pages A and Paper Counter A | 4 | PASS |
+| pricing | Pricing-only route and independent twelve-month arithmetic | Lantern, Buyer | 1 | PASS |
+| ux | Default tasks and explicit onboarding flag | Pocket Pages, Customer | 1 | PASS |
+| brand | Brand-only role and absent benchmark | Pocket Pages, Brand | 1 | PASS |
+| retest | Baseline guard, snapshots, changed evidence and resolution | Pocket Pages B and Paper Counter B with fresh workers | 4 | PASS |
+| compare | Explicit IDs, compatible pair selection, unmatched cells and history | Mobile and store pairs, inspected changes | 0 | PASS |
+| report | Stored settings, output switches, regeneration, raw hashes | Rebuilt from validated saved runs | 0 | PASS |
+
+**Native total.** Eight evaluations, 14 independent worker starts, 14 completed assignments, four ineligible role skips, zero worker failures. Engineering and operator agents are excluded. Native work used shared read-only transcript or offer evidence. It did not operate a live product. A separate offline fixture scheduled ten personas, enforced a six-slot cap and completed all ten with zero native workers. Negative fixtures covered unavailable dispatch, bad worker JSON, a failed retry, partial reporting, failed runs and disabled memory.
+
+## Evidence and interpretation
+
+- Pocket Pages A had two merged P1 issues. B documented automatic renewal and cancellation. The original trial disclosure issue was resolved with explicit checks. The absent Backup setup step remained unverified. A separate observation on the Backup screen was new. The pricing dimension changed by +5.00. The overall delta stayed N/A because the contributing ease-of-use ratings changed. The run was complete, and the evidence for recommending recovery was inconclusive.
+- Lantern A cost THB 17,880 and B cost THB 17,184 for twelve months. The listed difference was THB 696. The simulated buyer deferred until the payment and exit terms could be checked.
+- Paper Counter showed shipping on Product in A and in Cart in B. Both totals were THB 310 for a THB 300 budget. The task concerned cost visibility before confirmation. The delayed disclosure was a new issue. No order or real abandonment was observed.
+
+## Local gates
+
+| Gate | Evidence | Result |
+|---|---|---|
+| Skill packaging | Fresh copy outside repository, spaces and Thai paths, existing destination preserved, relative links, metadata, Skill Creator validator, Codex app-server skills list reported repo scope and enabled | PASS |
+| Configuration and schemas | 19 tests, six complete presets, 10 roles, nine scenarios, bad YAML, unknown keys and types, revisions, custom files | PASS |
+| Scoring and comparison | 24 tests, hand-computed means, score zero and N/A, conflicts, all four verdicts, changed scope and weights, five statuses and recurrence | PASS |
+| Offline integration | 22 tests covering the ten routes, exports, concurrency, raw data integrity, path restrictions, browser and examples | PASS |
+| Dashboard | Offline Chromium, 320 to 1280 px, English and Thai, keyboard, filters, empty results, long text, literal HTML and evidence disclosure | PASS |
+| Reproduction | 66 internal JSON files unchanged by export regeneration across all eight native runs. Separate comparison files left original data intact | PASS |
+| Workflow | Local Ruff checks, actionlint and all 65 pytest cases passed | PASS |
+| Hosted GitHub Actions | No remote run requested or triggered | NOT VERIFIED |
+
+See [the exact commands](../CONTRIBUTING.md). Reproduce model behavior separately with the example instructions. Workers can make different judgments on a repeat evaluation. Retain verified observations and explicit checks when interpreting those differences.

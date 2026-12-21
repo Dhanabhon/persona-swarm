@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/evaluation.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest",
+    "personas",
+    "scenarios",
+    "agents",
+    "findings",
+    "scorecard",
+    "consensus",
+    "comparison",
+    "review"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "manifest": {
+      "$ref": "manifest.schema.json"
+    },
+    "personas": {
+      "type": "array",
+      "items": {
+        "$ref": "persona.schema.json"
+      },
+      "minItems": 1
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "scenario.schema.json"
+      },
+      "minItems": 1
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "$ref": "agent.schema.json"
+      },
+      "minItems": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "finding.schema.json"
+      },
+      "minItems": 0
+    },
+    "scorecard": {
+      "$ref": "scorecard.schema.json"
+    },
+    "consensus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "persona_id",
+          "decision",
+          "condition",
+          "outcome",
+          "helped",
+          "blocked"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "persona_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "decision": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "outcome": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown"
+            ]
+          },
+          "helped": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "blocked": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "comparison": {
+      "anyOf": [
+        {
+          "$ref": "comparison.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review": {
+      "$ref": "review.schema.json"
+    },
+    "insights": {
+      "$ref": "insights.schema.json"
+    }
+  }
+}

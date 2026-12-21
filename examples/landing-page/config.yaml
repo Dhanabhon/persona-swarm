@@ -1,0 +1,16 @@
+version: 1
+product:
+  name: Leaflet
+  type: landing-page
+  version: "A"
+  audience: People evaluating a pocket note tool
+  task: Decide whether to try a note app from its public offer.
+  success: Explain the offer and identify a next step without committing.
+evaluation:
+  mode: swarm
+  max_agents: 100
+  max_concurrent_agents: 6
+  token_budget: 750000
+  response_tokens: 490
+  saturation_window: 10
+scenarios: [concept-validation]

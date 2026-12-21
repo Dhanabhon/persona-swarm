@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/persona.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "revision",
+    "background",
+    "knowledge",
+    "goals",
+    "motivations",
+    "frustrations",
+    "alternative",
+    "constraints",
+    "decision_criteria",
+    "source",
+    "context"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "background": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "knowledge": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "goals": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "motivations": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "frustrations": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "alternative": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "constraints": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "decision_criteria": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}

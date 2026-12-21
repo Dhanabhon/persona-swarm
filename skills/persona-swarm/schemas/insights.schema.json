@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/insights.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenarios",
+    "conflicts",
+    "saturation"
+  ],
+  "properties": {
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scenario"
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conflict"
+      }
+    },
+    "saturation": {
+      "$ref": "#/$defs/saturation"
+    }
+  },
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slug"
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "locator",
+        "observation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "observation": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "persona_id",
+        "role",
+        "outcome",
+        "decision",
+        "condition",
+        "constraints",
+        "evidence"
+      ],
+      "properties": {
+        "persona_id": {
+          "$ref": "#/$defs/slug"
+        },
+        "role": {
+          "$ref": "#/$defs/slug"
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "condition": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "constraints": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "eligible",
+        "pass",
+        "fail",
+        "unknown",
+        "brand",
+        "majority",
+        "minority",
+        "responses"
+      ],
+      "properties": {
+        "scenario_id": {
+          "$ref": "#/$defs/slug"
+        },
+        "eligible": {
+          "$ref": "#/$defs/count"
+        },
+        "pass": {
+          "$ref": "#/$defs/ids"
+        },
+        "fail": {
+          "$ref": "#/$defs/ids"
+        },
+        "unknown": {
+          "$ref": "#/$defs/ids"
+        },
+        "brand": {
+          "$ref": "#/$defs/ids"
+        },
+        "majority": {
+          "enum": [
+            "pass",
+            "fail",
+            null
+          ]
+        },
+        "minority": {
+          "$ref": "#/$defs/ids"
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/response"
+          }
+        }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "key",
+        "locator",
+        "pass",
+        "fail",
+        "brand_pass",
+        "brand_fail"
+      ],
+      "properties": {
+        "scenario_id": {
+          "$ref": "#/$defs/slug"
+        },
+        "key": {
+          "$ref": "#/$defs/slug"
+        },
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "pass": {
+          "$ref": "#/$defs/ids"
+        },
+        "fail": {
+          "$ref": "#/$defs/ids"
+        },
+        "brand_pass": {
+          "$ref": "#/$defs/ids"
+        },
+        "brand_fail": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batch",
+        "planned",
+        "completed",
+        "usable",
+        "pending",
+        "streak",
+        "novel",
+        "cumulative"
+      ],
+      "properties": {
+        "batch": {
+          "$ref": "#/$defs/count"
+        },
+        "planned": {
+          "$ref": "#/$defs/count"
+        },
+        "completed": {
+          "$ref": "#/$defs/count"
+        },
+        "usable": {
+          "$ref": "#/$defs/count"
+        },
+        "pending": {
+          "$ref": "#/$defs/count"
+        },
+        "streak": {
+          "$ref": "#/$defs/count"
+        },
+        "novel": {
+          "$ref": "#/$defs/count"
+        },
+        "cumulative": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "saturation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window",
+        "planned",
+        "completed",
+        "usable",
+        "pending",
+        "streak",
+        "unique",
+        "plateau",
+        "batches"
+      ],
+      "properties": {
+        "window": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planned": {
+          "$ref": "#/$defs/count"
+        },
+        "completed": {
+          "$ref": "#/$defs/count"
+        },
+        "usable": {
+          "$ref": "#/$defs/count"
+        },
+        "pending": {
+          "$ref": "#/$defs/count"
+        },
+        "streak": {
+          "$ref": "#/$defs/count"
+        },
+        "unique": {
+          "$ref": "#/$defs/count"
+        },
+        "plateau": {
+          "type": "boolean"
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/batch"
+          }
+        }
+      }
+    }
+  }
+}

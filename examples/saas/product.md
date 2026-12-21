@@ -1,0 +1,1 @@
+A fictional retailer needs inventory access for eight people in three branches for the next twelve months. Use THB and one account per person. Compare the offers as documented. Do not begin a trial or enter billing information.

@@ -1,0 +1,41 @@
+version: 1
+product:
+  name: Product landing page
+  type: landing-page
+  version: "0.1.0"
+  stage: pre-launch
+  audience: Visitors assessing a promise from a single entry page before disclosing data
+  task: Explain the offer and inspect what the primary call to action commits the visitor to.
+  success: The visitor can identify the benefit, applicable terms and next step before submitting any information.
+evaluation:
+  mode: full
+  language: en
+  max_concurrent_agents: 6
+personas:
+  - type: buyer
+    count: 1
+  - type: customer
+    count: 1
+  - type: brand
+    count: 1
+  - type: first-time-user
+    count: 1
+  - type: privacy-conscious
+    count: 1
+scenarios:
+  - concept-validation
+  - conversion
+  - usability
+  - ab-testing
+  - brand-consistency
+memory:
+  enabled: true
+  reuse_personas: true
+  compare_previous_run: true
+output:
+  formats: [markdown, json, html]
+  generate_backlog: true
+  generate_dashboard: true
+safety:
+  read_only: true
+  allow_real_transactions: false

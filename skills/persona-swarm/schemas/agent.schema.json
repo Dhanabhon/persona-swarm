@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/agent.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assignment_id",
+    "persona_id",
+    "revision",
+    "type",
+    "status",
+    "attempts",
+    "errors",
+    "result"
+  ],
+  "properties": {
+    "assignment_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "persona_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "failed",
+        "skipped"
+      ]
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "worker.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

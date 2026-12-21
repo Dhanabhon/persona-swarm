@@ -1,0 +1,10 @@
+version: 1
+product:
+  name: Lantern
+  type: saas
+  task: Compare the two subscription offers for one year.
+  success: Select a feasible plan, establish total spend and identify unresolved terms.
+personas:
+  - type: buyer
+    count: 1
+scenarios: [pricing]

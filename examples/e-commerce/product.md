@@ -1,0 +1,1 @@
+Compare two static store flows. Choose one notebook for delivery to Zone 1 with a ฿300 total budget. Record where you can first establish the final price. Stop before [Confirm order]. Do not interact with real carts.

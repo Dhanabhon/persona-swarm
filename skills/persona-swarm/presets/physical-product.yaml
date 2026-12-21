@@ -1,0 +1,44 @@
+version: 1
+product:
+  name: Physical product
+  type: physical-product
+  version: "0.1.0"
+  stage: pre-launch
+  audience: Shoppers checking fit and owners consulting setup instructions
+  task: Use supplied measurements, photos and manuals to assess fit, required tools and the first documented setup step.
+  success: Evidence supports a fit decision and identifies prerequisites. Leave handling, comfort and durability unverified.
+evaluation:
+  mode: full
+  language: en
+  max_concurrent_agents: 6
+personas:
+  - type: buyer
+    count: 1
+  - type: customer
+    count: 1
+  - type: brand
+    count: 1
+  - type: first-time-user
+    count: 1
+  - type: accessibility
+    count: 1
+  - type: churned-customer
+    count: 1
+scenarios:
+  - concept-validation
+  - onboarding
+  - usability
+  - pricing
+  - retention
+  - brand-consistency
+memory:
+  enabled: true
+  reuse_personas: true
+  compare_previous_run: true
+output:
+  formats: [markdown, json, html]
+  generate_backlog: true
+  generate_dashboard: true
+safety:
+  read_only: true
+  allow_real_transactions: false

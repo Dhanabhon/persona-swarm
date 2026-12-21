@@ -1,0 +1,30 @@
+# Compatibility for v0.1.0
+
+Use the linked guides for client-specific installation, invocation and limitations. In the table, **Pass** means the Skills CLI installed the full local package into an isolated project for that target ID. The test compared every distributed file with the source and ran doctor, init and generation of 100 distinct profile IDs. Manual installation paths also have automated coverage. The installer test does not launch the client.
+
+| Client guide | CLI ID | Project install | Native reviewer test |
+|---|---|---|---|
+| [OpenAI Codex](platforms/codex.md) | `codex` | Pass | Full support in the tested session |
+| [Claude Code](platforms/claude-code.md) | `claude-code` | Pass | Not verified |
+| [Gemini CLI](platforms/gemini-cli.md) | `gemini-cli` | Pass | Not verified |
+| [Cursor](platforms/cursor.md) | `cursor` | Pass | Not verified |
+| [OpenCode](platforms/opencode.md) | `opencode` | Pass | Not verified |
+| [GitHub Copilot](platforms/github-copilot.md) | `github-copilot` | Pass | Not verified |
+| [Antigravity](platforms/antigravity.md) | `antigravity` | Pass | Not verified |
+| [Windsurf](platforms/windsurf.md) | `windsurf` | Pass | Not verified |
+| [Cline](platforms/cline.md) | `cline` | Pass | Not verified. Client restrictions apply. |
+| [Roo Code](platforms/roo-code.md) | `roo` | Pass | Legacy installation only. Not verified. |
+
+## Interpret support in the active session
+
+- **Full support** requires a working Python environment and native workers that receive separate briefs and return independently reviewable responses. Codex completed a 100-person run in 35 batches. The installed release candidate also completed a separate three-worker review.
+- **Limited support** applies when local helpers can run but independent dispatch is unavailable. Initialization, generation, comparison and reporting are still available. Only an explicitly accepted single-agent simulation may proceed without workers. Its native count stays zero.
+- **Not verified** means there is no live evidence for the client or session in question. Check its tool list, delegation permission and context isolation. A fresh quick review can establish whether dispatch works.
+
+The host orchestrates workers. No Python script can inspect an arbitrary chat tool list. Doctor uses session environment hints and an optional explicit client ID. Missing or conflicting hints produce `unknown`. The host reports its actual tool observation with `--native available --slots N`, or `--native unavailable`. The reported capacity is capped by the project configuration. Verify actual starts and successful returns in the run ledger.
+
+A maximum of 100 profiles per evaluation is independent of simultaneous worker slots. A retry can increase the total number of worker starts. See [the acceptance record](acceptance.md) and [the Skills CLI client registry](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
+## Platforms
+
+Use Python 3.11+ on macOS, Linux or Windows. POSIX shells and PowerShell have separate safe delivery instructions. The [workflow](../.github/workflows/validate.yml) exercises the offline suite across all three runner families. See [actual workflow runs](https://github.com/Dhanabhon/persona-swarm/actions/workflows/validate.yml) for platform results. Live Codex evaluations and the ten local Skills CLI installation checks were performed on macOS.

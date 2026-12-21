@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/config.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "product",
+    "evaluation",
+    "personas",
+    "scenarios",
+    "memory",
+    "output",
+    "safety"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "stage",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "success": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "language",
+        "max_concurrent_agents"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "quick",
+            "standard",
+            "full",
+            "comprehensive",
+            "deep",
+            "swarm",
+            "custom",
+            "pricing",
+            "ux",
+            "brand"
+          ]
+        },
+        "language": {
+          "enum": [
+            "en",
+            "th"
+          ]
+        },
+        "max_concurrent_agents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "first_impression": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "ease_of_use": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "value_proposition": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "brand_consistency": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "pricing": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "privacy_trust": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "accessibility": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "default_agents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "max_agents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "token_budget": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "response_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "saturation_window": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "personas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "count"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "maxItems": 100
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "reuse_personas",
+        "compare_previous_run"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "reuse_personas": {
+          "type": "boolean"
+        },
+        "compare_previous_run": {
+          "type": "boolean"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formats",
+        "generate_backlog",
+        "generate_dashboard"
+      ],
+      "properties": {
+        "formats": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "json",
+              "markdown",
+              "html"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "generate_backlog": {
+          "type": "boolean"
+        },
+        "generate_dashboard": {
+          "type": "boolean"
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read_only",
+        "allow_real_transactions"
+      ],
+      "properties": {
+        "read_only": {
+          "const": true
+        },
+        "allow_real_transactions": {
+          "const": false
+        }
+      }
+    }
+  }
+}

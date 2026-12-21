@@ -1,0 +1,11 @@
+version: 1
+product:
+  name: Paper Counter
+  type: e-commerce
+  version: A
+  task: Check one notebook for Zone 1 against the budget. Stop before confirmation.
+  success: Identify the first screen where the delivered cost can be established.
+personas:
+  - type: price-sensitive
+    count: 1
+scenarios: [conversion]

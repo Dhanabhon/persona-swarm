@@ -1,0 +1,18 @@
+version: 1
+product:
+  name: Pocket Pages
+  type: mobile-app
+  version: A
+  audience: People considering a private journal on one phone.
+  task: Decide how to start a journal and choose a plan for a recoverable copy.
+  success: Identify a next action and explain backup and payment conditions using the screens.
+personas:
+  - type: buyer
+    count: 1
+  - type: customer
+    count: 1
+  - type: brand
+    count: 1
+scenarios: [concept-validation]
+evaluation:
+  language: th

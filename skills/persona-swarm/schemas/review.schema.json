@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/review.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "risk",
+    "experiment",
+    "missing"
+  ],
+  "properties": {
+    "synthesis": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "risk": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "experiment": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "locator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "from_key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "to_key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "required": [
+          "locator",
+          "from_key",
+          "to_key"
+        ]
+      }
+    }
+  }
+}

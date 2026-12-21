@@ -1,0 +1,42 @@
+version: 1
+product:
+  name: Service workspace
+  type: saas
+  version: "0.1.0"
+  stage: pre-launch
+  audience: Small teams comparing subscription limits before inviting colleagues
+  task: Choose a plan for the stated seat and location counts and trace setup to the first shared task.
+  success: The team can verify the first-year total, identify limits and complete one shared task in supplied evidence.
+evaluation:
+  mode: full
+  language: en
+  max_concurrent_agents: 6
+personas:
+  - type: buyer
+    count: 1
+  - type: customer
+    count: 1
+  - type: brand
+    count: 1
+  - type: power-user
+    count: 1
+  - type: price-sensitive
+    count: 1
+scenarios:
+  - usability
+  - pricing
+  - onboarding
+  - conversion
+  - retention
+  - brand-consistency
+memory:
+  enabled: true
+  reuse_personas: true
+  compare_previous_run: true
+output:
+  formats: [markdown, json, html]
+  generate_backlog: true
+  generate_dashboard: true
+safety:
+  read_only: true
+  allow_real_transactions: false

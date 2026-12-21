@@ -1,0 +1,1 @@
+Brand standard for Pocket Pages. Make the first entry feel pressure-free. Explain what stays on the device, what is copied elsewhere, and when the reader will pay. Use calm, direct language. Do not treat a feeling of safety as evidence of storage behavior.

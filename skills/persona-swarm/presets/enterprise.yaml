@@ -1,0 +1,47 @@
+version: 1
+product:
+  name: Organization workspace
+  type: enterprise
+  version: "0.1.0"
+  stage: pre-launch
+  audience: A procurement buyer, budget approver, administrator and daily operators
+  task: Assess license and approval requirements, then inspect how an operator would obtain access and complete a task.
+  success: The buyer can quote terms, the approver can identify controls and an operator can use the documented permissions.
+evaluation:
+  mode: full
+  language: en
+  max_concurrent_agents: 6
+personas:
+  - type: buyer
+    count: 1
+  - type: decision-maker
+    count: 1
+  - type: customer
+    count: 1
+  - type: brand
+    count: 1
+  - type: power-user
+    count: 1
+  - type: privacy-conscious
+    count: 1
+  - type: accessibility
+    count: 1
+scenarios:
+  - concept-validation
+  - pricing
+  - onboarding
+  - usability
+  - competitor-comparison
+  - retention
+  - brand-consistency
+memory:
+  enabled: true
+  reuse_personas: true
+  compare_previous_run: true
+output:
+  formats: [markdown, json, html]
+  generate_backlog: true
+  generate_dashboard: true
+safety:
+  read_only: true
+  allow_real_transactions: false

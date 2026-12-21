@@ -1,0 +1,162 @@
+"""Capacity and token accounting. Estimates limit dispatch, not provider-side billing."""
+
+import json
+from collections import Counter
+from math import ceil
+
+from storage import require
+
+
+def payload(m, job, person, ctx):
+    request = {
+        "assignment_id": job["id"],
+        "persona": person,
+        "role": ctx["guides"][person["type"]],
+        "product": ctx["product"],
+        "scope": m["config"]["product"],
+        "language": m["config"]["evaluation"]["language"],
+        "scenarios": [s for s in ctx["scenarios"] if s["id"] in job["scenarios"]],
+        "inputs": m["inputs"],
+        "rubric": m["rubric"],
+    }
+    if person["type"] == "brand":
+        request["brand"] = ctx["brand"]
+    return request
+
+
+def estimate(request, evidence_bytes, response_tokens):
+    # Include an allowance for instructions and response schema in every independent context.
+    size = len(json.dumps(request, ensure_ascii=False).encode("utf8"))
+    return 1100 + ceil((size + evidence_bytes) / 3) + response_tokens * len(request["scenarios"])
+
+
+def initialize_schedule(m, people, ctx, evidence_bytes):
+    response_tokens = m["config"]["evaluation"].get("response_tokens", 900)
+    m["paused"] = None
+    for job, person in zip(m["assignments"], people, strict=True):
+        units = 0
+        if job["scenarios"]:
+            units = estimate(payload(m, job, person, ctx), evidence_bytes, response_tokens)
+        allowance = response_tokens * len(job["scenarios"])
+        job.update(batch=0, estimate=units, response_allowance=allowance, charges=[])
+    m["budget"] = budget(m)
+
+
+def budget(m):
+    jobs = m["assignments"]
+    limit = m["config"]["evaluation"].get("token_budget")
+    charges = [c for a in jobs for c in a["charges"]]
+    used = sum(c["tokens"] for c in charges)
+    reserved = sum(a["estimate"] for a in jobs if a["status"] == "active")
+    return {
+        "limit": limit,
+        "planned": sum(a["estimate"] for a in jobs),
+        "used": used,
+        "reserved": reserved,
+        "remaining": None if limit is None else max(0, limit - used - reserved),
+        "reported": sum(c["source"] == "reported" for c in charges),
+    }
+
+
+def verify_schedule(m):
+    if "budget" not in m:
+        return
+    require(m["budget"] == budget(m), "Budget inconsistent with assignment ledger")
+    require(
+        1 <= m["capacity"] <= m["config"]["evaluation"]["max_concurrent_agents"], "Invalid capacity"
+    )
+    require(
+        len(m["assignments"]) <= m["config"]["evaluation"].get("max_agents", 100),
+        "Agent cap exceeded",
+    )
+    for job in m["assignments"]:
+        charges = job["charges"]
+        if "response_allowance" in job:
+            allowance = m["config"]["evaluation"].get("response_tokens", 900) * len(
+                job["scenarios"]
+            )
+            require(
+                job["response_allowance"] == allowance <= job["estimate"], "Invalid reply allowance"
+            )
+        require(
+            len(charges) == job["attempts"] - int(job["status"] == "active"),
+            "Token charges and attempts disagree",
+        )
+        require(
+            sum(c["source"] == "unstarted" for c in charges) == job["unstarted"],
+            "Unknown worker start",
+        )
+        require(bool(job["estimate"]) == bool(job["scenarios"]), "Missing or extraneous estimate")
+        require(
+            all(c["tokens"] == 0 for c in charges if c["source"] == "unstarted"),
+            "Unstarted worker cannot consume tokens",
+        )
+        if charges and job["status"] != "active":
+            require(
+                charges[-1]["batch"] == job["batch"], "Batch number disagrees with attempt ledger"
+            )
+
+
+def reserve_slot(m, job):
+    batches = Counter(c["batch"] for a in m["assignments"] for c in a["charges"])
+    batches.update(a["batch"] for a in m["assignments"] if a["status"] == "active")
+    last = max(batches, default=0)
+    # A retry or a fresh wave after the previous workers finish starts a new batch.
+    new_wave = not any(a["status"] == "active" for a in m["assignments"])
+    job["batch"] = last + 1 if new_wave or batches[last] >= m["capacity"] else last
+    job["attempts"] += 1
+    job["status"] = "active"
+
+
+def charge(job, not_started, tokens_used, body):
+    units = job["estimate"]
+    source = "estimated"
+    if not_started:
+        require(tokens_used in (None, 0), "Do not charge a failed launch")
+        source, units = "unstarted", 0
+    elif tokens_used is not None:
+        require(
+            isinstance(tokens_used, int) and not isinstance(tokens_used, bool) and tokens_used > 0,
+            "--tokens-used must be positive",
+        )
+        source, units = "reported", tokens_used
+    else:
+        # Long replies can exceed the planned response allowance.
+        allowance = job.get("response_allowance", units)
+        units += max(0, ceil(len(body.encode("utf8")) / 3) - allowance)
+    job["charges"].append({"batch": job["batch"], "tokens": units, "source": source})
+
+
+def queue(m):
+    jobs = m["assignments"]
+    active = [a["id"] for a in jobs if a["status"] == "active"]
+    pending = [a for a in jobs if a["status"] == "pending"]
+    available = m["capacity"] - len(active)
+    selected = []
+    left = m["budget"]["remaining"]
+    reason = m.get("paused")
+    if not reason:
+        for job in pending:
+            if len(selected) >= available:
+                break
+            if left is not None:
+                if job["estimate"] > left:
+                    if not selected:
+                        reason = "token_budget"
+                    break
+                left -= job["estimate"]
+            selected.append(job["id"])
+    return {
+        "run_id": m["run_id"],
+        "queue": selected,
+        "active": active,
+        "remaining": len(pending),
+        "capacity": m["capacity"],
+        "counts": m["counts"],
+        "limitations": m["limitations"],
+        "baseline": m["baseline"],
+        "budget": m["budget"],
+        "blocked": reason,
+        "next_estimate": pending[0]["estimate"] if pending else 0,
+        "diversity": m["diversity"],
+    }
