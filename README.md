@@ -10,6 +10,8 @@ In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day 
 
 [Install with npx](#install-with-npx) · [Example output](#example-output) · [Run a review](#first-evaluation)
 
+[Roadmap to v1.0.0](ROADMAP.md) · [Proposed release criteria](ROADMAP.md#v100-readiness-criteria)
+
 ## Example output
 
 Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fictional journal app. Version B explains when the trial renews and how to cancel. Its pricing score rose from **5 to 10**. The retest verdict was **INCONCLUSIVE** because the screens still do not show how to recover a journal after losing a phone.
