@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Added English and Thai scenario checks before dispatch, with sanitized originals and suggested changes.
+- Added matched experiments and offline sensitivity reports for one or more factors. Separate offer, visible option, verified behavior and simulated choice.
+
 ## 0.3.0
 
 - Added standard, strict and adversarial anti-bias review levels across evaluation routes. Strict reviews capture counterevidence, alternatives and decision conditions for each task.

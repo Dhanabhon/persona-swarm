@@ -30,6 +30,8 @@ def snapshot_digest(m, people, ctx):
     ]
     if "bias" in m:
         bound.append(m["bias"])
+    if "experiment_key" in m:
+        bound.append(m["experiment_key"])
     return digest(json.dumps(bound, sort_keys=True))
 
 
@@ -59,6 +61,15 @@ def check_worker(m, a, role, worker):
         "Return one task per assigned scenario, including unknowns",
     )
     for sid, t in tasks.items():
+        require(
+            ("measures" in t) == ("experiment_key" in m),
+            "Supply measures only for experiment tasks",
+        )
+        if "measures" in t and not t["evidence"]:
+            require(
+                all(v == "unknown" for v in t["measures"].values()),
+                "Unsupported measures must be unknown",
+            )
         strict = m.get("bias") in ("strict", "adversarial")
         require(
             ("bias" in t) == strict,

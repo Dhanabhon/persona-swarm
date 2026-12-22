@@ -1,6 +1,6 @@
 # Compatibility
 
-For v0.3.0, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+For v0.4.0, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
 
 ## Client installation results from v0.2.0
 

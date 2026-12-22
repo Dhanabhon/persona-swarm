@@ -1,5 +1,11 @@
 # Persona Swarm acceptance record
 
+## 0.4.0
+
+The local suite passed 201 tests. Offline fixtures cover scenario warnings, redaction, invalid designs, blinded A/B assignments at all three bias levels, multi-factor comparisons, unknown observations and mismatched variants. The comparison dashboard was checked in English and Thai at 320, 390 and 1280 pixels. A previous v0.3.0 evaluation passed offline validation.
+
+These checks verify the workflow. Scenario warnings are heuristic and require human review. See the [experiment guide](../skills/persona-swarm/references/scenario-intelligence.md) for interpretation and limits.
+
 ## 0.3.0
 
 The local suite passed 191 tests in a fresh Python environment, including 30 combinations of three bias levels and ten routes (quick, standard, full, deep, swarm, custom, pricing, UX, Brand and retest). The route matrix uses offline fixtures. Ruff lint and formatting passed. The Skills CLI installed matching files on ten isolated client targets and successfully ran doctor, init and generate. These checks do not establish live model support in every client.

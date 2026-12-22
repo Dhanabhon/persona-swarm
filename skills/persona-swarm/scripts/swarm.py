@@ -111,6 +111,24 @@ def parser():
             cmd.add_argument("--final", action="store_true")
         if name == "finish":
             cmd.add_argument("--skip-reason")
+    for name in ("scenario-audit", "experiment"):
+        cmd = sub(name)
+        cmd.add_argument("--design", required=name == "experiment")
+        cmd.add_argument("--language", choices=["th", "en"])
+        if name == "scenario-audit":
+            cmd.add_argument("--scenario", dest="scenario_ids", action="append")
+            cmd.add_argument(
+                "--bias", choices=["standard", "strict", "adversarial"], default="standard"
+            )
+        else:
+            cmd.add_argument("--evidence", action="append", required=True)
+            cmd.add_argument(
+                "--bias", choices=["standard", "strict", "adversarial"], default="standard"
+            )
+            cmd.add_argument("--kind", choices=["fixture", "native"], default="native")
+            cmd.add_argument("--capacity", type=int, default=1)
+            cmd.add_argument("--product-version")
+    sub("experiment-report").add_argument("--id", required=True)
     sub("compare").add_argument("ids", nargs="*")
     return root
 
@@ -159,6 +177,10 @@ def execute(command, project, **args):
     body = sys.stdin.read() if command in {"submit", "finish", "deliver"} else ""
     require(command == "init" or p.home.is_dir(), "Run init first in the target project")
     with p.lock():
+        if command in ("scenario-audit", "experiment", "experiment-report"):
+            from experiments import handle
+
+            return handle(p, command, **args)
         if command == "queue":
             return queue(running(p, args["run"]))
         if command in ("checkpoint", "pause", "resume"):

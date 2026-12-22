@@ -42,6 +42,14 @@ def payload(m, job, person, ctx):
     }
     if "bias" in m:
         request.update(bias=m["bias"], anti_bias=anti_bias(m["bias"]))
+    if "experiment_key" in m:
+        request["anti_bias"] += (
+            " Include measures in each task with exactly these keys: offer (short public option or plan label by stated limits alone, or unknown),"
+            " option (visible/absent/unknown for the requested control at the observed step),"
+            " behavior (verified/contradicted/unknown for actual operation, unknown without direct observation),"
+            " choice (use/defer/reject/unknown for the simulated decision). Cite supporting observations. "
+            "Judge task outcome by ability to explain the decision, separately from choice or actual operation."
+        )
     if person["type"] == "brand":
         request["brand"] = ctx["brand"]
     return request

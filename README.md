@@ -24,6 +24,17 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [Read the sample report in English](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
+## Scenario intelligence · v0.4.0
+
+Persona Swarm can flag leading questions and restrictive assumptions before starting workers. Try a matched experiment to see whether changing one requirement changes a simulated decision. The [experiment guide](skills/persona-swarm/references/scenario-intelligence.md) includes a sample design and explains how to read matched transitions.
+
+```text
+$persona-swarm scenario-audit
+$persona-swarm scenario-audit --design .persona-swarm/design.json
+$persona-swarm experiment --design .persona-swarm/design.json --evidence .persona-swarm/evidence/screens.md --bias strict
+$persona-swarm experiment-report --id STUDY
+```
+
 ## Case studies
 
 Starting with v0.4.0, [Shor10](https://shor10.co) is Persona Swarm’s **Official Primary Case Study**. We will use this URL shortener to study how a task’s wording changes an evaluation and how well simulated findings match observed behavior.
@@ -59,7 +70,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.3.0)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.4.0)
 
 ### Choose your client
 

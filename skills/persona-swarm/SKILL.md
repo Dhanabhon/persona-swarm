@@ -29,6 +29,9 @@ cannot be inferred.
 | `$persona-swarm doctor` | Diagnose the current host, environment and project. Check for isolated worker tools without starting an evaluation. |
 | `$persona-swarm init` | Inspect the target read-only. Choose a preset, create missing files, validate configuration and identify incomplete briefs. Preserve existing work. |
 | `$persona-swarm generate` | Build or reuse the requested cohort. Inspect IDs, revisions, sources and distinct assumptions. Stop before evaluation. |
+| `$persona-swarm scenario-audit` | Inspect wording, constraints and assumptions before dispatch. Preview a design with `--design FILE`. |
+| `$persona-swarm experiment --design FILE --evidence FILE` | Plan matched, isolated A/B or multi-factor evaluations. Run and finish each variant separately. |
+| `$persona-swarm experiment-report --id STUDY` | Compare completed variants offline and show matched decision changes. |
 | `$persona-swarm quick` | Run one main job, normally with one Buyer, Customer and Brand. Use concept validation by default. Summarize the most important result. |
 | `$persona-swarm full --preset mobile-app --language th` | Use 30 personas by default or the exact cohort the project declares. Cover the configured scenario matrix. Explain every skipped pair and deliver all enabled outputs. |
 | `$persona-swarm standard` | Evaluate ten profiles, one per built-in role by default. |
@@ -114,6 +117,8 @@ For generation, apply the requested audience, constraints, counts and relevant
 custom resources to the project configuration. Preserve unrelated settings.
 
 ## Evaluate
+
+Before dispatch, inspect scenario_flags and keep the original sanitized brief. For leading or restrictive tasks propose a neutral variant and identify what could change the conclusion. Never silently change a requirement. For audits, experiments and sensitivity reports follow [scenario intelligence](references/scenario-intelligence.md). Preview the design and total assignments before starting. Only share one assigned variant with a worker.
 
 Apply the [Anti-Bias Protocol](references/anti-bias.md) before dispatch and
 during synthesis. Use `--bias standard` by default for new evaluations.

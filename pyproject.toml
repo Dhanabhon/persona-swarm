@@ -1,6 +1,6 @@
 [project]
 name = "persona-swarm"
-version = "0.3.0"
+version = "0.4.0"
 description = "A multi-agent product evaluation skill that simulates diverse personas to assess usability, purchasing decisions, brand alignment, and customer experience."
 requires-python = ">=3.11"
 dependencies = ["PyYAML==6.0.5", "jsonschema==4.26.0"]

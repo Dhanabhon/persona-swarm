@@ -315,6 +315,45 @@
             },
             "minItems": 0
           },
+          "measures": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "offer",
+              "option",
+              "behavior",
+              "choice"
+            ],
+            "properties": {
+              "offer": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 100
+              },
+              "option": {
+                "enum": [
+                  "visible",
+                  "absent",
+                  "unknown"
+                ]
+              },
+              "behavior": {
+                "enum": [
+                  "verified",
+                  "contradicted",
+                  "unknown"
+                ]
+              },
+              "choice": {
+                "enum": [
+                  "use",
+                  "defer",
+                  "reject",
+                  "unknown"
+                ]
+              }
+            }
+          },
           "bias": {
             "type": "object",
             "additionalProperties": false,

@@ -23,6 +23,7 @@ from integrity import (
 )
 from profiles import ROUTES, brief, config, diversity, generate, role_data, scenario
 from render import comparison_md, radar_svg, render
+from scenario_audit import inspect_brief
 from scheduler import (
     budget,
     charge,
@@ -140,6 +141,7 @@ def begin(
     accept_single=False,
     agents=None,
     token_budget=None,
+    variant=None,
 ):
     require(
         kind != "single-agent" or accept_single,
@@ -149,6 +151,8 @@ def begin(
     require(token_budget is None or token_budget > 0, "--token-budget must be positive")
     require(capacity > 0, "--capacity must be positive")
     public, brand = brief(p, "product"), brief(p, "brand")
+    if variant:
+        public = variant["task"]
     require(public, "Add sanitized public context to .persona-swarm/product.md")
     sources = inputs(p, evidence)
     fingerprint = digest(json.dumps([public, brand, sources], sort_keys=True))
@@ -162,6 +166,7 @@ def begin(
         if bias is None:
             bias = prior["bias"]
         require(bias == prior["bias"], "Retest must use the same --bias as the baseline")
+        require("experiment_key" not in prior, "Repeat the experiment design for a new comparison")
         require(prior["status"] == "complete", "Use a completed baseline")
         require(prior["kind"] == kind, "Choose the same --kind as the baseline")
         require(
@@ -192,6 +197,11 @@ def begin(
             command,
             agents=agents,
         )
+        if variant:
+            cfg["product"].update(task=public, success=variant["success"])
+            cfg["memory"]["enabled"] = False
+            cfg["personas"] = variant["personas"]
+            validate("config", cfg)
         scenarios = [scenario(p, key) for key in cfg["scenarios"]]
         people = generate(p, cfg, quick=scope == "quick")
         guides = {person["type"]: role_data(p, person["type"])[2] for person in people}
@@ -234,7 +244,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.3.0",
+        "version": "0.4.0",
         "bias": bias,
         "kind": kind,
         "status": "running",
@@ -258,6 +268,8 @@ def begin(
         ),
         "inputs": sources,
     }
+    if variant:
+        m["experiment_key"] = variant["key"]
     ctx = {"product": public, "brand": brand, "scenarios": scenarios, "guides": guides}
     m["diversity"] = diversity(people)
     if m["diversity"]["duplicates"]:
@@ -282,7 +294,17 @@ def begin(
         ctx,
     )
     atomic(p.run(rid, "manifest.json"), m)
-    return queue(m)
+    fields = {
+        "product": public,
+        "task": cfg["product"]["task"],
+        "success": cfg["product"]["success"],
+    }
+    fields.update(
+        {s["id"] + "." + k: s[k] for s in scenarios for k in ("task", "success", "start") if k in s}
+    )
+    report = inspect_brief(fields, cfg["evaluation"]["language"])
+    atomic(p.run(rid, "SCENARIO-AUDIT.json"), report)
+    return {**queue(m), "scenario_flags": report["flags"]}
 
 
 def persist(p, m):
