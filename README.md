@@ -10,7 +10,7 @@ In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day 
 
 [Install with npx](#install-with-npx) · [Example output](#example-output) · [Run a review](#first-evaluation)
 
-[Roadmap to v1.0.0](ROADMAP.md) · [Proposed release criteria](ROADMAP.md#v100-readiness-criteria)
+[Case studies](#case-studies) · [Roadmap to v1.0.0](ROADMAP.md) · [Proposed release criteria](ROADMAP.md#v100-readiness-criteria)
 
 ## Example output
 
@@ -23,6 +23,12 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 ![Pocket Pages radar comparing five matched scores. Pricing rose from 5 to 10. Ease of use and accessibility have no matched scores.](docs/assets/pocket-pages-retest.png)
 
 [Read the sample report in English](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
+
+## Case studies
+
+Starting with v0.4.0, [Shor10](https://shor10.co) is Persona Swarm’s **Official Primary Case Study**. We will use this URL shortener to study how a task’s wording changes an evaluation and how well simulated findings match observed behavior.
+
+The [public study guide](docs/case-studies/shor10/README.md) describes the method and planned experiments. Internal data and individual evaluations stay private. Publishing any results requires separate approval from the product owner.
 
 ## Install with npx
 

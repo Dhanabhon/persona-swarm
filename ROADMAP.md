@@ -22,15 +22,33 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.9.0 | Release candidate | 1–2 weeks |
 | v1.0.0 | Stable release | After validation |
 
+## Official Primary Case Study
+
+Starting with v0.4.0, [Shor10](docs/case-studies/shor10/README.md) is the Official Primary Case Study. We will revisit the same product across releases to check which changes improve the evaluation method. The studies below are planned work.
+
+| Milestone | Study question |
+| --- | --- |
+| v0.4.0 | Does changing one task constraint change the conclusion? |
+| v0.5.0 | Do differences between audiences persist when they receive the same evidence? |
+| v0.6.0 | Which predicted obstacles appear during an observed link creation task? |
+| v0.7.0 | Can the report distinguish understanding a plan from choosing to pay for it? |
+| v0.8.0 | Which findings do consenting participants confirm, contradict or add? |
+| v0.9.0 | Can a matched retest detect a known change without reporting changes elsewhere? |
+| v1.0.0 | What did the method get right, what did it miss and where does it apply? |
+
+Keep product-specific assumptions out of the core engine. Test other product categories separately and exclude Shor10 from the held-out benchmark because it informs development. The [publication policy](docs/case-studies/shor10/README.md#publication-policy) applies at every milestone, including v1.0.0.
+
+## Milestone details
+
 ### v0.4.0 · Scenario intelligence
 
-Review the question before starting workers. A requirement to stop a link at the exact second can cause every persona to reject a service that allows a one-minute delay. That result tells us little about whether users understand the price.
+Review the question before starting workers. A strict deadline can determine a decision even when the study is meant to test price comprehension.
 
 - Flag leading questions, hidden assumptions, unrealistic constraints and requirements that force one outcome.
 - Show the original brief alongside suggested variations. Preserve the original for audit.
 - Support A/B tests, sensitivity analysis and a comparison dashboard that shows what changed, what stayed fixed and which conclusions shifted.
 
-**Acceptance example** — Compare 6-, 7- and 8-day campaigns with matched profiles. For each duration, test exact timing and a one-minute tolerance separately. Report advertised plan limits, visible options, verified behavior and simulated decisions in separate fields. Leave untested behavior unknown.
+**Acceptance example** — Compare campaign durations below, at and above a plan limit with matched profiles. For each duration, vary the timing tolerance separately. Report advertised plan limits, visible options, verified behavior and simulated decisions in separate fields. Leave untested behavior unknown.
 
 ### v0.5.0 · Persona diversity
 
