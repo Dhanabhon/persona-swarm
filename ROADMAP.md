@@ -1,12 +1,12 @@
 # Persona Swarm roadmap to v1.0.0
 
-**Current release · v0.4.0** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
+**Current release · v0.5.0** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
 
 The goal for v1.0.0 is a repeatable product evaluation process with published evidence of where simulated findings agree with human observations and where they diverge. We plan to keep the limit at 100 personas while improving the quality of the evidence.
 
 ## What ships today
 
-v0.4.0 adds scenario audits, matched experiments and offline sensitivity reports. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
+v0.5.0 adds audience segments, profile similarity checks, repeated reasoning checks and optional population weighting. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
 
 ## Proposed milestones
 
@@ -15,7 +15,7 @@ The following milestones are proposals. The estimates assume continuous developm
 | Version | Focus | Estimated effort |
 | --- | --- | --- |
 | v0.4.0 | Scenario intelligence | Released |
-| v0.5.0 | Persona diversity | 3–5 days |
+| v0.5.0 | Persona diversity | Released |
 | v0.6.0 | Behavioral evaluation | 1–2 weeks |
 | v0.7.0 | Business intelligence | 1–2 weeks |
 | v0.8.0 | Research and validation | 4–8 weeks |
@@ -53,6 +53,8 @@ Review the question before starting workers. A strict deadline can determine a d
 **Acceptance example** — Compare campaign durations below, at and above a plan limit with matched profiles. For each duration, vary the timing tolerance separately. Report advertised plan limits, visible options, verified behavior and simulated decisions in separate fields. Leave untested behavior unknown.
 
 ### v0.5.0 · Persona diversity
+
+**Released** · [Configure audience segments and check weighting](skills/persona-swarm/references/persona-generation.md#customer-segments)
 
 - Vary behavior, purchasing power, cultural context, digital literacy, risk tolerance and technology adoption.
 - Detect similar profiles and repeated reasoning. Preserve genuine agreement and minority views.

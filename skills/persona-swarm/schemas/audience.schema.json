@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/audience.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "segments",
+    "metrics",
+    "repeated",
+    "minority"
+  ],
+  "properties": {
+    "segments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/segment"
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/metric"
+      }
+    },
+    "repeated": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/repeated"
+      }
+    },
+    "minority": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/minority"
+      }
+    }
+  },
+  "$defs": {
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "weight",
+        "source",
+        "planned",
+        "completed"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "weight": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "planned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "weight": {
+              "type": "number"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "properties": {
+            "weight": {
+              "type": "null"
+            },
+            "source": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "count",
+        "value",
+        "contribution"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10
+        },
+        "contribution": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -10,
+          "maximum": 10
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "count",
+        "unweighted",
+        "weighted",
+        "delta",
+        "segments"
+      ],
+      "properties": {
+        "key": {
+          "enum": [
+            "first_impression",
+            "ease_of_use",
+            "value_proposition",
+            "pricing",
+            "privacy_trust",
+            "accessibility",
+            "choice.use",
+            "choice.defer",
+            "choice.reject",
+            "choice.unknown"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "unweighted": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10
+        },
+        "weighted": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10
+        },
+        "delta": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -10,
+          "maximum": 10
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/estimate"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "key": {
+            "pattern": "^choice\\."
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unweighted": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "weighted": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "delta": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          },
+          "segments": {
+            "items": {
+              "properties": {
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "contribution": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repeated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "left",
+        "right",
+        "field",
+        "similarity"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "left": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "right": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "field": {
+          "enum": [
+            "decision",
+            "interpretation",
+            "condition"
+          ]
+        },
+        "similarity": {
+          "type": "number",
+          "minimum": 0.85,
+          "maximum": 1
+        }
+      }
+    },
+    "minority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "persona_id",
+        "scenario_id",
+        "choice",
+        "decision",
+        "condition"
+      ],
+      "properties": {
+        "persona_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "scenario_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "choice": {
+          "enum": [
+            "use",
+            "defer",
+            "reject"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "condition": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

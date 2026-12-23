@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Added six profile attributes, optional segments and explicit sources for research inputs and population weights.
+- Flag similar profiles before dispatch and repeated reasoning after collection. Preserve all votes and surface minority decisions.
+- Compare contributor counts, raw values, weighted values and segment contributions in English and Thai. The original scorecard and verdict stay unchanged.
+- Segmented customer concept-validation tasks require an explicit choice. Experiment tasks retain their existing measures. Legacy reports remain readable.
+
 ## 0.4.0
 
 - Added English and Thai scenario checks before dispatch, with sanitized originals and suggested changes.

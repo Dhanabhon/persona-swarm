@@ -273,6 +273,7 @@ def _basis(e):
     product = m["config"]["product"]
     return {
         "product": (product["name"], product["type"]),
+        "segments": m["config"].get("segments", []),
         "scope": (m["scope"], product.get("audience"), product.get("task"), product.get("success")),
         "kind": m["kind"],
         "bias": m.get("bias"),
@@ -424,6 +425,7 @@ def compare(old, new, history=()):
     t = _translator(b)
     names = {
         "product": t("Product", "ผลิตภัณฑ์"),
+        "segments": t("Segment definitions or population weights", "นิยามกลุ่มหรือน้ำหนักประชากร"),
         "scope": t("Decision scope", "ขอบเขตการตัดสินใจ"),
         "bias": t("Anti-bias protocol", "ระดับการตรวจอคติ"),
         "kind": t("Evaluation kind", "ประเภทการประเมิน"),

@@ -4,6 +4,8 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from copy import deepcopy
+from itertools import combinations
+from math import fsum, isclose
 
 import yaml
 from storage import ROOT, atomic, clean, confined, digest, load_yaml, read, require, slug, validate
@@ -137,6 +139,22 @@ def _check_counts(items, maximum):
     )
 
 
+def _check_segments(items, segments):
+    if not segments:
+        return
+    ids = {slug(s["id"]) for s in segments}
+    require(len(ids) == len(segments), "segments: use distinct ids")
+    seats = sum(item["count"] for item in items if item["type"] != "brand")
+    require(seats >= len(ids), "segments: allocate at least one non-brand profile per segment")
+    weights = [s["weight"] for s in segments if "weight" in s]
+    if weights:
+        require(len(weights) == len(ids), "segments: weight every segment or none")
+        require(
+            isclose(fsum(weights), 1.0, rel_tol=0, abs_tol=1e-9),
+            "segments: population weights must sum to 1",
+        )
+
+
 def _allocate(items, size):
     """Give each role a seat when possible, then fill the largest quota gaps."""
     weight = sum(item["count"] for item in items)
@@ -204,6 +222,7 @@ def config(
     original = {item["type"] for item in data["personas"]}
     data["personas"] = _cohort(data["personas"], settings, "personas" in local, agents)
     _check_counts(data["personas"], settings["max_agents"])
+    _check_segments(data["personas"], data.get("segments"))
     for key in sorted(original | {item["type"] for item in data["personas"]}):
         role_data(p, key)
     for name in data["scenarios"]:
@@ -289,18 +308,90 @@ def _normalized(text):
     return "".join(ch for ch in folded if unicodedata.category(ch)[0] in "LM")
 
 
+# Decision contexts are simulated independently. A language or cultural preference
+# never implies a particular budget, skill level, nationality or attitude to risk.
+AXES = {
+    "behavior": (
+        "I skim the main steps before deciding where to start.",
+        "I follow a worked example and adapt it to my task.",
+        "I compare the steps with my current routine.",
+        "I try the shortest path first and read details as needed.",
+    ),
+    "purchasing_power": (
+        "My discretionary budget only covers small one-time costs.",
+        "I can fund recurring costs within a fixed monthly allowance.",
+        "I can pay upfront if it reduces the total cost.",
+        "I can request more funding if I can document the benefit.",
+    ),
+    "cultural_context": (
+        "I need to explain my choice to people who use another language.",
+        "I work with people who expect decisions to be discussed together.",
+        "I make decisions independently and share a written record later.",
+        "I share information across regions with different date and number conventions.",
+    ),
+    "digital_literacy": (
+        "Plain labels help me recognize unfamiliar technical terms.",
+        "I use familiar controls easily and consult help for new settings.",
+        "I compare settings and can follow technical instructions.",
+        "I can troubleshoot unfamiliar workflows using reference material.",
+    ),
+    "risk_tolerance": (
+        "I prefer to confirm consequences before acting.",
+        "I can live with small errors if I can reverse them.",
+        "I accept uncertainty on a low-stakes trial.",
+        "I can try an unproven route when I have a fallback.",
+    ),
+    "technology_adoption": (
+        "I like trying new tools as soon as they become available.",
+        "I try a new tool alongside my current one before switching.",
+        "I usually wait for examples from people doing similar work.",
+        "I keep familiar tools until there is a clear reason to change.",
+    ),
+}
+
+
+def _traits(role, index, segment):
+    overrides = segment.get("attributes", {})
+    attributes = {}
+    for axis, options in AXES.items():
+        if axis in overrides:
+            attributes[axis] = deepcopy(overrides[axis])
+        else:
+            # Deterministic permutations keep each block balanced without tying
+            # the same combination of traits to a repeated role or segment.
+            block, position = divmod(index, len(options))
+            order = sorted(options, key=lambda text: digest(f"{role}:{axis}:{block}:{text}"))
+            attributes[axis] = {"value": order[position]}
+    return {"segment": segment["id"], "attributes": attributes}
+
+
 def diversity(people):
     """Compare substantive profile fields, ignoring labels, case, punctuation and numbers."""
     groups = defaultdict(list)
+    customers = []
     for person in people:
         signature = tuple(_normalized(person.get(key, "")) for key in (*FIELDS, "context"))
         groups[signature].append(person["id"])
-    return {
+        if "attributes" in person:
+            traits = tuple(_normalized(person["attributes"][key]["value"]) for key in AXES)
+            customers.append((person["id"], signature, traits))
+    result = {
         "total": len(people),
         "unique": len(groups),
         "duplicates": [ids for ids in groups.values() if len(ids) > 1],
         "roles": dict(Counter(person["type"] for person in people)),
     }
+    if customers:
+        # Context wording can differ while most decision criteria remain the same.
+        # Keep these pairs for inspection rather than removing their responses.
+        result["similar"] = [
+            [left, right]
+            for (left, a, x), (right, b, y) in combinations(customers, 2)
+            if a != b
+            and sum(i != j for i, j in zip(a[:-1], b[:-1])) <= 1
+            and sum(i != j for i, j in zip(x, y)) <= 1
+        ]
+    return result
 
 
 def generate(p, cfg, quick=False):
@@ -308,6 +399,13 @@ def generate(p, cfg, quick=False):
     if quick:
         items = _cohort(items, {"mode": "quick"}, True, None)
     _check_counts(items, cfg["evaluation"].get("max_agents", MAX_AGENTS))
+    segments = cfg.get("segments")
+    if segments is not None:
+        validate("config", cfg)
+        _check_segments(items, segments)
+    else:
+        segments = [{"id": "all"}]
+    customer_index = 0
     memory = cfg["memory"]
     profiles = []
     writes = []
@@ -342,9 +440,21 @@ def generate(p, cfg, quick=False):
                 )
             )
             source = f"{role}.md and configured audience/context. Simulated assumptions, variant {variant + 1}. Guide {digest(guide)[:12]}"
+            traits = {}
+            if role != "brand":
+                traits = _traits(role, variant, segments[customer_index % len(segments)])
+                customer_index += 1
             profile = validate(
                 "persona",
-                dict(id=identity, type=role, revision=1, **fields, source=source, context=context),
+                dict(
+                    id=identity,
+                    type=role,
+                    revision=1,
+                    **fields,
+                    source=source,
+                    context=context,
+                    **traits,
+                ),
             )
             if old:
                 profile["revision"] = old["revision"]

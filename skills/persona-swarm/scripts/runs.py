@@ -244,7 +244,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.4.0",
+        "version": "0.5.0",
         "bias": bias,
         "kind": kind,
         "status": "running",
@@ -275,6 +275,12 @@ def begin(
     if m["diversity"]["duplicates"]:
         limitations.append(
             "พบโปรไฟล์ที่ซ้ำกัน ตรวจสอบก่อนเริ่มงาน" if th else "Review duplicate profiles before dispatch."
+        )
+    if m["diversity"].get("similar"):
+        limitations.append(
+            "ตรวจคู่โปรไฟล์ที่คล้ายกันก่อนเริ่มงาน"
+            if th
+            else "Inspect similar profile pairs before dispatch."
         )
     size = sum(confined(p.root, x["path"]).stat().st_size for x in sources)
     initialize_schedule(m, people, ctx, size)
@@ -553,6 +559,10 @@ def finish(p, rid, review, skip_reason=None):
         insights=analyze_insights(m, people, agents, review),
         **analyze(m, people, scenarios, agents, review),
     )
+    if m["version"] == "0.5.0":
+        from audience import analyze_audience
+
+        data["audience"] = analyze_audience(m, people, agents)
     if m["baseline"]:
         data["comparison"] = comparison(p, load_run(p, m["baseline"]), data)
     audit(data)

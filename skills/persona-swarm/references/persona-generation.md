@@ -70,3 +70,43 @@ turns off the reusable profile library and automatic reuse of prior rounds.
 Run snapshots still support audit, explicit reports and explicit retests.
 If storage is forbidden, skip all writers and disclose that persistent IDs,
 offline exports and historical comparison cannot be provided.
+
+## Customer segments
+
+Add these top-level keys to an initialized project's config.yaml. Use full mode for the exact roster, select concept-validation and supply the same sanitized evidence to every worker.
+
+```yaml
+personas:
+  - {type: customer, count: 4}
+  - {type: buyer, count: 4}
+scenarios: [concept-validation]
+segments:
+  - id: solo
+    label: Individual operators
+    weight: 0.75
+    source: Illustrative adoption scenario, assumed
+    attributes:
+      behavior:
+        value: I make purchases myself while working between appointments.
+  - id: team
+    label: Shared accounts
+    weight: 0.25
+    source: Illustrative adoption scenario, assumed
+    attributes:
+      behavior:
+        value: I hand off purchases to a colleague for review.
+```
+
+Every customer profile varies across behavior, purchasing_power, cultural_context, digital_literacy, risk_tolerance and technology_adoption. All are simulated by default. Override an attribute with a value as above. Only add a source to the attribute when an approved study actually supports that value. Cite the study and date without personal data. Verify the citation yourself. A source records attribution and cannot prove validity. Avoid inferring skills or preferences from demographics.
+
+Assignment cycles through the configured segments in role and ordinal order, skipping Brand. Use role counts divisible by the segment count for equal representation within roles. Inspect which roles and variants co-occur with segments before attributing a difference to an audience. Each segment needs a customer slot. Without segments the default customer group is all. Existing retests retain their saved profiles.
+
+Supply a positive share and a nonempty source on every segment or omit both on every segment. Shares must sum to one. Distinguish an assumed mix from a measured population and document sampling limitations. Keep the mix separate from evaluation.weights, which controls the scorecard.
+
+## Reading the results
+
+For segmented concept-validation tasks each customer supplies choice (use, defer, reject or unknown) and an evidence-backed decision. Use unknown without evidence. Experiments continue to use measures.choice. Other tasks contribute scores where supported. The worker never receives the population weight.
+
+Each dimension uses the mean of each contributing profile's rated tasks. The unweighted value averages these profile means. Weighted values sum each segment mean times its target share. A missing segment makes the weighted estimate unavailable for that metric. Check counts even when every segment contributes. Unknown choices remain in the denominator. For example, if three of four solo and one of four team members choose use, the pooled share is 50%. Under the assumed 75/25 mix it becomes 62.5%. The 12.5 percentage point shift is entirely due to the mix. Each segment's contribution equals its change in share times its distance from the pooled value, with signs retained.
+
+Exact duplicate base profiles block generation even with different generated traits. Review near matches before dispatch when at least seven of eight descriptive fields and five of six attribute values match after normalization. After collection, inspect pairs within a scenario whose decision, interpretation or condition shares normalized wording (at least 24 characters, character trigram Dice similarity of 0.85 or more). Shared facts can produce genuine agreement. Similar wording cannot establish copied reasoning, and paraphrases may escape detection. Keep the original voices. Known choices less frequent than the most common known choice in the scenario are highlighted, including their conditions. REPORT.json retains every flagged pair under audience.

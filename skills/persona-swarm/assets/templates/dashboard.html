@@ -127,7 +127,14 @@ article .note,.note .note{background:#f5f7f4}
 .facts dd{margin-top:.16rem}
 .facts div{min-width:0}
 .more{justify-self:start;width:auto;max-width:100%;margin-top:12px}
-#execution{margin-top:1.4rem}
+#execution,#audience{margin-top:1.4rem}
+#audience h3,#audience details{margin-top:1rem}
+#audience summary{font-weight:640;color:var(--accent)}
+#audience p{margin-top:.45rem;color:var(--muted);font-size:.9rem}
+#audience td{white-space:normal;min-width:6.5rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#audience td:first-child{min-width:10rem}
+#audience .wide td:nth-last-child(-n+2){min-width:15rem}
+#audience td.shift{background:var(--fog);font-weight:640}
 #execution .facts{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));margin-bottom:1rem}
 #execution .facts dd{font-size:1.2rem;font-weight:660}
 #execution summary,#insights summary,.hero summary{cursor:pointer;font-weight:620}
@@ -259,6 +266,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
       <div id="schedule"></div>
     </details>
   </section>
+  <section class="panel" id="audience" hidden></section>
   <section class="block panel" id="insights" hidden>
     <div class="between">
       <h2 data-en="Evidence-backed outcomes" data-th="ผลภารกิจที่มีหลักฐาน"></h2>
@@ -484,6 +492,52 @@ function execution() {
     for (const value of record) add(row,"td",value);
   }
 }
+function audience() {
+  const sections = display.audience[lang.value];
+  const panel = clear("audience");
+  panel.hidden = !sections.length;
+  function draw(parent, section) {
+    add(parent,"p",section.note);
+    if (!section.rows.length) return;
+    const scroll = add(parent,"div",undefined,"scroll-table");
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role","region");
+    scroll.setAttribute("aria-label",section.title);
+    const table = add(scroll,"table");
+    const head = add(add(table,"thead"),"tr");
+    for (const label of section.header) add(head,"th",label).scope = "col";
+    const body = add(table,"tbody");
+    for (const record of section.rows) {
+      const row = add(body,"tr");
+      for (const value of record) {
+        const cell = add(row,"td",value);
+        if (typeof value === "string" && /^[+-]\d+\.\d+( pp)?$/.test(value)) cell.className = "shift";
+        if (typeof value === "string" && value.length > 55) table.className = "wide";
+      }
+    }
+  }
+  sections.forEach((section,index) => {
+    if (section.expanded) {
+      add(panel,index ? "h3" : "h2",section.title);
+      draw(panel,section);
+    } else {
+      const details = add(panel,"details");
+      add(details,"summary",section.title);
+      onOpen(details,()=>draw(details,section));
+    }
+  });
+}
+function profile(parent, id) {
+  const traits = display.traits[lang.value][id];
+  if (!traits?.length) return;
+  const segment = personas.find(person=>person.id===id).segment;
+  const details = add(parent,"details",undefined,"profile-attributes");
+  add(details,"summary",join(t("Profile and sources","โปรไฟล์และที่มา"),segment));
+  onOpen(details,()=>{
+    const facts = add(details,"dl",undefined,"facts");
+    for (const [label,value,source] of traits) fact(facts,label,join(value,source));
+  });
+}
 const outcome = key => ({
   pass:t("Pass","ผ่าน"), fail:t("Fail","ไม่ผ่าน"), unknown:t("Unknown","ยังไม่ทราบ")
 })[key];
@@ -496,6 +550,7 @@ function voice(parent, response) {
   const facts = add(card, "dl", undefined, "facts");
   fact(facts,t("Constraints","ข้อจำกัด"),t(response.constraints,display.constraints[response.persona_id]));
   fact(facts,t("Decision condition","เงื่อนไขที่เปลี่ยนคำตัดสิน"),response.condition);
+  profile(card,response.persona_id);
   evidence(card, response.evidence);
 }
 function perspectives() {
@@ -740,6 +795,7 @@ function step(parent, {persona, type, assignment, scenario, task}) {
     fact(facts,t("Alternative","ทางเลือก"),task.bias.alternative);
     fact(facts,t("What would change the conclusion","สิ่งที่จะเปลี่ยนข้อสรุป"),task.bias.change);
   }
+  profile(article,persona);
   evidence(article, task.evidence);
 }
 function matches(value, query) {
@@ -794,6 +850,7 @@ function render() {
   overview();
   audit();
   execution();
+  audience();
   perspectives();
   compare();
   filter();

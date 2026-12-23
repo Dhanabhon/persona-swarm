@@ -6,7 +6,7 @@ import re
 from analytics import analyze, eligible
 from insights import analyze_insights
 from profiles import diversity
-from scheduler import verify_schedule
+from scheduler import segment_choice, verify_schedule
 from storage import digest, read, require, validate
 
 
@@ -64,6 +64,14 @@ def check_worker(m, a, role, worker):
         require(
             ("measures" in t) == ("experiment_key" in m),
             "Supply measures only for experiment tasks",
+        )
+        require(
+            ("choice" in t) == segment_choice(m, role, sid),
+            "Supply choice only for segmented customer concept-validation tasks outside experiments",
+        )
+        require(
+            t["evidence"] or t.get("choice", "unknown") == "unknown",
+            "Unsupported choice must be unknown",
         )
         if "measures" in t and not t["evidence"]:
             require(
@@ -212,6 +220,15 @@ def audit(e):
             analyze_insights(m, e["personas"], e["agents"], e["review"]) == e.get("insights"),
             "Insights disagree with raw responses",
         )
+    if m["version"] == "0.5.0":
+        from audience import analyze_audience
+
+        require(
+            e.get("audience") == analyze_audience(m, e["personas"], e["agents"]),
+            "Audience analysis disagrees with raw responses",
+        )
+    else:
+        require("audience" not in e, "Unexpected audience analysis in legacy run")
     comparison = e["comparison"]
     require((comparison is not None) == bool(m["baseline"]), "Missing comparison or baseline")
     if comparison:

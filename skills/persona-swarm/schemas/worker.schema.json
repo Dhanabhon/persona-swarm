@@ -315,6 +315,7 @@
             },
             "minItems": 0
           },
+          "choice": {"enum": ["use", "defer", "reject", "unknown"]},
           "measures": {
             "type": "object",
             "additionalProperties": false,

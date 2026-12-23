@@ -118,6 +118,8 @@ custom resources to the project configuration. Preserve unrelated settings.
 
 ## Evaluate
 
+For customer profiles, follow [persona diversity](references/persona-generation.md). Inspect diversity.similar before dispatch, explain the substantive differences or revise the design and restart. Keep weights and other profiles private from workers. For a segmented concept-validation task, collect an explicit choice from each non-brand worker. Experiments retain measures.choice. Compare observed and weighted outcomes with their denominators and sources. Inspect repeated reasoning against independent evidence and preserve agreement and minority views.
+
 Before dispatch, inspect scenario_flags and keep the original sanitized brief. For leading or restrictive tasks propose a neutral variant and identify what could change the conclusion. Never silently change a requirement. For audits, experiments and sensitivity reports follow [scenario intelligence](references/scenario-intelligence.md). Preview the design and total assignments before starting. Only share one assigned variant with a worker.
 
 Apply the [Anti-Bias Protocol](references/anti-bias.md) before dispatch and

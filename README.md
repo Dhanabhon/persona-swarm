@@ -24,6 +24,16 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [Read the sample report in English](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
+## Persona diversity · v0.5.0
+
+Run one task with several audiences and the same evidence. The [segment guide](skills/persona-swarm/references/persona-generation.md#customer-segments) includes a working configuration and a calculation you can check by hand.
+
+```text
+$persona-swarm full --scenario concept-validation --bias adversarial
+```
+
+Review similar profiles before dispatch. Compare the unweighted result with a sourced population mix and inspect contributions by segment. Minority decisions stay visible even when many profiles give similar reasons. These are simulated judgments. The dashboard keeps the original scorecard separate from population assumptions.
+
 ## Scenario intelligence · v0.4.0
 
 Persona Swarm can flag leading questions and restrictive assumptions before starting workers. Try a matched experiment to see whether changing one requirement changes a simulated decision. The [experiment guide](skills/persona-swarm/references/scenario-intelligence.md) includes a sample design and explains how to read matched transitions.
@@ -70,7 +80,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.4.0)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.5.0)
 
 ### Choose your client
 

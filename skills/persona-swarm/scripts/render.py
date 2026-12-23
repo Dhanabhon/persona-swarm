@@ -10,6 +10,7 @@ from itertools import groupby
 from pathlib import Path
 from string import Template
 
+from audience_render import audience_view, profile_rows
 from localize import localized
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets" / "templates"
@@ -300,6 +301,11 @@ def execution_view(e, t):
         )
         for duplicate in diversity["duplicates"]:
             notes.append(t("Matching profiles", "โปรไฟล์ซ้ำ") + " · " + ", ".join(duplicate))
+        if similar := diversity.get("similar"):
+            notes.append(t("Similar profile pairs", "คู่โปรไฟล์ที่คล้ายกัน") + f" · {len(similar)}")
+            notes.extend(" ↔ ".join(pair) for pair in similar[:20])
+            if len(similar) > 20:
+                notes.append(t("See REPORT.json for every pair.", "ดูทุกคู่ใน REPORT.json"))
     if budget:
         limit = budget["limit"] if budget["limit"] is not None else t("Uncapped", "ไม่จำกัด")
         remaining = budget["remaining"] if budget["remaining"] is not None else "N/A"
@@ -851,6 +857,15 @@ def audit_md(e, t):
 def dashboard(e):
     text = (TEMPLATES / "dashboard.html").read_text(encoding="utf-8")
     display = {
+        "audience": {lang: audience_view(e, translator(lang), DIMENSIONS) for lang in ("en", "th")},
+        "traits": {
+            lang: {
+                p["id"]: list(profile_rows(p, translator(lang)))
+                for p in e["personas"]
+                if "attributes" in p
+            }
+            for lang in ("en", "th")
+        },
         "tasks": {s["id"]: localized(s["task"], "th") for s in e["scenarios"]},
         "reasons": decision_reasons(e)[1],
         "audit": {lang: audit_view(e, translator(lang)) for lang in ("en", "th")},
@@ -1053,6 +1068,11 @@ def render(e):
     if execution:
         limitations += "\n\n" + execution_md(execution, t)
 
+    for section in audience_view(e, t, DIMENSIONS):
+        limitations += "\n\n### " + md(section["title"]) + "\n\n" + md(section["note"])
+        if section["rows"]:
+            limitations += "\n\n" + table(section["header"], section["rows"])
+
     def profile(text):
         return md(localized(text, lang))
 
@@ -1068,6 +1088,14 @@ def render(e):
                 f"**{t('Source', 'แหล่งที่มา')}** {profile(p['source'])}",
             ]
         )
+        if p.get("attributes"):
+            profiles.append(f"**{t('Segment', 'กลุ่ม')}** {md(p['segment'])}")
+            profiles.append(
+                table(
+                    [t("Attribute", "คุณลักษณะ"), t("Value", "ค่า"), t("Source", "ที่มา")],
+                    profile_rows(p, t),
+                )
+            )
     journey = []
     for a in e["agents"]:
         for task in (a["result"] or {}).get("tasks", []):

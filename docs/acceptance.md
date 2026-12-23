@@ -1,5 +1,11 @@
 # Persona Swarm acceptance record
 
+## 0.5.0 · Local verification
+
+The local suite passed 226 tests. Offline fixtures cover profile generation and similarity, attribute attribution, invalid population weights, small and missing segments, equal and weighted results, minority choices, repeated reasoning in English and Thai, and recomputation from saved inputs. Offline Chromium checks exercise both languages and narrow screens. A disposable project installation passed the skill validator and generated a cohort using the mobile example.
+
+The weighting fixture changes the audience mix while keeping individual answers fixed. It checks the arithmetic and presentation. Population validity still depends on the source of the weights. See the [segment guide](../skills/persona-swarm/references/persona-generation.md#customer-segments).
+
 ## 0.4.0
 
 The local suite passed 201 tests. Offline fixtures cover scenario warnings, redaction, invalid designs, blinded A/B assignments at all three bias levels, multi-factor comparisons, unknown observations and mismatched variants. The comparison dashboard was checked in English and Thai at 320, 390 and 1280 pixels. A previous v0.3.0 evaluation passed offline validation.

@@ -80,6 +80,89 @@
       "type": "string",
       "minLength": 1,
       "pattern": "\\S"
+    },
+    "segment": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "attributes": {
+      "$ref": "#/$defs/attributes",
+      "required": [
+        "behavior",
+        "purchasing_power",
+        "cultural_context",
+        "digital_literacy",
+        "risk_tolerance",
+        "technology_adoption"
+      ]
+    }
+  },
+  "$defs": {
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "behavior": {
+          "$ref": "#/$defs/attribute"
+        },
+        "purchasing_power": {
+          "$ref": "#/$defs/attribute"
+        },
+        "cultural_context": {
+          "$ref": "#/$defs/attribute"
+        },
+        "digital_literacy": {
+          "$ref": "#/$defs/attribute"
+        },
+        "risk_tolerance": {
+          "$ref": "#/$defs/attribute"
+        },
+        "technology_adoption": {
+          "$ref": "#/$defs/attribute"
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "segment": [
+      "attributes"
+    ],
+    "attributes": [
+      "segment"
+    ]
+  },
+  "if": {
+    "properties": {
+      "type": {
+        "const": "brand"
+      }
+    }
+  },
+  "then": {
+    "not": {
+      "required": [
+        "segment"
+      ]
     }
   }
 }
