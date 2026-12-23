@@ -1,6 +1,12 @@
 # Compatibility
 
-For v0.6.0, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+For v0.6.1, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+
+## Screen control in v0.6.1
+
+A client installation test establishes file compatibility only. Check the tools of the current worker on the assigned device. Some hosts expose screenshot and pointer tools only to the operator. Browser automation that chooses controls using a DOM is a separate channel. A local sandbox viewer can relay a frozen test surface when remote browsing is unavailable. Record the viewer, driver, emulation and network conditions in the method. A screenshot transcript alone never qualifies.
+
+The skill does not provision remote desktops, install a model SDK or require an API key. For an existing provider integration, the host supplies the isolated surface, enforcement of permissions and a way to display the local check. See the [protocol](../skills/persona-swarm/references/orchestration.md#computer-use).
 
 ## Explicit invocation in Codex
 

@@ -82,10 +82,30 @@ def parser():
             action="store_true",
             help="Allow isolated workers to use an explicitly authorized read-only browser with --behavioral",
         )
+        modes = cmd.add_mutually_exclusive_group()
+        modes.add_argument(
+            "--computer-use",
+            dest="execution",
+            action="store_const",
+            const="computer-use",
+            help="Explicit screenshot-driven control with a worker probe",
+        )
+        modes.add_argument(
+            "--execution", choices=("auto", "computer-use", "browser", "evidence", "simulation")
+        )
+        cmd.add_argument("--target", help="One approved public hostname or isolated app ID")
+        cmd.add_argument("--stop-before", help="Mandatory pre-submit boundary")
+        cmd.add_argument("--devices", help="desktop,mobile in assignment order")
+        cmd.add_argument(
+            "--control-slots", type=int, help="Independent isolated surfaces, default one"
+        )
+        cmd.add_argument("--max-actions", type=int)
+        cmd.add_argument("--timeout-seconds", type=int)
+        cmd.add_argument("--require-direct", action="store_true")
         cmd.add_argument("--token-budget", type=int)
-        if name == "custom":
+        if name in ("custom", "swarm"):
             cmd.add_argument("--agents", type=int)
-    for name in ("checkpoint", "pause", "resume", "dispatch", "deliver", "collect"):
+    for name in ("checkpoint", "pause", "resume", "dispatch", "deliver", "probe", "collect"):
         cmd = sub(name)
         cmd.add_argument("--run", required=True)
         if name == "pause":
@@ -93,7 +113,7 @@ def parser():
         if name == "resume":
             cmd.add_argument("--capacity", type=int)
             cmd.add_argument("--token-budget", type=int)
-        if name == "deliver":
+        if name in ("deliver", "probe"):
             cmd.add_argument("--assignment", required=True)
             cmd.add_argument("--attempt", type=int, required=True)
         if name == "collect":
@@ -184,7 +204,7 @@ def execute(command, project, **args):
             atomic(path, dashboard(data))
             return {"path": str(path)}
         return export(p, data)
-    body = sys.stdin.read() if command in {"submit", "finish", "deliver"} else ""
+    body = sys.stdin.read() if command in {"submit", "finish", "deliver", "probe"} else ""
     require(command == "init" or p.home.is_dir(), "Run init first in the target project")
     with p.lock():
         if command in ("scenario-audit", "experiment", "experiment-report"):
@@ -197,6 +217,10 @@ def execute(command, project, **args):
             return checkpoint(p, args.pop("run"), command, **args)
         if command == "dispatch":
             return dispatch(p, args["run"])
+        if command == "probe":
+            from control import probe
+
+            return probe(p, args["run"], args["assignment"], args["attempt"], body)
         if command == "deliver":
             return deliver(p, args["run"], args["assignment"], args["attempt"], body)
         if command == "collect":

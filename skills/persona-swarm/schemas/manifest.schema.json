@@ -28,7 +28,7 @@
     "capacity",
     "inputs"
   ],
-  "if": {"properties": {"version": {"enum": ["0.3.0", "0.4.0", "0.5.0", "0.6.0"]}}},
+  "if": {"properties": {"version": {"enum": ["0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.6.1"]}}},
   "then": {"required": ["bias"]},
   "else": {"not": {"required": ["bias"]}},
   "properties": {
@@ -57,10 +57,11 @@
         }
       ]
     },
+    "execution": {"$ref":"execution.schema.json"},
     "behavioral": {"const": true},
     "direct_browser": {"const": true},
     "version": {
-      "enum": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0"]
+      "enum": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.6.1"]
     },
     "kind": {
       "enum": [
@@ -235,6 +236,8 @@
             },
             "minItems": 0
           },
+          "challenge": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "probe": {"$ref":"probe.schema.json"},
           "unstarted": {
             "type": "integer",
             "minimum": 0

@@ -59,10 +59,19 @@ def payload(m, job, person, ctx):
             "outcome (completed/abandoned/blocked/safety-stop/partial/unknown), elapsed_ms, stop, prediction and ordered steps. "
             "Each step has action (open/click/type/scroll/key/observe/edit/stop), target, evidence_id and optional screenshot "
             "(exact reviewed .redacted.png input path), friction/error/recovery with confidence high/medium/low. "
-            "Only direct browser execution by you allows measured integer milliseconds with timing_evidence_id pointing to a step citing N ms, otherwise null. "
+            "Only direct interaction by you allows measured integer milliseconds with timing_evidence_id pointing to a step citing N ms, otherwise null. "
             "Only direct can complete or abandon. End completed with observe. End blocked/abandoned/safety-stop with stop. "
             "Shared observations use observe/stop only. Simulated/unknown have empty steps and unknown outcome. "
             "Keep predictions out of observed steps. Never submit, pay, create accounts or send messages."
+        )
+    if "execution" in m:
+        from control import device
+
+        policy = m["execution"]
+        request["execution"] = {**policy, "device": device(policy, job)}
+        request["anti_bias"] += (
+            " Use only the assigned device. Predict before viewing the product. Record each action with a fresh ID and the observed result. "
+            "Simulation has no observations or ratings. Evidence allows shared observations only."
         )
     if person.get("attributes"):
         request["anti_bias"] += (
@@ -221,6 +230,7 @@ def queue(m):
         "baseline": m["baseline"],
         "budget": m["budget"],
         "blocked": reason,
+        **({"execution": m["execution"]} if "execution" in m else {}),
         "next_estimate": pending[0]["estimate"] if pending else 0,
         "diversity": m["diversity"],
     }

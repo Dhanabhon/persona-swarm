@@ -150,3 +150,25 @@ def run_fixture(p, cmd="full", version="A", empty=False, **opts):
 def choose(page, selector, value):
     page.locator(selector).click()
     page.locator(f'#choices [role="option"][data-value="{value}"]').click()
+
+
+def pytest_addoption(parser):
+    parser.addoption("--ci-order", action="store_true", help="Schedule costly offline cases first")
+
+
+def pytest_collection_modifyitems(config, items):
+    if not config.getoption("--ci-order"):
+        return
+
+    def priority(item):
+        # Give the scheduler the 100-persona routes and the CLI pipeline first.
+        name = item.name
+        if name.endswith("-swarm]") or name.startswith(
+            ("test_swarm_dashboard", "test_cli_pipeline")
+        ):
+            return 0
+        if "deep" in name or name.startswith("test_cli_"):
+            return 1
+        return 2
+
+    items.sort(key=priority)

@@ -207,9 +207,12 @@ def analyze_behavior(m, agents):
                     "minority": len(ids) < largest,
                 }
             )
+    from control import coverage
+
     planned = sum(len(a["scenarios"]) for a in m["assignments"])
     reported = sum(map(len, by_device.values()))
     return {
+        **({"execution": coverage(m)} if "execution" in m else {}),
         "planned": planned,
         "reported": reported,
         "missing": planned - reported,

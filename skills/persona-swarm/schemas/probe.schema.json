@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/probe.schema.json",
+  "type":"object","additionalProperties":false,"required":["status"],
+  "properties":{
+    "status":{"enum":["available","unknown","unavailable","unsafe","failed"]},
+    "channel":{"enum":["computer-use","browser"]},
+    "tool":{"type":"string","pattern":"^[a-z][a-z0-9_-]{0,47}$"},
+    "isolated":{"const":true}
+  },
+  "if":{"properties":{"status":{"const":"available"}}},
+  "then":{"required":["tool","isolated","channel"]},
+  "else":{"maxProperties":1}
+}

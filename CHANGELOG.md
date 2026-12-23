@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+- Add opt-in screen control through host tools, per-attempt capability checks, device assignment and a strict direct-only option.
+- Report actual execution coverage separately from host capabilities. Withhold matched deltas when the tools or fallback routes change.
+- Schedule slow offline tests early with four pytest workers. Keep the complete operating system matrix and both Ruff checks.
+
 ## 0.6.0
 
 - Collect optional mobile and desktop journey records with ordered evidence, stops, observed friction, confidence and recovery. Keep predictions and explanation outcomes separate.

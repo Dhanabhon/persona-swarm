@@ -273,6 +273,7 @@ def _basis(e):
     product = m["config"]["product"]
     return {
         "product": (product["name"], product["type"]),
+        "execution": m.get("execution"),
         "behavior": (bool(m.get("behavioral")), bool(m.get("direct_browser"))),
         "segments": m["config"].get("segments", []),
         "scope": (m["scope"], product.get("audience"), product.get("task"), product.get("success")),
@@ -426,6 +427,7 @@ def compare(old, new, history=()):
     t = _translator(b)
     names = {
         "product": t("Product", "ผลิตภัณฑ์"),
+        "execution": t("Execution policy", "นโยบายการควบคุม"),
         "behavior": t("Observation protocol", "วิธีสังเกต"),
         "segments": t("Segment definitions or population weights", "นิยามกลุ่มหรือน้ำหนักประชากร"),
         "scope": t("Decision scope", "ขอบเขตการตัดสินใจ"),
@@ -439,6 +441,13 @@ def compare(old, new, history=()):
     }
     left, right = _basis(old), _basis(new)
     differences = [names[k] + t(" changed.", "เปลี่ยนไป") for k in left if left[k] != right[k]]
+    if a.get("execution") and a.get("execution") == b.get("execution"):
+        from control import coverage
+
+        if coverage(a) != coverage(b):
+            differences.append(
+                t("Actual tools or execution coverage changed.", "เครื่องมือหรือวิธีที่ใช้จริงเปลี่ยนไป")
+            )
     aligned = not differences
     same_weights = weights(a) == weights(b)
     if not same_weights:

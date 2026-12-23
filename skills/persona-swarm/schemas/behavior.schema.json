@@ -11,6 +11,20 @@
     "contrasts"
   ],
   "properties": {
+    "execution": {
+      "type":"array","maxItems":100,
+      "items":{
+        "type":"object","additionalProperties":false,
+        "required":["assignment","device","probe","tool","execution"],
+        "properties":{
+          "assignment":{"type":"string"},
+          "device":{"enum":["desktop","mobile"]},
+          "probe":{"enum":["not-run","available","unknown","unavailable","unsafe","failed"]},
+          "tool":{"type":"string"},
+          "execution":{"enum":["computer-use","browser","simulation","evidence","failed","skipped"]}
+        }
+      }
+    },
     "planned": {
       "type": "integer",
       "minimum": 0

@@ -7,6 +7,7 @@ from datetime import datetime
 from itertools import combinations
 from pathlib import Path
 
+import control
 from analytics import compare, compatible
 from insights import analyze_insights, saturation
 from integrity import (
@@ -144,12 +145,38 @@ def begin(
     variant=None,
     behavioral=False,
     direct_browser=False,
+    execution=None,
+    target=None,
+    stop_before=None,
+    devices=None,
+    require_direct=False,
+    control_slots=None,
+    max_actions=None,
+    timeout_seconds=None,
 ):
     require(
         kind != "single-agent" or accept_single,
         "Get user consent for sequential simulation and pass --accept-single",
     )
+    if command == "swarm" and agents == 100:
+        agents = None
     require(agents is None or command == "custom", "Use custom --agents N")
+    policy = control.plan(
+        execution,
+        evidence,
+        target,
+        stop_before,
+        devices,
+        require_direct,
+        control_slots,
+        max_actions,
+        timeout_seconds,
+    )
+    if policy:
+        require(not direct_browser, "Choose one execution policy, omit --direct-browser")
+        behavioral = True
+        direct_browser = "target" in policy
+        capacity = min(capacity, policy.get("control_slots", capacity))
     require(token_budget is None or token_budget > 0, "--token-budget must be positive")
     require(capacity > 0, "--capacity must be positive")
     public, brand = brief(p, "product"), brief(p, "brand")
@@ -183,6 +210,10 @@ def begin(
         require(baseline and sources, "Retest requires --baseline ID and --evidence FILE")
         old = load_run(p, baseline)
         prior = old["manifest"]
+        require(
+            policy == prior.get("execution"),
+            "Repeat the baseline execution policy for a matched retest",
+        )
         require(
             (behavioral, direct_browser)
             == (bool(prior.get("behavioral")), bool(prior.get("direct_browser"))),
@@ -272,7 +303,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.6.0",
+        "version": "0.6.1",
         "bias": bias,
         "kind": kind,
         "status": "running",
@@ -298,6 +329,10 @@ def begin(
     }
     if behavioral:
         m["behavioral"] = True
+    if policy:
+        m["execution"] = policy
+        if not method:
+            m["method"] = ("วิธีที่ขอ" if th else "Requested mode") + " · " + policy["mode"]
     if direct_browser:
         m["direct_browser"] = True
     if variant:
@@ -382,6 +417,7 @@ def running(p, rid):
     )
     require("budget" in m, "Open legacy run. Finish it with its original Skill before upgrading")
     verify_schedule(m)
+    control.verify(m)
     if "snapshot_digest" in m:
         verify_snapshot(m, read(p.run(rid, "PERSONAS.json")), read(p.run(rid, "context.json")))
     return m
@@ -424,6 +460,7 @@ def checkpoint(p, rid, action="checkpoint", capacity=None, token_budget=None, re
             require(capacity > 0, "Use a positive capacity")
             m["capacity"] = min(
                 capacity if m["kind"] != "single-agent" else 1,
+                m.get("execution", {}).get("control_slots", capacity),
                 m["config"]["evaluation"]["max_concurrent_agents"],
             )
             require(
@@ -488,6 +525,9 @@ def transition(
         )
         reserve_slot(m, a)
         response = payload(m, a, person, ctx)
+        if "target" in m.get("execution", {}):
+            response["challenge"] = control.challenge(p, m, a)
+            response["attempt"] = a["attempts"]
     else:
         require(a["status"] == "active", "Reserve the assignment with start before submit or fail")
         if action == "submit":
@@ -595,7 +635,7 @@ def finish(p, rid, review, skip_reason=None):
         from behavior import analyze_behavior
 
         data["behavior"] = analyze_behavior(m, agents)
-    if m["version"] in ("0.5.0", "0.6.0"):
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1"):
         from audience import analyze_audience
 
         data["audience"] = analyze_audience(m, people, agents)

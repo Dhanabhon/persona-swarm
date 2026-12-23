@@ -19,10 +19,26 @@ def add_flags(parser):
         help="Current operator observation of an isolated subagent tool",
     )
     parser.add_argument("--slots", type=int, help="Free native worker slots excluding the operator")
+    parser.add_argument(
+        "--screen-control",
+        choices=["available", "unavailable", "unknown"],
+        default="unknown",
+        help="Operator observation, never grants product access",
+    )
+    parser.add_argument("--screen-slots", type=int, help="Currently isolated surfaces")
     return parser
 
 
-def diagnose(project, runtime="auto", native="unknown", slots=None):
+def diagnose(
+    project,
+    runtime="auto",
+    native="unknown",
+    slots=None,
+    screen_control="unknown",
+    screen_slots=None,
+):
+    if screen_slots is not None and (screen_slots < 0 or screen_control != "available"):
+        raise ValueError("Use --screen-slots with --screen-control available")
     if slots is not None and (slots < 0 or native != "available"):
         raise ValueError("Use --slots with --native available and a non-negative free slot count.")
     project = project.expanduser().resolve(strict=True)
@@ -45,6 +61,9 @@ def diagnose(project, runtime="auto", native="unknown", slots=None):
         "SKILL.md",
         "scripts/swarm.py",
         "scripts/handoff.py",
+        "scripts/control.py",
+        "schemas/execution.schema.json",
+        "schemas/probe.schema.json",
         "references/orchestration.md",
         "assets/templates/dashboard.html",
         "assets/fonts/latin.woff2",
@@ -105,6 +124,15 @@ def diagnose(project, runtime="auto", native="unknown", slots=None):
             "free_slots": slots,
             "configured_limit": limit,
             "capacity": capacity,
+        },
+        "computer_use": {
+            "host": screen_control,
+            "source": "operator" if screen_control != "unknown" else "unverified",
+            "isolated_slots": screen_slots,
+            "candidate_capacity": min(screen_slots or 0, capacity or 0)
+            if not issues and status == "configured"
+            else 0,
+            "worker_check_required": True,
         },
         "ready_for_native_dispatch": not issues and status == "configured" and bool(capacity),
         "issues": issues,

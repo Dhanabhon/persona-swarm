@@ -20,10 +20,11 @@ python -m ruff check .
 python -m ruff format --check .
 python -m pytest -q tests/test_schemas.py tests/test_cohorts.py tests/test_runtime.py
 python -m pytest -q tests/test_scoring.py tests/test_insights.py
+python -m pytest -q tests/test_behavior.py tests/test_control.py
 python -m pytest -q tests/test_pipeline.py tests/test_reports.py tests/test_examples.py tests/test_insight_reports.py tests/test_scheduler.py tests/test_portability.py
 ```
 
-Use `python -m pytest -q` to run all tests together. The [validation workflow](.github/workflows/validate.yml) runs both Ruff checks and uses `python -m pytest -q -n 3 --dist=worksteal --durations=10` to split the full suite between three workers on each OS.
+Use `python -m pytest -q` to run all tests together. The [validation workflow](.github/workflows/validate.yml) runs both Ruff checks and uses `python -m pytest -q -n 4 --dist=load --maxschedchunk=1 --ci-order --durations=10` to schedule expensive cases early on four workers per OS. The flag changes order only. All three operating systems run every test. Compare queue and step durations separately when measuring CI.
 
 Pushes and pull requests use `macos-26-intel` to avoid delays in the ARM64 queue. To test on Apple silicon, select **Run workflow** and choose `macos-26` or `macos-15`.
 

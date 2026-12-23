@@ -1,12 +1,12 @@
 # Persona Swarm roadmap to v1.0.0
 
-**Current release · v0.6.0** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
+**Current release · v0.6.1** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
 
 The goal for v1.0.0 is a repeatable product evaluation process with published evidence of where simulated findings agree with human observations and where they diverge. We plan to keep the limit at 100 personas while improving the quality of the evidence.
 
 ## What ships today
 
-v0.6.0 adds optional mobile and desktop journeys with evidence for individual actions, timing and stop points. Persona Swarm also includes audience segments, profile similarity checks, repeated reasoning checks and optional population weighting. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
+v0.6.1 adds opt-in Computer Use with per-worker capability checks and reports the method each worker actually used. It supports mobile and desktop journeys with evidence for individual actions, timing and stop points. Persona Swarm also includes audience segments, profile similarity checks, repeated reasoning checks and optional population weighting. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
 
 ## Proposed milestones
 
@@ -17,6 +17,9 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.4.0 | Scenario intelligence | Released |
 | v0.5.0 | Persona diversity | Released |
 | v0.6.0 | Behavioral evaluation | Released |
+| v0.6.1 | Native Computer Use & Capability Detection | Released |
+| v0.6.2 | Autonomous Journey & Session Isolation | Planned |
+| v0.6.3 | Journey Visualization, Heatmap & Replay | Planned |
 | v0.7.0 | Business intelligence | 1–2 weeks |
 | v0.8.0 | Research and validation | 4–8 weeks |
 | v0.9.0 | Release candidate | 1–2 weeks |
@@ -31,6 +34,9 @@ Starting with v0.4.0, [Shor10](docs/case-studies/shor10/README.md) is the Offici
 | v0.4.0 | Does changing one task constraint change the conclusion? |
 | v0.5.0 | Do differences between audiences persist when they receive the same evidence? |
 | v0.6.0 | Which predicted obstacles appear during an observed link creation task? |
+| v0.6.1 | Which workers can actually control an isolated screen, and which must stop or use shared evidence? |
+| v0.6.2 | Which paths do independent workers choose without a scripted sequence? |
+| v0.6.3 | Can a reviewer reconstruct an action and distinguish repeated clicks from separate participants? |
 | v0.7.0 | Can the report distinguish understanding a plan from choosing to pay for it? |
 | v0.8.0 | Which findings do consenting participants confirm, contradict or add? |
 | v0.9.0 | Can a matched retest detect a known change without reporting changes elsewhere? |
@@ -71,6 +77,30 @@ Review the question before starting workers. A strict deadline can determine a d
 - Preserve read-only defaults and explicit stop points for submissions and transactions.
 
 **Acceptance example** — Reconstruct a journey from its evidence. A worker who only read a transcript receives no measured completion time.
+
+### v0.6.1 · Native Computer Use & Capability Detection
+
+**Released** · [Control protocol](skills/persona-swarm/references/orchestration.md#computer-use)
+
+- Discover host tools and available isolated surfaces separately from worker capabilities. Verify each new attempt on a harmless local screen before product access.
+- Route explicit requests to screen control, browser automation, shared evidence or simulation. Preserve the requested mode, actual route, device and fallback reason. Reject silent substitution under `--require-direct`.
+- Keep the skill portable. Use the host's tools, action limits and authorized target. Stop before external writes.
+
+**Acceptance example** — An operator can see a browser but one worker cannot. Its failure or fallback is visible and contributes no direct time or clicks.
+
+### v0.6.2 · Autonomous Journey & Session Isolation
+
+- Support goal-driven exploration, independent session allocation and cleanup, bounded retries and early voluntary exit.
+- Compare different paths to the same goal without sharing previous results. Separate mandatory stops from abandonment.
+
+**Acceptance example** — Two workers can take different routes without sharing session state. Closing one session leaves the other intact.
+
+### v0.6.3 · Journey Visualization, Heatmap & Replay
+
+- Use opt-in, reviewed frames for a journey map, heatmap, funnel and replay. Group positions only across compatible screens and viewports.
+- Show missing frames, timing scope, measured costs when available and an accessible text alternative. Keep private artifacts local.
+
+**Acceptance example** — A reviewer can replay a redacted sequence and reconcile unique participants with total clicks, including a repeated action.
 
 ### v0.7.0 · Business intelligence
 

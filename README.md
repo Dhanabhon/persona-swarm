@@ -21,6 +21,16 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [View still screenshots and the score table](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
+## Computer Use · v0.6.1
+
+A host with an isolated screen and screenshot-driven input can let a worker inspect a product directly. Use an approved target and specify the stopping point.
+
+```text
+$persona-swarm quick --computer-use --target pages.example --stop-before "Start trial" --require-direct --devices desktop,mobile
+```
+
+Each worker must first interact with a local test screen. Without a usable tool, `--require-direct` blocks the assignment. Without that flag, the report distinguishes shared evidence or simulation from direct work. Use `--execution browser` for selector-based automation. Hosts differ in which tools they expose to subagents. See the [capability check and safety limits](skills/persona-swarm/references/orchestration.md#computer-use).
+
 ## Behavioral evaluation · v0.6.0
 
 Invoke Persona Swarm explicitly. Without a requested depth the skill starts with quick. Codex hides the skill from implicit selection. Other clients may differ. Reports, audits and comparisons run offline without dispatching participants.
@@ -87,7 +97,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.6.0)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.6.1)
 
 ### Choose your client
 

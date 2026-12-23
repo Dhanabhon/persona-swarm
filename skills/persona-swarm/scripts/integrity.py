@@ -3,6 +3,7 @@
 import json
 import re
 
+import control
 from analytics import analyze, eligible
 from insights import analyze_insights
 from profiles import diversity
@@ -30,6 +31,8 @@ def snapshot_digest(m, people, ctx):
     ]
     if "bias" in m:
         bound.append(m["bias"])
+    if "execution" in m:
+        bound.append(["execution", m["execution"]])
     if m.get("behavioral") or m.get("direct_browser"):
         bound.append(["behavioral", bool(m.get("behavioral")), bool(m.get("direct_browser"))])
     if "experiment_key" in m:
@@ -62,6 +65,8 @@ def check_worker(m, a, role, worker):
         set(tasks) == set(a["scenarios"]),
         "Return one task per assigned scenario, including unknowns",
     )
+    if "execution" in m:
+        control.check_tasks(m, a, tasks.values())
     for sid, t in tasks.items():
         require(
             ("journey" in t) == bool(m.get("behavioral")),
@@ -188,6 +193,7 @@ def check_review(m, review):
 def audit(e):
     validate("evaluation", e)
     m = e["manifest"]
+    control.verify(m)
     check_review(m, e["review"])
     require(
         m["counts"] == counts(m) and m["status"] == final_status(m) and m["finished_at"],
@@ -242,12 +248,13 @@ def audit(e):
         from behavior import analyze_behavior
 
         require(
-            m["version"] == "0.6.0" and e.get("behavior") == analyze_behavior(m, e["agents"]),
+            m["version"] in ("0.6.0", "0.6.1")
+            and e.get("behavior") == analyze_behavior(m, e["agents"]),
             "Behavioral summary differs from journeys",
         )
     else:
         require("behavior" not in e, "Unexpected behavioral summary")
-    if m["version"] in ("0.5.0", "0.6.0"):
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1"):
         from audience import analyze_audience
 
         require(

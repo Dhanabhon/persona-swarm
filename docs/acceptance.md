@@ -1,5 +1,11 @@
 # Persona Swarm acceptance record
 
+## 0.6.1 · Local verification
+
+All 304 automated tests passed locally. The 33 new checks cover the opt-in execution modes, worker-specific screen checks, blocked retries, shared evidence, strict direct access, capacity limits, action and time budgets, report regeneration and comparison across tools. A fictional offline Chromium test activates the local challenge and reads the result. A 100-persona fixture verifies scheduling and device allocation only. Neither test establishes support for a particular model or host.
+
+On macOS arm64 with Python 3.11.15, three runs per configuration used identical sets of 304 test IDs. The median pytest duration fell from 23.15 seconds with three workers and work stealing to 15.01 seconds with four workers and the slow cases scheduled first. These local measurements exclude runner queues, dependency installation and other workflow steps. See [GitHub Actions](https://github.com/Dhanabhon/persona-swarm/actions/workflows/validate.yml) for hosted results.
+
 ## 0.6.0 · Local verification
 
 All 271 automated tests passed locally with the three-worker CI command. Ruff lint and format checks passed. Fictional journeys cover the opt-in gates, source and outcome constraints, measured timing, missing evidence, screenshot validation, conflicting observations and regeneration. Offline Chromium checks cover English and Thai, keyboard access and narrow layouts. A PNG container check cannot determine whether the visible pixels are safe. Review redactions manually before import.

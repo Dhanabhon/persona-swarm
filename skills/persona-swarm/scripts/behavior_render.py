@@ -137,6 +137,71 @@ def behavior_view(e, t):
                 "expanded": False,
             }
         )
+    if "execution" in data:
+        from collections import Counter
+
+        policy = e["manifest"]["execution"]
+        results = data["execution"]
+        totals = Counter(r["execution"] for r in results)
+        probes = {
+            "not-run": t("Not tested", "ไม่ได้ตรวจ"),
+            "available": t("Available", "ใช้ได้"),
+            "unavailable": t("Unavailable", "ใช้ไม่ได้"),
+            "unsafe": t("Unsafe", "ไม่ปลอดภัย"),
+            "unknown": t("Unknown", "ไม่ทราบ"),
+            "failed": t("Failed", "ตรวจไม่ผ่าน"),
+        }
+        modes = {
+            "computer-use": "Computer Use",
+            "browser": t("Browser automation", "เบราว์เซอร์อัตโนมัติ"),
+            "evidence": t("Evidence only", "หลักฐานเท่านั้น"),
+            "simulation": t("Simulation only", "จำลองเท่านั้น"),
+            "skipped": t("Skipped", "ข้าม"),
+            "failed": t("Failed", "ล้มเหลว"),
+        }
+        sections.append(
+            {
+                "title": t("Execution coverage", "วิธีที่ใช้จริง"),
+                "note": t("Requested", "วิธีที่ขอ")
+                + " · "
+                + (t("Automatic", "อัตโนมัติ") if policy["mode"] == "auto" else modes[policy["mode"]])
+                + " · "
+                + t(
+                    "Assignments by actual method, including missing results. A probe alone earns no interaction credit.",
+                    "นับงานตามวิธีที่ใช้จริงรวมงานที่ขาดผล การผ่านด่านตรวจอย่างเดียวไม่นับเป็นการโต้ตอบ",
+                ),
+                "header": [t("Method", "วิธี"), t("Assignments", "จำนวนงาน")],
+                "rows": [[name, f"{totals[mode]}/{len(results)}"] for mode, name in modes.items()],
+                "expanded": True,
+            }
+        )
+        sections.append(
+            {
+                "title": t("Worker capability checks", "การตรวจเครื่องมือรายผู้ประเมิน"),
+                "note": t(
+                    "Tool labels are operator-reviewed. No model identity is inferred.",
+                    "ผู้ควบคุมตรวจชื่อเครื่องมือ ไม่มีการเดารุ่นโมเดล",
+                ),
+                "header": [
+                    t("Assignment", "งาน"),
+                    t("Device", "อุปกรณ์"),
+                    t("Probe", "ผลตรวจ"),
+                    t("Tool", "เครื่องมือ"),
+                    t("Method", "วิธี"),
+                ],
+                "rows": [
+                    [
+                        r["assignment"],
+                        t(*DEVICES[r["device"]]),
+                        probes[r["probe"]],
+                        r["tool"] or "—",
+                        modes[r["execution"]],
+                    ]
+                    for r in results
+                ],
+                "expanded": False,
+            }
+        )
     return sections
 
 
