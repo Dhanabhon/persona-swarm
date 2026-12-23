@@ -1,12 +1,12 @@
 # Persona Swarm roadmap to v1.0.0
 
-**Current release · v0.6.1** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
+**Current release · v0.6.2** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
 
 The goal for v1.0.0 is a repeatable product evaluation process with published evidence of where simulated findings agree with human observations and where they diverge. We plan to keep the limit at 100 personas while improving the quality of the evidence.
 
 ## What ships today
 
-v0.6.1 adds opt-in Computer Use with per-worker capability checks and reports the method each worker actually used. It supports mobile and desktop journeys with evidence for individual actions, timing and stop points. Persona Swarm also includes audience segments, profile similarity checks, repeated reasoning checks and optional population weighting. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
+v0.6.2 lets workers choose their own paths to a shared goal in isolated sessions. It supports opt-in Computer Use with per-worker capability checks and reports the method each worker actually used. It supports mobile and desktop journeys with evidence for individual actions, timing and stop points. Persona Swarm also includes audience segments, profile similarity checks, repeated reasoning checks and optional population weighting. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
 
 ## Proposed milestones
 
@@ -18,7 +18,7 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.5.0 | Persona diversity | Released |
 | v0.6.0 | Behavioral evaluation | Released |
 | v0.6.1 | Native Computer Use & Capability Detection | Released |
-| v0.6.2 | Autonomous Journey & Session Isolation | Planned |
+| v0.6.2 | Autonomous Journey & Session Isolation | Released |
 | v0.6.3 | Journey Visualization, Heatmap & Replay | Planned |
 | v0.7.0 | Business intelligence | 1–2 weeks |
 | v0.8.0 | Research and validation | 4–8 weeks |
@@ -89,6 +89,8 @@ Review the question before starting workers. A strict deadline can determine a d
 **Acceptance example** — An operator can see a browser but one worker cannot. Its failure or fallback is visible and contributes no direct time or clicks.
 
 ### v0.6.2 · Autonomous Journey & Session Isolation
+
+**Released** · [Session protocol](skills/persona-swarm/references/autonomous.md)
 
 - Support goal-driven exploration, independent session allocation and cleanup, bounded retries and early voluntary exit.
 - Compare different paths to the same goal without sharing previous results. Separate mandatory stops from abandonment.

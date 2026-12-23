@@ -88,6 +88,14 @@ def packet(p, rid, a, brief):
             "and read-only scope. Stop before external writes, logins and submissions. If blocked, return a failure to the operator. "
             "If routed to evidence or simulation, never interact with the product. "
         )
+    if "session" in brief:
+        access += (
+            "Autonomous journey. Predict before seeing the product. The host must bind your fresh isolated "
+            "surface with session-open before probing. Include brief.session as session in the probe. "
+            "Choose each next action from the current observation and goal. Never use an inherited path. "
+            "You may leave voluntarily at any point. Distinguish voluntary exits, required stops and blocks. "
+            "The host must clean up and confirm session-close before delivery. Do not close a peer session. "
+        )
     return {
         **extra,
         "protocol": (

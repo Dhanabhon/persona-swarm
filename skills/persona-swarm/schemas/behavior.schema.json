@@ -11,6 +11,22 @@
     "contrasts"
   ],
   "properties": {
+    "autonomous": {
+      "type":"object", "additionalProperties":false, "required":["attempts","opened","cleaned","retries","paths"],
+      "properties":{
+        "attempts":{"type":"integer","minimum":0},"opened":{"type":"integer","minimum":0},
+        "cleaned":{"type":"integer","minimum":0},"retries":{"type":"integer","minimum":0},
+        "paths":{"type":"array","maxItems":100,"items":{
+          "type":"object","required":["device","actions","reason","personas"],"additionalProperties":false,
+          "properties":{
+            "device":{"enum":["mobile","desktop"]},
+            "actions":{"type":"array","items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string"}}},
+            "reason":{"enum":["voluntary","boundary","blocked","limit","timeout","verified"]},
+            "personas":{"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"}}
+          }
+        }}
+      }
+    },
     "execution": {
       "type":"array","maxItems":100,
       "items":{
@@ -21,7 +37,23 @@
           "device":{"enum":["desktop","mobile"]},
           "probe":{"enum":["not-run","available","unknown","unavailable","unsafe","failed"]},
           "tool":{"type":"string"},
-          "execution":{"enum":["computer-use","browser","simulation","evidence","failed","skipped"]}
+          "autonomous": {
+      "type":"object", "additionalProperties":false, "required":["attempts","opened","cleaned","retries","paths"],
+      "properties":{
+        "attempts":{"type":"integer","minimum":0},"opened":{"type":"integer","minimum":0},
+        "cleaned":{"type":"integer","minimum":0},"retries":{"type":"integer","minimum":0},
+        "paths":{"type":"array","maxItems":100,"items":{
+          "type":"object","required":["device","actions","reason","personas"],"additionalProperties":false,
+          "properties":{
+            "device":{"enum":["mobile","desktop"]},
+            "actions":{"type":"array","items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string"}}},
+            "reason":{"enum":["voluntary","boundary","blocked","limit","timeout","verified"]},
+            "personas":{"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"}}
+          }
+        }}
+      }
+    },
+    "execution":{"enum":["computer-use","browser","simulation","evidence","failed","skipped"]}
         }
       }
     },

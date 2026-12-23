@@ -1,6 +1,10 @@
 # Compatibility
 
-For v0.6.1, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+For v0.6.2, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+
+## Autonomous journeys in v0.6.2
+
+This mode requires independent workers and a host able to restrict, isolate and close each surface. A shared screen can support sequential attempts only after cleanup. The optional synchronous Playwright adapter accepts an existing browser and creates offline contexts. It never installs browser software. Other hosts can implement the same [session protocol](../skills/persona-swarm/references/autonomous.md) with their own controls. Hosts without per-worker direct access can run a separate evidence-only study.
 
 ## Screen control in v0.6.1
 

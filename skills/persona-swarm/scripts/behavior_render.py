@@ -202,6 +202,48 @@ def behavior_view(e, t):
                 "expanded": False,
             }
         )
+    if "autonomous" in data:
+        a = data["autonomous"]
+        endings = {
+            "voluntary": t("Voluntary exit", "เลิกเอง"),
+            "verified": t("Verified completion", "ทำสำเร็จและตรวจแล้ว"),
+            "boundary": t("Required stop", "หยุดตามข้อกำหนด"),
+            "blocked": t("Blocked", "ติดขัด"),
+            "timeout": t("Time limit", "หมดเวลา"),
+            "limit": t("Action limit", "ครบจำนวนการกระทำ"),
+        }
+        sections.append(
+            {
+                "title": t("Autonomous journeys", "เส้นทางที่เลือกเอง"),
+                "note": e["manifest"]["config"]["product"]["task"]
+                + " · "
+                + t("Sessions closed / opened", "ปิดเซสชันแล้ว / เปิดทั้งหมด")
+                + f" {a['cleaned']}/{a['opened']} · "
+                + t("Attempts", "ครั้งที่ลอง")
+                + f" {a['attempts']} · "
+                + t("Retries", "ลองใหม่")
+                + f" {a['retries']}",
+                "header": [
+                    t("Device", "อุปกรณ์"),
+                    t("Actions in order", "ลำดับการกระทำ"),
+                    t("End", "เหตุผลที่จบ"),
+                    t("Reported", "รายงานแล้ว"),
+                    t("Personas", "ผู้ประเมิน"),
+                ],
+                "rows": [
+                    [
+                        t(*DEVICES[g["device"]]),
+                        " → ".join(t(*ACTIONS[x]) + " " + y for x, y in g["actions"])
+                        or t("Open only", "เปิดเท่านั้น"),
+                        endings[g["reason"]],
+                        f"{len(g['personas'])}/{data['reported']}",
+                        ", ".join(g["personas"]),
+                    ]
+                    for g in a["paths"]
+                ],
+                "expanded": True,
+            }
+        )
     return sections
 
 

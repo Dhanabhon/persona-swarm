@@ -206,6 +206,8 @@ Use shared for another observer's screenshot, transcript or recording. Use simul
 
 ## Computer Use
 
+For goal-driven runs with `--autonomous`, use the [additional session protocol](autonomous.md) before the capability check.
+
 Use this protocol only for an explicit execution request. Screen control is provided by the current host, never by a client name. Each product needs authorization for the exact target, allowed actions, synthetic inputs and boundary. Do not install a driver, call an external model API, or use a personal signed-in session to fill a capability gap.
 
 ### Plan

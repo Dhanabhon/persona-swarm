@@ -87,6 +87,10 @@ For `--computer-use` or `--execution`, follow the Computer Use section in [orche
 
 Use `--require-direct` to block fallback. Otherwise disclose every substitution. Report actual execution coverage by assignment, including failures and tool limitations. Never use another worker's session, a signed-in personal desktop or an operator's successful probe to grant access.
 
+## Autonomous journeys (explicit only)
+
+Use `--autonomous` only when requested, with one goal and either `--execution browser` or `--computer-use`. Read the [session protocol](references/autonomous.md). Keep the target and starting conditions stable. Give each independent worker the goal, never an action sequence or prior results. Bind its prediction, challenge and fresh surface before interaction. Require confirmed cleanup before delivery, retry or slot reuse. Preserve voluntary exits, safety boundaries and tool failures separately. Report rare routes alongside counts and missing evidence.
+
 ## Prepare the project
 
 Operate only in the user's selected target. Write evaluation data only under

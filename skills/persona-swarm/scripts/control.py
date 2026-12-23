@@ -3,6 +3,7 @@
 import re
 import secrets
 
+import sessions
 from storage import atomic, clean, digest, require, validate
 
 DIRECT = ("computer-use", "browser")
@@ -147,6 +148,8 @@ def probe(p, rid, assignment, attempt, body):
     require("probe" not in job, "Capability already recorded")
     data = parse(body)
     require(isinstance(data, dict), "Supply a probe object")
+    if sessions.enabled(m):
+        sessions.current(job, data.pop("session", None), "open")
     code = data.pop("code", None)
     validate("probe", data)
     if data["status"] == "available":
@@ -172,6 +175,7 @@ def probe(p, rid, assignment, attempt, body):
 
 
 def verify(m):
+    sessions.verify(m)
     policy = m.get("execution")
     if not policy:
         require(
@@ -182,7 +186,7 @@ def verify(m):
     check_scope(policy)
     interactive = "target" in policy
     require(
-        m["version"] == "0.6.1"
+        m["version"] in ("0.6.1", "0.6.2")
         and m.get("behavioral")
         and bool(m.get("direct_browser")) == interactive,
         "Execution policy mismatch",
@@ -221,6 +225,8 @@ def check_tasks(m, job, tasks):
         j = task["journey"]
         require(j["device"] == device(policy, job), "Wrong assigned device")
         if mode in DIRECT:
+            if sessions.enabled(m):
+                sessions.match(job, j)
             steps = j["steps"]
             require(
                 j["source"] == "direct" and steps and steps[0]["action"] in ("open", "observe"),
@@ -229,7 +235,12 @@ def check_tasks(m, job, tasks):
             actions = [s for s in steps if s["action"] not in ("stop", "observe")]
             used += len(actions)
             require(
-                any(s["action"] != "open" for s in actions),
+                any(s["action"] != "open" for s in actions)
+                or (
+                    sessions.enabled(m)
+                    and steps[0]["action"] == "open"
+                    and j["outcome"] in ("abandoned", "blocked", "safety-stop")
+                ),
                 "Record an actual control action or fail the assignment",
             )
             require(

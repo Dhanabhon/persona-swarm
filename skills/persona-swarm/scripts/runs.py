@@ -4,10 +4,11 @@ import json
 import re
 from copy import deepcopy
 from datetime import datetime
-from itertools import combinations
+from itertools import combinations, groupby
 from pathlib import Path
 
 import control
+import sessions
 from analytics import compare, compatible
 from insights import analyze_insights, saturation
 from integrity import (
@@ -146,6 +147,7 @@ def begin(
     behavioral=False,
     direct_browser=False,
     execution=None,
+    autonomous=False,
     target=None,
     stop_before=None,
     devices=None,
@@ -161,6 +163,12 @@ def begin(
     if command == "swarm" and agents == 100:
         agents = None
     require(agents is None or command == "custom", "Use custom --agents N")
+    if autonomous:
+        require(
+            execution in control.DIRECT,
+            "Select --computer-use or --execution browser for --autonomous",
+        )
+        require_direct = True
     policy = control.plan(
         execution,
         evidence,
@@ -172,6 +180,8 @@ def begin(
         max_actions,
         timeout_seconds,
     )
+    if autonomous:
+        policy["autonomous"] = True
     if policy:
         require(not direct_browser, "Choose one execution policy, omit --direct-browser")
         behavioral = True
@@ -265,6 +275,11 @@ def begin(
         people = generate(p, cfg, quick=scope == "quick")
         guides = {person["type"]: role_data(p, person["type"])[2] for person in people}
         rubric = (ROOT / "references/scoring-system.md").read_text(encoding="utf8")
+    if autonomous:
+        require(
+            len(scenarios) == 1 and cfg["product"].get("task", "").strip(),
+            "Use one --scenario and specify a product task for the autonomous goal",
+        )
     if bias is None:
         bias = "standard"
     require(bias in ("standard", "strict", "adversarial"), "Invalid bias level")
@@ -283,6 +298,18 @@ def begin(
     # Interleave types so an early batch isn't dominated by one high-count role.
     if command != "retest":
         people.sort(key=lambda p: int(p["id"].rsplit("-", 1)[1]))
+        if autonomous and len(policy["devices"]) == 2:
+            # With an even number of roles, plain rotation always assigns a
+            # given role to one device. Alternate the starting side per round.
+            ordered = []
+            for i, (_, group) in enumerate(
+                groupby(people, key=lambda p: p["id"].rsplit("-", 1)[1])
+            ):
+                row = list(group)
+                if len(ordered) % 2 != i % 2 and len(row) > 1:
+                    row = row[1:] + row[:1]
+                ordered.extend(row)
+            people = ordered
     assignments, skipped = plan(people, scenarios, th)
     require(
         any(a["scenarios"] for a in assignments),
@@ -303,7 +330,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.6.1",
+        "version": "0.6.2",
         "bias": bias,
         "kind": kind,
         "status": "running",
@@ -528,8 +555,13 @@ def transition(
         if "target" in m.get("execution", {}):
             response["challenge"] = control.challenge(p, m, a)
             response["attempt"] = a["attempts"]
+            if sessions.enabled(m):
+                response["session"] = sessions.reserve(a)
+                response["goal"] = m["config"]["product"]["task"]
     else:
         require(a["status"] == "active", "Reserve the assignment with start before submit or fail")
+        if sessions.enabled(m):
+            sessions.before_transition(a, action, not_started)
         if action == "submit":
             require(
                 inputs(p, [x["path"] for x in m["inputs"]]) == m["inputs"],
@@ -542,6 +574,8 @@ def transition(
                 check_worker(m, a, person["type"], worker)
                 result = worker
             except ValueError as exc:
+                if sessions.enabled(m):
+                    raise
                 error = str(exc)[:800]
         charge(a, not_started, tokens_used, body)
         if error:
@@ -635,7 +669,7 @@ def finish(p, rid, review, skip_reason=None):
         from behavior import analyze_behavior
 
         data["behavior"] = analyze_behavior(m, agents)
-    if m["version"] in ("0.5.0", "0.6.0", "0.6.1"):
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2"):
         from audience import analyze_audience
 
         data["audience"] = analyze_audience(m, people, agents)

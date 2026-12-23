@@ -21,6 +21,16 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [View still screenshots and the score table](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
+## Autonomous journeys · v0.6.2
+
+Give workers one outcome to pursue and let them decide how to get there. Each attempt uses a fresh isolated context. Compare paths, early exits and safety stops by device in the bilingual report.
+
+```text
+$persona-swarm quick --autonomous --execution browser --scenario concept-validation --target pages.example --stop-before "Start trial" --devices desktop,mobile
+```
+
+Use an approved sandbox and a goal in `product.task`. Direct access, a private capability check and confirmed cleanup are required. A host with only one disposable surface can run sequentially. See [session setup and recovery](skills/persona-swarm/references/autonomous.md).
+
 ## Computer Use · v0.6.1
 
 A host with an isolated screen and screenshot-driven input can let a worker inspect a product directly. Use an approved target and specify the stopping point.
@@ -97,7 +107,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.6.1)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.6.2)
 
 ### Choose your client
 

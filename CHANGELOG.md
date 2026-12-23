@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- Let each worker choose a route to a shared goal with explicit autonomous mode.
+- Bind a prediction and fresh isolated surface to each attempt. Gate retries on cleanup and provide an optional offline Chromium adapter.
+- Compare ordered controls and separate voluntary exits, safety stops, limits and observed completion in English and Thai reports.
+
 ## 0.6.1
 
 - Add opt-in screen control through host tools, per-attempt capability checks, device assignment and a strict direct-only option.

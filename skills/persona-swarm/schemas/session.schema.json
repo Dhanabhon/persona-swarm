@@ -1,0 +1,19 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://persona-swarm.invalid/session.schema.json",
+ "type":"object","additionalProperties":false,"required":["id","state"],
+ "$defs":{"hash":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+ "properties":{
+   "id":{"type":"string","pattern":"^[a-f0-9]{32}$"},
+   "state":{"enum":["reserved","open","closed"]},
+   "prediction":{"$ref":"#/$defs/hash"},"surface":{"$ref":"#/$defs/hash"},"trace":{"$ref":"#/$defs/hash"},
+   "reason":{"enum":["unused","failed","verified","voluntary","boundary","blocked","timeout","limit"]}
+ },
+ "oneOf":[
+   {"properties":{"state":{"const":"reserved"}},"maxProperties":2},
+   {"properties":{"state":{"const":"open"}},"required":["prediction","surface"],"maxProperties":4},
+   {"properties":{"state":{"const":"closed"},"reason":{"const":"unused"}},"required":["reason"],"maxProperties":3},
+   {"properties":{"state":{"const":"closed"},"reason":{"const":"failed"}},"required":["reason","prediction","surface"],"maxProperties":5},
+   {"properties":{"state":{"const":"closed"},"reason":{"not":{"enum":["unused","failed"]}}},"required":["reason","prediction","surface","trace"]}
+ ]
+}

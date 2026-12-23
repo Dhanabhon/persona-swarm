@@ -248,13 +248,13 @@ def audit(e):
         from behavior import analyze_behavior
 
         require(
-            m["version"] in ("0.6.0", "0.6.1")
+            m["version"] in ("0.6.0", "0.6.1", "0.6.2")
             and e.get("behavior") == analyze_behavior(m, e["agents"]),
             "Behavioral summary differs from journeys",
         )
     else:
         require("behavior" not in e, "Unexpected behavioral summary")
-    if m["version"] in ("0.5.0", "0.6.0", "0.6.1"):
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2"):
         from audience import analyze_audience
 
         require(

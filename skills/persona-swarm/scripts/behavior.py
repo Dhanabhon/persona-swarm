@@ -207,11 +207,13 @@ def analyze_behavior(m, agents):
                     "minority": len(ids) < largest,
                 }
             )
+    import sessions
     from control import coverage
 
     planned = sum(len(a["scenarios"]) for a in m["assignments"])
     reported = sum(map(len, by_device.values()))
     return {
+        **({"autonomous": sessions.comparison(m, agents)} if sessions.enabled(m) else {}),
         **({"execution": coverage(m)} if "execution" in m else {}),
         "planned": planned,
         "reported": reported,

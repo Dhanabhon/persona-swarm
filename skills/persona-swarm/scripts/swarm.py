@@ -102,10 +102,25 @@ def parser():
         cmd.add_argument("--max-actions", type=int)
         cmd.add_argument("--timeout-seconds", type=int)
         cmd.add_argument("--require-direct", action="store_true")
+        cmd.add_argument(
+            "--autonomous",
+            action="store_true",
+            help="One goal with independent direct sessions and verified cleanup",
+        )
         cmd.add_argument("--token-budget", type=int)
         if name in ("custom", "swarm"):
             cmd.add_argument("--agents", type=int)
-    for name in ("checkpoint", "pause", "resume", "dispatch", "deliver", "probe", "collect"):
+    for name in (
+        "checkpoint",
+        "pause",
+        "resume",
+        "dispatch",
+        "deliver",
+        "probe",
+        "session-open",
+        "session-close",
+        "collect",
+    ):
         cmd = sub(name)
         cmd.add_argument("--run", required=True)
         if name == "pause":
@@ -113,7 +128,7 @@ def parser():
         if name == "resume":
             cmd.add_argument("--capacity", type=int)
             cmd.add_argument("--token-budget", type=int)
-        if name in ("deliver", "probe"):
+        if name in ("deliver", "probe", "session-open", "session-close"):
             cmd.add_argument("--assignment", required=True)
             cmd.add_argument("--attempt", type=int, required=True)
         if name == "collect":
@@ -204,7 +219,11 @@ def execute(command, project, **args):
             atomic(path, dashboard(data))
             return {"path": str(path)}
         return export(p, data)
-    body = sys.stdin.read() if command in {"submit", "finish", "deliver", "probe"} else ""
+    body = (
+        sys.stdin.read()
+        if command in {"submit", "finish", "deliver", "probe", "session-open", "session-close"}
+        else ""
+    )
     require(command == "init" or p.home.is_dir(), "Run init first in the target project")
     with p.lock():
         if command in ("scenario-audit", "experiment", "experiment-report"):
@@ -217,6 +236,10 @@ def execute(command, project, **args):
             return checkpoint(p, args.pop("run"), command, **args)
         if command == "dispatch":
             return dispatch(p, args["run"])
+        if command in ("session-open", "session-close"):
+            from sessions import change
+
+            return change(p, args["run"], args["assignment"], args["attempt"], command, parse(body))
         if command == "probe":
             from control import probe
 

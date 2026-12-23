@@ -62,6 +62,8 @@ def diagnose(
         "scripts/swarm.py",
         "scripts/handoff.py",
         "scripts/control.py",
+        "scripts/sessions.py",
+        "schemas/session.schema.json",
         "schemas/execution.schema.json",
         "schemas/probe.schema.json",
         "references/orchestration.md",

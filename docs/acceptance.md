@@ -1,5 +1,11 @@
 # Persona Swarm acceptance record
 
+## 0.6.2 · Local verification
+
+The local suite passed 322 checks. Two overlapping offline Chromium contexts for fictional Pocket Pages chose different controls. Cookies and local storage stayed separate. Closing one context left the other usable. Negative tests covered stale reservations, surface reuse, changed paths, incompatible stop reasons, cleanup during a pause, invalid closure data, invalid execution modes and the retry ceiling. The 100-profile allocation test checks device coverage independently of native model support.
+
+Reports from v0.4.0 through v0.6.1 passed validation. The Skills CLI installed matching files on ten disposable client targets. These checks establish package compatibility only. Native input permissions and isolation must be verified for each host. See the [session protocol](../skills/persona-swarm/references/autonomous.md).
+
 ## 0.6.1 · Local verification
 
 All 304 automated tests passed locally. The 33 new checks cover the opt-in execution modes, worker-specific screen checks, blocked retries, shared evidence, strict direct access, capacity limits, action and time budgets, report regeneration and comparison across tools. A fictional offline Chromium test activates the local challenge and reads the result. A 100-persona fixture verifies scheduling and device allocation only. Neither test establishes support for a particular model or host.
