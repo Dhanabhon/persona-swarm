@@ -121,6 +121,7 @@
     "review": {
       "$ref": "review.schema.json"
     },
+    "behavior": {"$ref": "behavior.schema.json"},
     "audience": {"$ref": "audience.schema.json"},
     "insights": {
       "$ref": "insights.schema.json"

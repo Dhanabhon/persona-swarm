@@ -11,6 +11,7 @@ from pathlib import Path
 from string import Template
 
 from audience_render import audience_view, profile_rows
+from behavior_render import behavior_view, trace_view
 from localize import localized
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets" / "templates"
@@ -234,6 +235,12 @@ def individual(agents, t):
                 "interpretation": t("Interpretation", "การตีความ"),
                 "unknown": t("Unknown", "สิ่งที่ยังไม่ทราบ"),
             }
+            if task.get("journey"):
+                labels.update(
+                    actions=t("Persona account", "คำบอกเล่าของผู้ประเมิน"),
+                    last_step=t("Reported last step", "ขั้นตอนสุดท้ายตามรายงาน"),
+                    blocked=t("Perceived friction", "อุปสรรคตามมุมมองของผู้ประเมิน"),
+                )
             lines.append(
                 "\n".join(f"- **{label}** {md(task[key])}" for key, label in labels.items())
             )
@@ -857,6 +864,19 @@ def audit_md(e, t):
 def dashboard(e):
     text = (TEMPLATES / "dashboard.html").read_text(encoding="utf-8")
     display = {
+        "behavior": {lang: behavior_view(e, translator(lang)) for lang in ("en", "th")},
+        "traces": {
+            code: {
+                agent["assignment_id"]: {
+                    task["scenario_id"]: trace_view(task["journey"], translator(code))
+                    for task in (agent["result"] or {}).get("tasks", [])
+                    if "journey" in task
+                }
+                for agent in e["agents"]
+                if e.get("behavior")
+            }
+            for code in ("en", "th")
+        },
         "audience": {lang: audience_view(e, translator(lang), DIMENSIONS) for lang in ("en", "th")},
         "traits": {
             lang: {
@@ -1096,10 +1116,39 @@ def render(e):
                     profile_rows(p, t),
                 )
             )
+    traces = []
+    for section in behavior_view(e, t):
+        traces.extend(
+            [
+                "### " + md(section["title"]),
+                md(section["note"]),
+                table(section["header"], section["rows"]),
+            ]
+        )
     journey = []
     for a in e["agents"]:
         for task in (a["result"] or {}).get("tasks", []):
-            if task["evidence"]:
+            if "journey" in task:
+                trace = trace_view(task["journey"], t)
+                traces.append(
+                    "### "
+                    + md(
+                        " · ".join(
+                            [
+                                a["persona_id"],
+                                a["assignment_id"],
+                                task["scenario_id"],
+                                trace["title"],
+                            ]
+                        )
+                    )
+                )
+                traces.append(
+                    "\n".join(f"- **{label}** {md(value)}" for label, value in trace["facts"])
+                )
+                if trace["rows"]:
+                    traces.append(table(trace["header"], trace["rows"]))
+            elif task["evidence"]:
                 s = scenarios[task["scenario_id"]]
                 journey.append(
                     (
@@ -1194,7 +1243,9 @@ def render(e):
             score_title=t("Evaluation Scorecard", "ตารางคะแนน"),
             scores=chart + (comparison_image(t) + "\n\n" if overlay else "") + scorecard_md(sc, t),
             journey_title=t("Customer Journey Analysis", "เส้นทางของลูกค้า"),
-            journey=table(headers, journey)
+            journey="\n\n".join(traces)
+            if traces
+            else table(headers, journey)
             if journey
             else t("No verified journey steps.", "ไม่มีขั้นตอนที่ตรวจได้"),
             consensus_title=t("Persona Consensus & Conflict", "ความเห็นร่วมและความเห็นต่าง"),

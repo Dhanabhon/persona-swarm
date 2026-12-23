@@ -30,6 +30,8 @@ def snapshot_digest(m, people, ctx):
     ]
     if "bias" in m:
         bound.append(m["bias"])
+    if m.get("behavioral") or m.get("direct_browser"):
+        bound.append(["behavioral", bool(m.get("behavioral")), bool(m.get("direct_browser"))])
     if "experiment_key" in m:
         bound.append(m["experiment_key"])
     return digest(json.dumps(bound, sort_keys=True))
@@ -61,6 +63,18 @@ def check_worker(m, a, role, worker):
         "Return one task per assigned scenario, including unknowns",
     )
     for sid, t in tasks.items():
+        require(
+            ("journey" in t) == bool(m.get("behavioral")),
+            "Supply journey only for behavioral tasks",
+        )
+        if m.get("behavioral"):
+            from behavior import validate_journey
+
+            require(
+                t["journey"]["source"] != "direct" or m.get("direct_browser"),
+                "Direct journeys need explicit --direct-browser authorization",
+            )
+            validate_journey(m, t)
         require(
             ("measures" in t) == ("experiment_key" in m),
             "Supply measures only for experiment tasks",
@@ -220,7 +234,20 @@ def audit(e):
             analyze_insights(m, e["personas"], e["agents"], e["review"]) == e.get("insights"),
             "Insights disagree with raw responses",
         )
-    if m["version"] == "0.5.0":
+    require(
+        not m.get("direct_browser") or (m.get("behavioral") and m["kind"] != "single-agent"),
+        "Invalid direct observation mode",
+    )
+    if m.get("behavioral"):
+        from behavior import analyze_behavior
+
+        require(
+            m["version"] == "0.6.0" and e.get("behavior") == analyze_behavior(m, e["agents"]),
+            "Behavioral summary differs from journeys",
+        )
+    else:
+        require("behavior" not in e, "Unexpected behavioral summary")
+    if m["version"] in ("0.5.0", "0.6.0"):
         from audience import analyze_audience
 
         require(

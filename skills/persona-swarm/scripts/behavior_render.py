@@ -1,0 +1,192 @@
+"""Shared display data for the journey audit. No file or network reads."""
+
+DEVICES = {
+    "desktop": ("Desktop", "เดสก์ท็อป"),
+    "mobile": ("Mobile", "มือถือ"),
+    "unknown": ("Unknown device", "ไม่ทราบอุปกรณ์"),
+}
+SOURCES = {
+    "direct": ("Direct interaction", "โต้ตอบเอง"),
+    "shared": ("Shared observation", "หลักฐานที่ใช้ร่วมกัน"),
+    "simulated": ("Simulated intention", "ความตั้งใจจำลอง"),
+    "unknown": ("Unknown source", "ไม่ทราบแหล่งที่มา"),
+}
+OUTCOMES = {
+    "completed": ("Completed", "ทำสำเร็จจริง"),
+    "abandoned": ("Abandoned", "เลิกทำ"),
+    "blocked": ("Blocked", "ติดขัด"),
+    "safety-stop": ("Safety stop", "หยุดเพื่อความปลอดภัย"),
+    "partial": ("Partial", "ทำบางส่วน"),
+    "unknown": ("Untested or unknown", "ไม่ได้ทดสอบหรือไม่ทราบ"),
+}
+ACTIONS = {
+    "open": ("Open", "เปิด"),
+    "click": ("Click", "คลิก"),
+    "type": ("Type", "กรอก"),
+    "scroll": ("Scroll", "เลื่อนหน้า"),
+    "key": ("Key", "กดแป้น"),
+    "observe": ("Observe", "สังเกต"),
+    "edit": ("Edit", "แก้ไข"),
+    "stop": ("Stop", "หยุด"),
+}
+CONFIDENCE = {"high": ("High", "สูง"), "medium": ("Medium", "ปานกลาง"), "low": ("Low", "ต่ำ")}
+
+
+def behavior_view(e, t):
+    data = e.get("behavior")
+    if not data:
+        return []
+    devices = data["devices"]
+    title = t("Behavioral evaluation", "การประเมินพฤติกรรม")
+    counts = (
+        f"{data['reported']}/{data['planned']} "
+        + t("journeys reported", "เส้นทางที่รายงาน")
+        + " · "
+        + t("Missing", "ขาดข้อมูล")
+        + f" {data['missing']}"
+    )
+    rows = []
+
+    def row(label, key, denominator=None):
+        def value(device):
+            amount = device[key]
+            if denominator:
+                total = device[denominator]
+                return f"{amount}/{total}" if total else "N/A"
+            return amount if amount is not None else "N/A"
+
+        rows.append([label, *map(value, devices)])
+
+    row(t("Reported", "รายงานแล้ว"), "reported")
+    for key, label in SOURCES.items():
+        row(t(*label), key)
+    for key, label in OUTCOMES.items():
+        if key in ("completed", "abandoned"):
+            row(t(*label) + t(" / direct", " / โต้ตอบเอง"), key, "direct")
+        else:
+            row(t(*label), {"safety-stop": "safety_stops", "unknown": "untested"}.get(key, key))
+    header = [t("Measure", "ตัวชี้วัด"), *[t(*DEVICES[d["device"]]) for d in devices]]
+    sections = [
+        {
+            "title": title,
+            "note": counts
+            + " · "
+            + t(
+                "Each report covers one assigned task. Only a direct interaction can count as a completed journey. A passed evaluation task can still end at a safety stop.",
+                "แต่ละรายงานครอบคลุมหนึ่งภารกิจ การทำสำเร็จจริงนับเฉพาะการโต้ตอบเอง แม้ผ่านเกณฑ์การประเมินก็อาจหยุดเพื่อความปลอดภัย",
+            ),
+            "header": header,
+            "rows": rows,
+            "expanded": True,
+        }
+    ]
+    rows = []
+    row(t("Direct interactions", "โต้ตอบเอง"), "direct")
+    row(t("Recorded clicks", "คลิกที่บันทึก"), "clicks")
+    row(t("Timed / direct", "จับเวลา / โต้ตอบเอง"), "timed", "direct")
+    row(t("Total measured time (ms)", "เวลาที่วัดได้รวม (มิลลิวินาที)"), "elapsed_ms")
+    row(
+        t("Timed completions / completed", "สำเร็จพร้อมจับเวลา / สำเร็จ"),
+        "completed_timed",
+        "completed",
+    )
+    row(t("Total completion time (ms)", "เวลารวมเฉพาะที่ทำสำเร็จ (มิลลิวินาที)"), "completed_elapsed_ms")
+    row(t("Journeys with friction", "เส้นทางที่พบอุปสรรค"), "friction")
+    row(t("Journeys with errors", "เส้นทางที่พบข้อผิดพลาด"), "errors")
+    row(t("Journeys with recovery", "เส้นทางที่มีการแก้ไขข้อผิดพลาด"), "recoveries")
+    sections.append(
+        {
+            "title": t("Timing, clicks and friction", "เวลา คลิก และอุปสรรค"),
+            "note": t(
+                "Clicks and measured time cover direct interactions only. N/A means no measurement. Friction, errors and recovery count reports from direct and shared observations. Multiple reports may cite the same event.",
+                "คลิกและเวลาที่วัดได้มาจากการโต้ตอบเองเท่านั้น N/A หมายถึงไม่มีการวัด อุปสรรค ข้อผิดพลาด และการแก้ไขนับรายงานจากการโต้ตอบเองและหลักฐานร่วม หลายรายงานอาจอ้างเหตุการณ์เดียวกัน",
+            ),
+            "header": header,
+            "rows": rows,
+            "expanded": False,
+        }
+    )
+    if data["contrasts"]:
+        sections.append(
+            {
+                "title": t("Conflicting journey outcomes", "ผลการใช้งานที่ต่างกัน"),
+                "note": t(
+                    "Compare the same scenario, device and source. Inspect the steps for each persona before inferring a cause.",
+                    "เทียบเฉพาะโจทย์ อุปกรณ์ และแหล่งข้อมูลประเภทเดียวกัน ตรวจขั้นตอนของแต่ละคนก่อนสรุปสาเหตุ",
+                ),
+                "header": [
+                    t("Scenario", "โจทย์"),
+                    t("Device", "อุปกรณ์"),
+                    t("Source", "แหล่งที่มา"),
+                    t("Outcome", "ผล"),
+                    t("Count", "จำนวน"),
+                    t("Personas", "ผู้ประเมิน"),
+                ],
+                "rows": [
+                    [
+                        c["scenario_id"],
+                        t(*DEVICES[c["device"]]),
+                        t(*SOURCES[c["source"]]),
+                        t(*OUTCOMES[c["outcome"]])
+                        + (t(" · Minority", " · เสียงข้างน้อย") if c["minority"] else ""),
+                        len(c["persona_ids"]),
+                        ", ".join(c["persona_ids"]),
+                    ]
+                    for c in data["contrasts"]
+                ],
+                "expanded": False,
+            }
+        )
+    return sections
+
+
+def trace_view(j, t):
+    """Use evidence references, never active links or local file URLs."""
+    direct = j["source"] == "direct"
+    clicks = [s["target"] for s in j["steps"] if s["action"] == "click"]
+    elapsed = j["elapsed_ms"]
+    duration = "N/A" if elapsed is None else f"{elapsed} ms · {j['timing_evidence_id']}"
+    facts = [
+        [t("Journey outcome", "ผลการใช้งาน"), t(*OUTCOMES[j["outcome"]])],
+        [t("Stop point", "จุดหยุด"), j["stop"]],
+        [t("Measured time", "เวลาที่วัดได้"), duration],
+        [
+            t("Click path", "ลำดับการคลิก"),
+            (" → ".join(clicks) or t("No recorded clicks", "ไม่ได้บันทึกการคลิก")) if direct else "N/A",
+        ],
+        [t("Simulated prediction", "การคาดการณ์จำลอง"), j["prediction"]],
+    ]
+    rows = []
+    for i, s in enumerate(j["steps"], 1):
+        details = []
+        for key, label in [
+            ("friction", t("Observed friction", "อุปสรรคที่พบ")),
+            ("error", t("Error", "ข้อผิดพลาด")),
+            ("recovery", t("Recovery", "การแก้ไขข้อผิดพลาด")),
+            ("confidence", t("Confidence", "ความมั่นใจ")),
+            ("screenshot", t("Redacted screenshot", "ภาพที่ปกปิดข้อมูลแล้ว")),
+        ]:
+            if s.get(key):
+                value = t(*CONFIDENCE[s[key]]) if key == "confidence" else s[key]
+                details.append(f"{label} · {value}")
+        rows.append(
+            [
+                str(i),
+                t(*ACTIONS[s["action"]]),
+                s["target"],
+                s["evidence_id"],
+                " · ".join(details) or "—",
+            ]
+        )
+    return {
+        "title": t(*DEVICES[j["device"]]) + " · " + t(*SOURCES[j["source"]]),
+        "facts": facts,
+        "header": [
+            "#",
+            t("Action", "การกระทำ"),
+            t("Target", "เป้าหมาย"),
+            t("Evidence ID", "รหัสหลักฐาน"),
+            t("Details", "รายละเอียด"),
+        ],
+        "rows": rows,
+    }

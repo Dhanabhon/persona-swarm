@@ -5,7 +5,7 @@ description: A multi-agent product evaluation skill that simulates diverse perso
 
 # Persona Swarm
 
-Use Persona Swarm for a simulated product review, a repeatable cohort or
+Only activate when the user explicitly names Persona Swarm or invokes this skill. Ordinary product questions, code review and browsing do not start evaluations. Codex metadata disables implicit invocation. Other hosts may handle discovery differently. Use this skill for a requested simulated product review, a repeatable cohort or
 comparison of two evaluations. Recognize requests such as “Evaluate our
 onboarding as new users” and “ช่วยจำลองลูกค้าหลายแบบเพื่อประเมินการใช้งาน”.
 Simulated decisions are hypotheses. Never present them as customer testimony,
@@ -18,7 +18,7 @@ On other clients, use their native invocation or an explicit request such as
 “Use Persona Swarm to run quick on A.md.” Parse the same commands and options.
 Infer a focused task when
 the user specifies one. With a clear goal and no depth specified by the user,
-start with `quick`. When asked to use the configured depth, read
+start with `quick`. Full, deep, swarm, large custom rosters, adversarial review and behavioral tracking require explicit selection. A request for a report, scenario audit, dashboard or comparison never starts workers. When asked to use the configured depth, read
 `evaluation.mode` with the configuration validator. Route `comprehensive` to
 `full`. For an unknown command list the routes below
 and suggest the closest valid spelling. Clarify only a missing decision that
@@ -76,6 +76,10 @@ evaluation, use the returned capacity as a ceiling, honoring any lower
 user limit. Recheck after setup or initialization. If native dispatch is
 unavailable or unknown, disclose this and apply the fallback rules below.
 For local reports, comparisons and generation, no delegation tool is needed.
+
+## Optional behavioral evaluation
+
+Use `--behavioral` only on request. Read the [journey protocol](references/orchestration.md) before dispatch. Shared transcripts and redacted screenshots have no personal click or time measurements. For an explicitly authorized isolated browser task also pass `--direct-browser`. Authorize only the specified read-only steps. Require predictions before revealing results. Stop before submitting, publishing, charging, creating an account or changing real data. Separate explanation success from observed completion. Never count a safety stop as abandonment.
 
 ## Prepare the project
 

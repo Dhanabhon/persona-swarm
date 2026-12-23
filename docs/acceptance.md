@@ -1,5 +1,11 @@
 # Persona Swarm acceptance record
 
+## 0.6.0 · Local verification
+
+All 271 automated tests passed locally with the three-worker CI command. Ruff lint and format checks passed. Fictional journeys cover the opt-in gates, source and outcome constraints, measured timing, missing evidence, screenshot validation, conflicting observations and regeneration. Offline Chromium checks cover English and Thai, keyboard access and narrow layouts. A PNG container check cannot determine whether the visible pixels are safe. Review redactions manually before import.
+
+The isolated Codex request check in [compatibility](compatibility.md) verifies explicit invocation and exclusion from implicit discovery at the request boundary. It does not establish model compliance, desktop picker behavior or support on other hosts. Offline fixtures are engineering checks only.
+
 ## 0.5.0 · Local verification
 
 The local suite passed 226 tests. Offline fixtures cover profile generation and similarity, attribute attribution, invalid population weights, small and missing segments, equal and weighted results, minority choices, repeated reasoning in English and Thai, and recomputation from saved inputs. Offline Chromium checks exercise both languages and narrow screens. A disposable project installation passed the skill validator and generated a cohort using the mobile example.

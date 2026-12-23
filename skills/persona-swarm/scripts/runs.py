@@ -142,6 +142,8 @@ def begin(
     agents=None,
     token_budget=None,
     variant=None,
+    behavioral=False,
+    direct_browser=False,
 ):
     require(
         kind != "single-agent" or accept_single,
@@ -154,12 +156,38 @@ def begin(
     if variant:
         public = variant["task"]
     require(public, "Add sanitized public context to .persona-swarm/product.md")
+    require(
+        not direct_browser or (behavioral and kind != "single-agent"),
+        "Direct browser requires --behavioral and independent workers",
+    )
     sources = inputs(p, evidence)
+    if behavioral:
+        for source in sources:
+            name = source["path"]
+            if name.lower().endswith(".png"):
+                from behavior import validate_png
+
+                require(
+                    name.startswith(".persona-swarm/evidence/") and name.endswith(".redacted.png"),
+                    "Review and redact screenshots before attaching .redacted.png evidence",
+                )
+                validate_png(confined(p.root, name).read_bytes())
+            else:
+                require(
+                    Path(name).suffix.lower() in {".md", ".txt", ".json", ".csv", ".html"},
+                    "Use sanitized text or reviewed .redacted.png evidence",
+                )
+
     fingerprint = digest(json.dumps([public, brand, sources], sort_keys=True))
     if command == "retest":
         require(baseline and sources, "Retest requires --baseline ID and --evidence FILE")
         old = load_run(p, baseline)
         prior = old["manifest"]
+        require(
+            (behavioral, direct_browser)
+            == (bool(prior.get("behavioral")), bool(prior.get("direct_browser"))),
+            "Explicitly repeat the baseline behavioral and direct-browser flags, or start a new run",
+        )
         require(
             "bias" in prior, "Legacy baseline lacks the bias protocol. Start a fresh evaluation"
         )
@@ -244,7 +272,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.5.0",
+        "version": "0.6.0",
         "bias": bias,
         "kind": kind,
         "status": "running",
@@ -268,6 +296,10 @@ def begin(
         ),
         "inputs": sources,
     }
+    if behavioral:
+        m["behavioral"] = True
+    if direct_browser:
+        m["direct_browser"] = True
     if variant:
         m["experiment_key"] = variant["key"]
     ctx = {"product": public, "brand": brand, "scenarios": scenarios, "guides": guides}
@@ -559,7 +591,11 @@ def finish(p, rid, review, skip_reason=None):
         insights=analyze_insights(m, people, agents, review),
         **analyze(m, people, scenarios, agents, review),
     )
-    if m["version"] == "0.5.0":
+    if m.get("behavioral"):
+        from behavior import analyze_behavior
+
+        data["behavior"] = analyze_behavior(m, agents)
+    if m["version"] in ("0.5.0", "0.6.0"):
         from audience import analyze_audience
 
         data["audience"] = analyze_audience(m, people, agents)

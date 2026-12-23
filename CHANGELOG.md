@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Collect optional mobile and desktop journey records with ordered evidence, stops, observed friction, confidence and recovery. Keep predictions and explanation outcomes separate.
+- Show per-device coverage, observed clicks, measured durations, contrasting outcomes and minority views in English and Thai.
+- Require separate authorization for direct browser work. Validate redacted PNG references and preserve historical reports.
+- Suggest quick on explicit Codex invocation and disable implicit invocation.
+
 ## 0.5.0
 
 - Added six profile attributes, optional segments and explicit sources for research inputs and population weights.

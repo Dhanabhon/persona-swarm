@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/journey.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source",
+    "device",
+    "outcome",
+    "elapsed_ms",
+    "prediction",
+    "stop",
+    "steps"
+  ],
+  "properties": {
+    "source": {
+      "enum": [
+        "direct",
+        "shared",
+        "simulated",
+        "unknown"
+      ]
+    },
+    "device": {
+      "enum": [
+        "desktop",
+        "mobile",
+        "unknown"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "completed",
+        "abandoned",
+        "blocked",
+        "safety-stop",
+        "partial",
+        "unknown"
+      ]
+    },
+    "elapsed_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "prediction": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "stop": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "target",
+          "evidence_id"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "open",
+              "click",
+              "type",
+              "scroll",
+              "key",
+              "observe",
+              "edit",
+              "stop"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$"
+          },
+          "screenshot": {
+            "type": "string",
+            "pattern": "^\\.persona-swarm/evidence/([a-zA-Z0-9][a-zA-Z0-9_-]*/)*[a-zA-Z0-9][a-zA-Z0-9_-]*\\.redacted\\.png$"
+          },
+          "friction": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "error": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "recovery": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "dependentRequired": {
+          "friction": [
+            "confidence"
+          ],
+          "error": [
+            "confidence"
+          ],
+          "recovery": [
+            "confidence"
+          ]
+        }
+      }
+    },
+    "timing_evidence_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$"
+    }
+  },
+  "if": {
+    "properties": {
+      "elapsed_ms": {
+        "type": "integer"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "timing_evidence_id"
+    ],
+    "properties": {
+      "source": {
+        "const": "direct"
+      }
+    }
+  },
+  "else": {
+    "not": {
+      "required": [
+        "timing_evidence_id"
+      ]
+    }
+  }
+}

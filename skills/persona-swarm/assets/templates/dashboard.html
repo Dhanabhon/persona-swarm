@@ -111,7 +111,7 @@ nav a{text-decoration:none;color:var(--muted)}
 .controls input,.controls .choice{font-size:1rem;font-weight:400}
 .filters{padding:20px 22px}
 .results{display:grid;gap:14px}
-article{padding:22px 26px}
+article{padding:22px 26px;min-width:0}
 article h3{margin:11px 0 7px;font-size:1.2rem}
 article summary{margin-top:1rem;width:fit-content;max-width:100%}
 article .byline{font-size:.9rem;margin:.5rem 0}
@@ -127,14 +127,19 @@ article .note,.note .note{background:#f5f7f4}
 .facts dd{margin-top:.16rem}
 .facts div{min-width:0}
 .more{justify-self:start;width:auto;max-width:100%;margin-top:12px}
-#execution,#audience{margin-top:1.4rem}
-#audience h3,#audience details{margin-top:1rem}
-#audience summary{font-weight:640;color:var(--accent)}
-#audience p{margin-top:.45rem;color:var(--muted);font-size:.9rem}
-#audience td{white-space:normal;min-width:6.5rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#audience td:first-child{min-width:10rem}
-#audience .wide td:nth-last-child(-n+2){min-width:15rem}
-#audience td.shift{background:var(--fog);font-weight:640}
+#execution,#audience,#behavior{margin-top:1.4rem}
+:is(#audience,#behavior) h3,:is(#audience,#behavior) details{margin-top:1rem}
+:is(#audience,#behavior) summary{font-weight:640;color:var(--accent)}
+:is(#audience,#behavior) p{margin-top:.45rem;color:var(--muted);font-size:.9rem}
+:is(#audience,#behavior) td{white-space:normal;min-width:6.5rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:is(#audience,#behavior) td:first-child{min-width:10rem}
+:is(#audience,#behavior) .wide td:nth-last-child(-n+2){min-width:15rem}
+:is(#audience,#behavior) td.shift{background:var(--fog);font-weight:640}
+#behavior th,.trace th{white-space:normal;min-width:6rem}
+.trace td{white-space:normal;min-width:6rem;overflow-wrap:anywhere}
+.trace td:last-child{min-width:14rem}
+.trace td:first-child,.trace th:first-child{min-width:2.5rem}
+.trace .scroll-table{margin:0 4px}
 #execution .facts{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));margin-bottom:1rem}
 #execution .facts dd{font-size:1.2rem;font-weight:660}
 #execution summary,#insights summary,.hero summary{cursor:pointer;font-weight:620}
@@ -306,6 +311,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
     </div>
     <div class="results" id="findings"></div>
   </section>
+  <section class="panel" id="behavior" hidden></section>
   <section class="block" id="journey-section">
     <div class="between">
       <h2 data-en="Customer journey" data-th="เส้นทางของลูกค้า"></h2>
@@ -345,7 +351,7 @@ const dimensions = {
 };
 const findings = [...data.findings].sort((a,b) => a.priority.localeCompare(b.priority) || a.id.localeCompare(b.id));
 const journey = agents.flatMap(agent =>
-  (agent.result?.tasks || []).filter(task => task.evidence.length).map(task => ({
+  (agent.result?.tasks || []).filter(task => task.evidence.length || task.journey).map(task => ({
     task, persona:agent.persona_id, type:agent.type, assignment:agent.assignment_id,
     scenario:scenarios.find(s => s.id === task.scenario_id)
   }))
@@ -492,38 +498,38 @@ function execution() {
     for (const value of record) add(row,"td",value);
   }
 }
-function audience() {
-  const sections = display.audience[lang.value];
-  const panel = clear("audience");
-  panel.hidden = !sections.length;
-  function draw(parent, section) {
-    add(parent,"p",section.note);
-    if (!section.rows.length) return;
-    const scroll = add(parent,"div",undefined,"scroll-table");
-    scroll.tabIndex = 0;
-    scroll.setAttribute("role","region");
-    scroll.setAttribute("aria-label",section.title);
-    const table = add(scroll,"table");
-    const head = add(add(table,"thead"),"tr");
-    for (const label of section.header) add(head,"th",label).scope = "col";
-    const body = add(table,"tbody");
-    for (const record of section.rows) {
-      const row = add(body,"tr");
-      for (const value of record) {
-        const cell = add(row,"td",value);
-        if (typeof value === "string" && /^[+-]\d+\.\d+( pp)?$/.test(value)) cell.className = "shift";
-        if (typeof value === "string" && value.length > 55) table.className = "wide";
-      }
+function drawTable(parent,section) {
+  if (section.note) add(parent,"p",section.note);
+  if (!section.rows.length) return;
+  const scroll = add(parent,"div",undefined,"scroll-table");
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role","region");
+  scroll.setAttribute("aria-label",section.title);
+  const table = add(scroll,"table");
+  const head = add(add(table,"thead"),"tr");
+  for (const label of section.header) add(head,"th",label).scope = "col";
+  const body = add(table,"tbody");
+  for (const record of section.rows) {
+    const row = add(body,"tr");
+    for (const value of record) {
+      const cell = add(row,"td",value);
+      if (typeof value === "string" && /^[+-]\d+\.\d+( pp)?$/.test(value)) cell.className = "shift";
+      if (typeof value === "string" && value.length > 55) table.className = "wide";
     }
   }
+}
+function reportTables(id) {
+  const sections = display[id][lang.value];
+  const panel = clear(id);
+  panel.hidden = !sections.length;
   sections.forEach((section,index) => {
     if (section.expanded) {
       add(panel,index ? "h3" : "h2",section.title);
-      draw(panel,section);
+      drawTable(panel,section);
     } else {
       const details = add(panel,"details");
       add(details,"summary",section.title);
-      onOpen(details,()=>draw(details,section));
+      onOpen(details,()=>drawTable(details,section));
     }
   });
 }
@@ -775,19 +781,30 @@ function finding(parent, f) {
   fact(facts, t("Retest", "วิธีทดสอบซ้ำ"), f.retest);
   evidence(article, f.evidence, f.counterevidence);
 }
+function traceCard(article,trace) {
+  add(article,"strong",trace.title,"tag");
+  const facts = add(article,"dl",undefined,"facts");
+  for (const [label,value] of trace.facts) fact(facts,label,value);
+  if (!trace.rows.length) return;
+  const details = add(article,"details",undefined,"trace");
+  const title = join(t("Recorded steps","ขั้นตอนที่บันทึกไว้"),String(trace.rows.length));
+  add(details,"summary",title);
+  onOpen(details,()=>drawTable(details,{...trace,title}));
+}
 function step(parent, {persona, type, assignment, scenario, task}) {
   const article = add(parent, "article");
   const row = add(article, "div", undefined, "row");
-  tag(row, task.outcome, task.outcome);
+  tag(row, task.journey ? join(t("Evaluation","ผลประเมิน"),outcome(task.outcome)) : task.outcome, task.outcome);
   add(row, "strong", persona);
   add(row, "span", join(type, scenario.id, assignment), "muted");
   add(article, "h3", t(scenario.task, display.tasks[scenario.id]));
   add(article, "p", task.decision);
+  if (task.journey) traceCard(article,display.traces[lang.value][assignment][scenario.id]);
   const facts = add(article, "dl", undefined, "facts");
-  fact(facts, t("Last verified step", "ขั้นตอนสุดท้ายที่ตรวจได้"), task.last_step);
+  fact(facts, task.journey ? t("Reported last step","ขั้นตอนสุดท้ายตามรายงาน") : t("Last verified step", "ขั้นตอนสุดท้ายที่ตรวจได้"), task.last_step);
   fact(facts, t("Simulated feeling", "ความรู้สึกจำลอง"), task.feeling);
   fact(facts, t("What helped", "สิ่งที่ช่วย"), task.helped);
-  fact(facts, t("Friction", "อุปสรรค"), task.blocked);
+  fact(facts, task.journey ? t("Perceived friction","อุปสรรคตามมุมมองของผู้ประเมิน") : t("Friction", "อุปสรรค"), task.blocked);
   fact(facts, t("Decision condition", "เงื่อนไขที่เปลี่ยนคำตัดสิน"), task.condition);
   fact(facts, t("Unknown", "สิ่งที่ยังไม่ทราบ"), task.unknown);
   if (task.bias) {
@@ -796,7 +813,7 @@ function step(parent, {persona, type, assignment, scenario, task}) {
     fact(facts,t("What would change the conclusion","สิ่งที่จะเปลี่ยนข้อสรุป"),task.bias.change);
   }
   profile(article,persona);
-  evidence(article, task.evidence);
+  if (task.evidence.length) evidence(article, task.evidence);
 }
 function matches(value, query) {
   if (!query) return true;
@@ -850,7 +867,8 @@ function render() {
   overview();
   audit();
   execution();
-  audience();
+  reportTables("audience");
+  reportTables("behavior");
   perspectives();
   compare();
   filter();

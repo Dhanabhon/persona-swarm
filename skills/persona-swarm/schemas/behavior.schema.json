@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/behavior.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "planned",
+    "reported",
+    "missing",
+    "devices",
+    "contrasts"
+  ],
+  "properties": {
+    "planned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reported": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "missing": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "device",
+          "reported",
+          "direct",
+          "shared",
+          "simulated",
+          "unknown",
+          "completed",
+          "abandoned",
+          "blocked",
+          "safety_stops",
+          "partial",
+          "untested",
+          "timed",
+          "completed_timed",
+          "friction",
+          "errors",
+          "recoveries",
+          "elapsed_ms",
+          "completed_elapsed_ms",
+          "clicks"
+        ],
+        "properties": {
+          "device": {
+            "enum": [
+              "desktop",
+              "mobile",
+              "unknown"
+            ]
+          },
+          "reported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "direct": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shared": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "simulated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unknown": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "abandoned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "safety_stops": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "partial": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "untested": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completed_timed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "friction": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recoveries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "elapsed_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "completed_elapsed_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "clicks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "contrasts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "source",
+          "device",
+          "outcome",
+          "persona_ids",
+          "minority"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "source": {
+            "enum": [
+              "direct",
+              "shared",
+              "simulated",
+              "unknown"
+            ]
+          },
+          "device": {
+            "enum": [
+              "desktop",
+              "mobile",
+              "unknown"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "completed",
+              "abandoned",
+              "blocked",
+              "safety-stop",
+              "partial",
+              "unknown"
+            ]
+          },
+          "persona_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "minority": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

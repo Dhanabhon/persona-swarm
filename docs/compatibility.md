@@ -1,6 +1,12 @@
 # Compatibility
 
-For v0.5.0, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+For v0.6.0, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+
+## Explicit invocation in Codex
+
+The [Codex metadata](../skills/persona-swarm/agents/openai.yaml) sets `policy.allow_implicit_invocation` to `false` and suggests `$persona-swarm quick`. Use the skill name explicitly. Choose larger runs, adversarial review and behavioral tracking separately. The [Codex skill policy](https://developers.openai.com/codex/skills/) applies to Codex. Other clients may ignore this metadata or use their own discovery settings.
+
+Verified on macOS with Codex CLI 0.179.0. A fresh app-server with isolated home directories discovered the project-local skill through `skills/list` and returned the quick prompt. Each probe used a new ephemeral thread and a loopback-only request collector. A generic request to evaluate a product using simulated personas omitted the skill from the outgoing skill list. Both `$persona-swarm` and `$persona-swarm quick` loaded its instructions, as did a structured skill selection with the suggested prompt. As a control, switching the policy to `true` in the disposable copy restored the skill listing for the generic prompt. These checks stopped before model inference and did not test model responses, worker launches or the desktop picker UI.
 
 ## Client installation results from v0.2.0
 

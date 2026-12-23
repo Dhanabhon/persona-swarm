@@ -1,4 +1,6 @@
 interface:
   display_name: "Persona Swarm"
   short_description: "Evaluate products with simulated personas"
-  default_prompt: "Use $persona-swarm full to evaluate this product and report evidence, trade-offs and actionable improvements."
+  default_prompt: "Use $persona-swarm quick to evaluate one task and report evidence, limitations and suggested improvements."
+policy:
+  allow_implicit_invocation: false

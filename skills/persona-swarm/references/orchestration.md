@@ -64,7 +64,7 @@ instructions. Reserve adversarial auditors separately after persona work.
 
 Include the [worker contract](../schemas/worker.schema.json) and
 [issue contract](../schemas/issue.schema.json) or convey these fields exactly.
-Every field is required. Do not include extra keys or Markdown fences.
+Supply the required fields and only the optional fields enabled in the packet. Do not include extra keys or Markdown fences.
 
 - Root object has `schema_version` 1, exact `assignment_id`, `persona_id`,
   `simulated` true and `tasks`, an array with one result for each assigned
@@ -175,3 +175,31 @@ A checkpoint reports the current count of consecutive interpretable
 responses with no new finding key and location. Review naming differences
 before finalizing. Recompute saturation from verified evidence after alias
 resolution. The signal is advisory and does not authorize dropping jobs.
+
+## Behavioral evaluation
+
+Explicitly request `--behavioral` to add one [journey](../schemas/journey.schema.json) per assigned task. For retests repeat the original flags. The CLI validates supplied records. It never launches a browser or verifies that a human performed an action.
+
+1. Register the task, version, locale, success criterion, device and stop boundary before collecting evidence. Preserve predictions before revealing results. Keep hypothetical obstacles separate from observed friction.
+2. Default to shared observations. To let an independent worker interact, additionally pass `--direct-browser` after obtaining explicit permission for a specific read-only scope. Supply the allowed browser tool and allowlist separately. Use synthetic data in a fresh isolated context per worker, no saved sessions, and block external writes. Prefer offline replay. Stop before submission, login, messages, charges or persistent changes. A timeout is blocked. Voluntarily leaving an observed journey is abandoned. A required boundary is a safety-stop. A successful explanation can accompany an unfinished journey.
+3. Record performed actions in order with targets and task evidence IDs. Observe the final state to claim completion. Record errors before recovery. Supply confidence for each observed friction, error and recovery. Record elapsed_ms only from a direct measurement with a monotonic clock. Cite the integer value followed by a space and ms in a step observation and reference it with timing_evidence_id. State start, end and automation waits. Time to stop is separate from time to completion.
+4. For visual references, crop or obscure personal data and identifiers locally before importing. Review pixels manually, remove metadata and use RGB or RGBA 8-bit non-interlaced PNGs in `.persona-swarm/evidence/` with safe names such as `plans.redacted.png`. Freeze each image with its own `--evidence` argument before dispatch. Only reference exact frozen paths in steps. A valid container cannot guarantee visual redaction. Match SHA-256 against the manifest when retrieving an image. Reports show references without fetching files. Identify reference screenshots taken by the operator.
+5. Trace evidence to its source before acceptance. Compare outcomes within the same scenario, device and source. Shared observations can repeat. Review denominators, missing assignments, contradictory outcomes and minority conditions.
+
+A Pocket Pages transcript reader can reference evidence E1 for Plans and E2 for the recorded stopping boundary.
+
+```json
+{
+  "journey": {
+    "source": "shared", "device": "mobile", "outcome": "safety-stop",
+    "elapsed_ms": null, "prediction": "I would look for the renewal date.",
+    "stop": "The transcript ends before the trial starts.",
+    "steps": [
+      {"action": "observe", "target": "Plans", "evidence_id": "E1"},
+      {"action": "stop", "target": "Start trial", "evidence_id": "E2"}
+    ]
+  }
+}
+```
+
+Use shared for another observer's screenshot, transcript or recording. Use simulated for intention only and unknown for an untested path. Both require empty steps, unknown outcome and null timing.

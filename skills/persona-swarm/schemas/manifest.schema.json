@@ -28,7 +28,7 @@
     "capacity",
     "inputs"
   ],
-  "if": {"properties": {"version": {"enum": ["0.3.0", "0.4.0", "0.5.0"]}}},
+  "if": {"properties": {"version": {"enum": ["0.3.0", "0.4.0", "0.5.0", "0.6.0"]}}},
   "then": {"required": ["bias"]},
   "else": {"not": {"required": ["bias"]}},
   "properties": {
@@ -57,8 +57,10 @@
         }
       ]
     },
+    "behavioral": {"const": true},
+    "direct_browser": {"const": true},
     "version": {
-      "enum": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0"]
+      "enum": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0"]
     },
     "kind": {
       "enum": [

@@ -315,6 +315,7 @@
             },
             "minItems": 0
           },
+          "journey": {"$ref": "journey.schema.json"},
           "choice": {"enum": ["use", "defer", "reject", "unknown"]},
           "measures": {
             "type": "object",

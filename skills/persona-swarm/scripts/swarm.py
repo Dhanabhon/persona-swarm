@@ -72,6 +72,16 @@ def parser():
         cmd.add_argument("--capacity", type=int, default=1)
         cmd.add_argument("--accept-single", action="store_true")
         cmd.add_argument("--method")
+        cmd.add_argument(
+            "--behavioral",
+            action="store_true",
+            help="Collect journey records without granting browser access",
+        )
+        cmd.add_argument(
+            "--direct-browser",
+            action="store_true",
+            help="Allow isolated workers to use an explicitly authorized read-only browser with --behavioral",
+        )
         cmd.add_argument("--token-budget", type=int)
         if name == "custom":
             cmd.add_argument("--agents", type=int)
