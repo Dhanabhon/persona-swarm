@@ -3,12 +3,13 @@
 # Persona Swarm
 
 [![Persona Swarm version](https://img.shields.io/github/v/tag/Dhanabhon/persona-swarm?sort=semver&label=version&color=097161)](https://github.com/Dhanabhon/persona-swarm/releases)
+[![Persona Swarm installs on skills.sh](https://skills.sh/b/dhanabhon/persona-swarm)](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm)
 
-Persona Swarm is a skill for reviewing a product with AI agents. Give it a task and a screenshot or transcript. Each agent takes on a different persona and reviews the material independently. The report shows where the agents disagree and which details led to each decision.
+Persona Swarm uses AI persona simulation for UX testing and product validation. Give it a task and a screenshot or transcript. Each agent takes on a different persona and reviews the material independently. The report shows where the agents disagree and which questions to take into user research.
 
 In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day trial. A buyer might ask, "When will I be charged?" Someone who already uses the app might ask, "If I lose my phone, can I get my journal back?"
 
-[Install with npx](#install-with-npx) · [Example output](#example-output) · [Run a review](#first-evaluation)
+[View on skills.sh](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm) · [Install with npx](#install-with-npx) · [Example output](#example-output) · [Run a review](#first-evaluation)
 
 [Case studies](#case-studies) · [Roadmap to v1.0.0](ROADMAP.md) · [Proposed release criteria](ROADMAP.md#v100-readiness-criteria)
 
@@ -16,13 +17,9 @@ In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day 
 
 Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fictional journal app. Version B explains when the trial renews and how to cancel. Its pricing score rose from **5 to 10**. The retest verdict was **INCONCLUSIVE** because the screens still do not show how to recover a journal after losing a phone.
 
-![Pocket Pages dashboard in Thai with the pricing evidence expanded and a score of 8.20 out of 10](docs/assets/pocket-pages-scores.png)
+![Pocket Pages dashboard showing the 8.20 score, the evidence behind Pricing and a before-and-after radar chart](docs/assets/pocket-pages-dashboard.gif)
 
-### Before and after a retest
-
-![Pocket Pages radar comparing five matched scores. Pricing rose from 5 to 10. Ease of use and accessibility have no matched scores.](docs/assets/pocket-pages-retest.png)
-
-[Read the sample report in English](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
+[View still screenshots and the score table](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
 ## Behavioral evaluation · v0.6.0
 

@@ -1,6 +1,6 @@
 ---
 name: persona-swarm
-description: A multi-agent product evaluation skill that simulates diverse personas to assess usability, purchasing decisions, brand alignment, and customer experience.
+description: Use Persona Swarm for UX testing and product validation through AI persona simulation. Compare journeys, pricing and usability to plan user research. Invoke explicitly.
 ---
 
 # Persona Swarm
