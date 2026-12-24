@@ -34,7 +34,7 @@ def verify(m):
     if active:
         policy = m["execution"]
         require(
-            m["version"] == "0.6.2"
+            m["version"] in ("0.6.2", "0.6.3")
             and policy["require_direct"]
             and "target" in policy
             and len(m["config"]["scenarios"]) == 1

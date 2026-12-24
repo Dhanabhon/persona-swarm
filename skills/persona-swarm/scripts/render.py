@@ -768,7 +768,7 @@ def font_styles():
     return "\n".join(styles)
 
 
-def audit_view(e, t):
+def audit_view(e, t, *, format_count=str):
     """Describe rating concentration and repeated sources without estimating a bias rate."""
     sc = e["scorecard"]
     cov = sc["coverage"]
@@ -781,14 +781,16 @@ def audit_view(e, t):
             if agent["type"] != "brand":
                 outcomes.setdefault(task["scenario_id"], Counter())[task["outcome"]] += 1
     repeated = sum(len(ids) > 1 for ids in readers.values())
+    ratings = f"{format_count(cov['rated'])}/{format_count(cov['possible'])}"
+    locations = f"{format_count(repeated)}/{format_count(len(readers))}"
     notes = [
         t(
             "A task can pass even when the persona rejects the product. Read decisions, barriers and conditions separately. Purchase intent is simulated. Actual payment is unverified.",
             "ภารกิจอาจผ่านแม้ผู้ประเมินปฏิเสธผลิตภัณฑ์ อ่านคำตัดสิน อุปสรรค และเงื่อนไขแยกกัน ความตั้งใจซื้อเป็นผลจำลอง ยังไม่มีการยืนยันการจ่ายเงินจริง",
         ),
         t(
-            f"Supported ratings {cov['rated']}/{cov['possible']}. Evidence locations cited by multiple personas {repeated}/{len(readers)}. Shared input or models can lead to similar answers.",
-            f"คะแนนที่มีหลักฐาน {cov['rated']}/{cov['possible']} จุดอ้างอิงที่หลายโปรไฟล์ใช้ร่วมกัน {repeated}/{len(readers)} การใช้ข้อมูลหรือโมเดลร่วมกันอาจทำให้คำตอบคล้ายกัน",
+            f"Supported ratings {ratings}. Evidence locations cited by multiple personas {locations}. Shared input or models can lead to similar answers.",
+            f"คะแนนที่มีหลักฐาน {ratings} จุดอ้างอิงที่หลายโปรไฟล์ใช้ร่วมกัน {locations} การใช้ข้อมูลหรือโมเดลร่วมกันอาจทำให้คำตอบคล้ายกัน",
         ),
         t(
             "Read support as coverage of eligible tasks. Counts include repeated ratings across tasks. Concentrated scores and agreement warrant review but cannot establish accuracy or bias.",
@@ -803,7 +805,7 @@ def audit_view(e, t):
         rows.append(
             [
                 t(*DIMENSIONS[key]),
-                f"{len(scores)}/{len(scores) + dim['na']}",
+                f"{format_count(len(scores))}/{format_count(len(scores) + dim['na'])}",
                 len({s["persona_id"] for s in dim["sources"]}),
                 *[buckets[i] for i in range(len(bins))],
             ]
@@ -861,14 +863,20 @@ def audit_md(e, t):
     return "\n\n".join(lines)
 
 
-def dashboard(e):
+def dashboard(e, visuals=None):
     text = (TEMPLATES / "dashboard.html").read_text(encoding="utf-8")
+    # Counts embedded in labels need grouping before they become plain text.
+    grouped = "{:,}".format
     display = {
-        "behavior": {lang: behavior_view(e, translator(lang)) for lang in ("en", "th")},
+        "behavior": {
+            lang: behavior_view(e, translator(lang), format_count=grouped) for lang in ("en", "th")
+        },
         "traces": {
             code: {
                 agent["assignment_id"]: {
-                    task["scenario_id"]: trace_view(task["journey"], translator(code))
+                    task["scenario_id"]: trace_view(
+                        task["journey"], translator(code), format_count=grouped
+                    )
                     for task in (agent["result"] or {}).get("tasks", [])
                     if "journey" in task
                 }
@@ -888,10 +896,21 @@ def dashboard(e):
         },
         "tasks": {s["id"]: localized(s["task"], "th") for s in e["scenarios"]},
         "reasons": decision_reasons(e)[1],
-        "audit": {lang: audit_view(e, translator(lang)) for lang in ("en", "th")},
+        "audit": {
+            lang: audit_view(e, translator(lang), format_count=grouped) for lang in ("en", "th")
+        },
         "execution": {lang: execution_view(e, translator(lang)) for lang in ("en", "th")},
         "constraints": {p["id"]: localized(p["constraints"], "th") for p in e["personas"]},
     }
+    if visuals is not None:
+        display["visuals"] = visuals
+        text = text.replace("font-src data:", "img-src data:; font-src data:")
+        for marker, filename in (
+            ("/*REPLAY_CSS*/", "replay.css"),
+            ("/*REPLAY_JS*/", "replay.js"),
+            ("<!--REPLAY-->", "replay.html"),
+        ):
+            text = text.replace(marker, (TEMPLATES / filename).read_text(encoding="utf-8"))
     charts = "".join(radar_svg(e["scorecard"], lang) for lang in ("en", "th"))
     overlay = (
         "".join(radar_svg(e["scorecard"], lang, e["comparison"]) for lang in ("en", "th"))

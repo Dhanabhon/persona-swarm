@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 · Unreleased
+
+- Add an opt-in private journey dashboard with a task funnel, ordered replay, click heatmaps and keyboard-accessible text alternatives.
+- Check reviewed local PNGs against the evaluation, evidence IDs and viewport. Separate repeated clicks, distinct personas, missing frames, measured usage and unknown costs.
+- Group thousands in English and Thai dashboards without changing saved scores, IDs or JSON.
+
 ## 0.6.2
 
 - Let each worker choose a route to a shared goal with explicit autonomous mode.

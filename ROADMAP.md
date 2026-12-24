@@ -19,7 +19,7 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.6.0 | Behavioral evaluation | Released |
 | v0.6.1 | Native Computer Use & Capability Detection | Released |
 | v0.6.2 | Autonomous Journey & Session Isolation | Released |
-| v0.6.3 | Journey Visualization, Heatmap & Replay | Planned |
+| v0.6.3 | Journey Visualization, Heatmap & Replay | Local development |
 | v0.7.0 | Business intelligence | 1–2 weeks |
 | v0.8.0 | Research and validation | 4–8 weeks |
 | v0.9.0 | Release candidate | 1–2 weeks |
@@ -98,6 +98,8 @@ Review the question before starting workers. A strict deadline can determine a d
 **Acceptance example** — Two workers can take different routes without sharing session state. Closing one session leaves the other intact.
 
 ### v0.6.3 · Journey Visualization, Heatmap & Replay
+
+**Local development** · [Reviewed frame protocol](skills/persona-swarm/references/visualization.md)
 
 - Use opt-in, reviewed frames for a journey map, heatmap, funnel and replay. Group positions only across compatible screens and viewports.
 - Show missing frames, timing scope, measured costs when available and an accessible text alternative. Keep private artifacts local.

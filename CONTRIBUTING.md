@@ -20,7 +20,7 @@ python -m ruff check .
 python -m ruff format --check .
 python -m pytest -q tests/test_schemas.py tests/test_cohorts.py tests/test_runtime.py
 python -m pytest -q tests/test_scoring.py tests/test_insights.py
-python -m pytest -q tests/test_behavior.py tests/test_control.py tests/test_sessions.py
+python -m pytest -q tests/test_behavior.py tests/test_control.py tests/test_sessions.py tests/test_visuals.py
 python -m pytest -q tests/test_pipeline.py tests/test_reports.py tests/test_examples.py tests/test_insight_reports.py tests/test_scheduler.py tests/test_portability.py
 ```
 

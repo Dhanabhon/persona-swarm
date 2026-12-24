@@ -84,6 +84,8 @@ def test_step_audit_and_translation(study):
 
 
 def test_keyboard_behavior(study, tmp_path):
+    study["agents"][0]["result"]["tasks"][0]["journey"]["elapsed_ms"] = 1_234
+    study["behavior"] = analyze_behavior(study["manifest"], study["agents"])
     out = tmp_path / "index.html"
     out.write_text(render(study)["DASHBOARD.html"], encoding="utf8")
     with sync_playwright() as pw:
@@ -108,10 +110,14 @@ def test_keyboard_behavior(study, tmp_path):
             if lang == "th":
                 choose(p, "#language", "th")
             expect(panel).to_contain_text("5/5")
+            expect(cards.first).to_contain_text("1,234 ms · E1")
+            expect(cards.nth(2)).to_contain_text("0 ms · E1")
+            expect(p.locator("#execution-stats")).to_contain_text("N/A")
             for summary in panel.locator("summary").all():
                 summary.press("Enter")
                 expect(summary.locator("..").locator("tbody")).to_be_visible()
             expect(panel).to_contain_text("Minority" if lang == "en" else "เสียงข้างน้อย")
+            expect(panel).to_contain_text("1,634")
             trace = cards.first.locator(".trace")
             trace.locator("summary").press("Enter")
             expect(trace).to_contain_text(SHOT)

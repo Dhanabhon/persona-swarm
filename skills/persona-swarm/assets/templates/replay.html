@@ -1,0 +1,43 @@
+<section id="visuals" class="panel block" aria-labelledby="visual-title">
+  <div class="between">
+    <h2 id="visual-title" data-en="Journey explorer" data-th="สำรวจเส้นทาง"></h2>
+    <span class="tag" data-en="Private · reviewed frames" data-th="ข้อมูลส่วนตัว · ภาพที่ตรวจแล้ว"></span>
+  </div>
+  <p class="muted" data-en="Direct interactions only. Repeated clicks count separately. Each persona counts once within each group. Repeats count clicks after the first on the same target label within a journey. Group totals can overlap." data-th="เฉพาะการโต้ตอบเอง นับทุกคลิกที่เกิดซ้ำ แต่นับแต่ละโปรไฟล์ครั้งเดียวในกลุ่มเดียวกัน คลิกซ้ำนับตั้งแต่ครั้งที่สองบนเป้าหมายชื่อเดียวกันในเส้นทางเดียวกัน ห้ามรวมยอดคนข้ามกลุ่ม"></p>
+  <dl id="visual-facts" class="facts"></dl>
+  <p id="visual-scope" class="muted"></p>
+  <h3 data-en="Task funnel" data-th="จำนวนภารกิจในแต่ละขั้น"></h3>
+  <div id="funnel"></div>
+  <p class="muted" data-en="Reported includes all sources. The last two stages require direct interaction. Missing reports and safety stops do not establish abandonment." data-th="ขั้นรายงานรวมทุกแหล่ง สองขั้นสุดท้ายต้องโต้ตอบเอง รายงานที่ขาดและการหยุดตามขอบเขตไม่ยืนยันการละทิ้ง"></p>
+  <div id="replay">
+    <h3 data-en="Journey map and replay" data-th="แผนที่เส้นทางและการเล่นย้อนหลัง"></h3>
+    <label><span data-en="Persona and scenario" data-th="โปรไฟล์และโจทย์"></span>
+      <button class="choice" id="route-choice" type="button" aria-haspopup="listbox" aria-expanded="false"></button>
+    </label>
+    <div class="route-grid">
+      <ol id="route-steps"></ol>
+      <div>
+        <div class="row" id="transport">
+          <button type="button" id="back-step" data-en="Previous" data-th="ก่อนหน้า"></button>
+          <button type="button" id="play-steps"></button>
+          <button type="button" id="next-step" data-en="Next" data-th="ถัดไป"></button>
+        </div>
+        <p class="muted" data-en="Playback advances every 2 seconds. Recorded times appear separately." data-th="เล่นภาพทีละขั้นทุก 2 วินาที เวลาที่วัดจริงแสดงแยกต่างหาก"></p>
+        <p id="step-info" aria-live="polite" aria-atomic="true"></p>
+        <button id="inspect-click" type="button" hidden data-en="View this click on the heatmap" data-th="ดูคลิกนี้บนแผนที่"></button>
+        <div id="step-picture" class="picture"></div>
+      </div>
+    </div>
+  </div>
+  <h3 data-en="Click heatmap" data-th="แผนที่ความถี่การคลิก"></h3>
+  <p class="muted" data-en="Larger marks mean more clicks at that position within this frame. Only identical reviewed screens, devices and viewport sizes are combined." data-th="จุดใหญ่หมายถึงคลิกบ่อยกว่าในภาพนี้ รวมเฉพาะภาพหน้าจอ อุปกรณ์ และขนาดพื้นที่แสดงผลที่ตรงกัน"></p>
+  <p id="heat-empty" data-en="No reviewed click positions." data-th="ไม่มีตำแหน่งคลิกที่ผ่านการตรวจ"></p>
+  <div id="heat">
+    <label><span data-en="Screen, device and viewport" data-th="หน้าจอ อุปกรณ์ และขนาด"></span>
+      <button class="choice" id="heat-choice" type="button" aria-haspopup="listbox" aria-expanded="false"></button>
+    </label>
+    <p id="heat-info" aria-live="polite"></p>
+    <div id="heat-picture" class="picture"></div>
+    <div id="heat-text"></div>
+  </div>
+</section>

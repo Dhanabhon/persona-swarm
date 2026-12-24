@@ -44,6 +44,8 @@ def test_all_resources_and_discovery(tmp_path):
         "retest",
         "compare",
         "report",
+        "journey-review",
+        "dashboard",
     ):
         assert f"$persona-swarm {cmd}" in docs
     for file in ROOT.rglob("*.md"):
@@ -52,6 +54,7 @@ def test_all_resources_and_discovery(tmp_path):
     assert {doc.stem for doc in (ROOT / "references").glob("*.md")} == {
         "anti-bias",
         "autonomous",
+        "visualization",
         "consensus-analysis",
         "evaluation-criteria",
         "orchestration",
@@ -61,12 +64,13 @@ def test_all_resources_and_discovery(tmp_path):
         "scoring-system",
         "severity-levels",
     }
-    assert len(list((ROOT / "assets/templates").glob("*"))) == 4
+    assert len(list((ROOT / "assets/templates").glob("*"))) == 7
     assert {
         "agent",
         "worker",
         "scorecard",
         "session",
+        "frame-review",
         "manifest",
         "evaluation",
         "finding",

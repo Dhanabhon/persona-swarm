@@ -194,6 +194,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
   .hero,.hero .label,.hero .muted,#verdict,#metrics dt{background:white;color:black}
   .panel,article{break-inside:avoid}
 }
+/*REPLAY_CSS*/
 </style>
 </head>
 <body>
@@ -252,6 +253,7 @@ footer{margin-top:46px;padding:24px 0 46px;border-top:1px solid var(--line);font
     <summary data-en="Method, coverage and limitations" data-th="วิธีทดสอบ ความครอบคลุม และข้อจำกัด"></summary>
     <div class="note" id="method"></div>
   </details>
+  <!--REPLAY-->
   <section class="panel" id="bias-audit">
     <div class="between">
       <h2 data-en="Evaluation integrity" data-th="การตรวจสอบความน่าเชื่อถือ"></h2>
@@ -438,12 +440,14 @@ window.addEventListener("scroll",()=>{if(trigger && scrollY!==openY) closeMenu(f
 lang.value = manifest.config.evaluation.language;
 const t = (en, th) => lang.value === "th" ? th : en;
 const score = n => n == null ? "N/A" : n.toFixed(2);
+const formatCount = new Intl.NumberFormat("en-US").format;
+const ratio = (part, total) => formatCount(part) + "/" + formatCount(total);
 const join = (...values) => values.filter(v => v !== undefined).join(" · ");
 
 // Only DOM text nodes receive evaluation content, including evidence and identifiers.
 function add(parent, tag, text, cls) {
   const child = document.createElement(tag);
-  if (text !== undefined) child.textContent = text;
+  if (text !== undefined) child.textContent = Number.isInteger(text) ? formatCount(text) : text;
   if (cls) child.className = cls;
   parent.append(child);
   return child;
@@ -676,12 +680,12 @@ function overview() {
   }
   const coverage = scorecard.coverage;
   const metrics = clear("metrics");
-  fact(metrics, t("Tasks reviewed", "ภารกิจที่ประเมินแล้ว"), coverage.completed + "/" + coverage.planned);
+  fact(metrics, t("Tasks reviewed", "ภารกิจที่ประเมินแล้ว"), ratio(coverage.completed, coverage.planned));
   fact(metrics, t(coverage.evidence === 1 ? "Evidence item" : "Evidence items", "หลักฐาน"), coverage.evidence);
   fact(metrics, t(manifest.counts.workers === 1 ? "Native worker" : "Native workers", "จำนวน Agent จริง"), manifest.counts.workers);
   fact(metrics, t(findings.length === 1 ? "Finding" : "Findings", "ประเด็น"), findings.length);
 
-  el("rated").textContent = coverage.rated + "/" + coverage.possible + t(" ratings", " รายการที่ให้คะแนน");
+  el("rated").textContent = ratio(coverage.rated, coverage.possible) + t(" ratings", " รายการที่ให้คะแนน");
   const chart = clear("dimensions");
   for (const [key, labels] of Object.entries(dimensions)) {
     if (key === "overall") continue;
@@ -695,7 +699,7 @@ function overview() {
     else add(track, "i").style.width = 10 * dim.score + "%";
     add(summary, "strong", score(dim.score));
     const note = add(disclosure, "div", undefined, "note");
-    add(note, "strong", join(t("Weight ", "น้ำหนัก ") + dim.weight, t("Count ", "จำนวน ") + dim.count, "N/A " + dim.na));
+    add(note, "strong", join(t("Weight ", "น้ำหนัก ") + dim.weight, t("Count ", "จำนวน ") + formatCount(dim.count), "N/A " + formatCount(dim.na)));
     onOpen(disclosure,()=>list(note, dim.sources.map(s => join(s.persona_id, s.scenario_id, score(s.score), s.reason))));
     if (!dim.sources.length) add(note, "p", t("No eligible rating.", "ไม่มีคะแนนที่เข้าเกณฑ์"));
   }
@@ -822,7 +826,7 @@ function matches(value, query) {
 }
 function results(id, all, filtered, show, empty) {
   const parent = clear(id);
-  el(id + "-count").textContent = filtered.length + " / " + all.length;
+  el(id + "-count").textContent = formatCount(filtered.length) + " / " + formatCount(all.length);
   if (!filtered.length) add(parent, "p", all.length ? t("No matches. Try another filter.", "ไม่พบผลลัพธ์ ลองเปลี่ยนตัวกรอง") : empty, "empty-state");
   function append(start) {
     const end = Math.min(start+12, filtered.length);
@@ -834,7 +838,7 @@ function results(id, all, filtered, show, empty) {
       next.focus();
     }
     if (end < filtered.length) {
-      const more = add(parent,"button",t("Show more","แสดงเพิ่ม") + " · " + end + "/" + filtered.length,"more");
+      const more = add(parent,"button",t("Show more","แสดงเพิ่ม") + " · " + ratio(end, filtered.length),"more");
       more.onclick = () => { more.remove(); append(end); };
     }
   }
@@ -854,6 +858,7 @@ function filter() {
   results("findings", findings, selected, finding, t("No findings recorded in this scope.", "ไม่มีประเด็นที่บันทึกในขอบเขตนี้"));
   results("journey", journey, steps, step, t("No verified journey steps.", "ไม่มีขั้นตอนที่ตรวจได้"));
 }
+/*REPLAY_JS*/
 function render() {
   document.documentElement.lang = lang.value;
   document.title = product.name + " · Persona Swarm · " + manifest.run_id;
@@ -865,6 +870,7 @@ function render() {
   options("scenario", scenarios.map(s => s.id));
   options("priority", ["P0", "P1", "P2", "P3"]);
   overview();
+  if (display.visuals) renderReplay();
   audit();
   execution();
   reportTables("audience");

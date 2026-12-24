@@ -69,7 +69,7 @@ def test_legacy_run_has_no_manufactured_metadata(project):
 
 
 def test_swarm_dashboard_has_bounded_initial_render_and_keyboard_access(project):
-    e = run_fixture(project, "swarm", capacity=6, language="en")
+    e = run_fixture(project, "swarm", capacity=6, language="en", token_budget=5_000_000)
     rid = e["manifest"]["run_id"]
     page_file = project.run(rid, "DASHBOARD.html")
     assert len(e["agents"]) == 100
@@ -85,6 +85,21 @@ def test_swarm_dashboard_has_bounded_initial_render_and_keyboard_access(project)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(page_file.as_uri())
+
+        def check_numbers():
+            budget = e["manifest"]["budget"]
+            stats = page.locator("#execution-stats dd").all_text_contents()
+            for key in ("limit", "planned", "used", "reserved", "remaining"):
+                assert f"{budget[key]:,}" in stats
+            assert "100/100" in stats and "0" in stats
+            assert page.locator("#run").text_content() == rid
+            assert page.locator("#overall").text_content() == f"{e['scorecard']['overall']:.2f}"
+            assert (
+                json.loads(page.locator("#evaluation").text_content())["manifest"]["budget"]
+                == budget
+            )
+
+        check_numbers()
         assert "swarm" in page.locator("#execution").inner_text()
         assert "Plateau observed" in page.locator("#saturation").inner_text()
         assert "100 / 100" in page.locator("#voices-count").inner_text()
@@ -101,6 +116,7 @@ def test_swarm_dashboard_has_bounded_initial_render_and_keyboard_access(project)
             e["insights"]["saturation"]["batches"]
         )
         choose(page, "#language", "th")
+        check_numbers()
         assert "เสียงข้างมาก" in page.locator("#split").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert page.locator("#journey article").count() == 12

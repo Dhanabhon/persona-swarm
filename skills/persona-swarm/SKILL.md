@@ -46,6 +46,8 @@ cannot be inferred.
 | `$persona-swarm brand` | Compare a reference promise with language, defaults and behavior. With no benchmark describe perceived voice and leave fit unscored. |
 | `$persona-swarm retest --baseline 2026-12-21_001` | Select a baseline first, repeat the original tasks on new evidence in a fresh run and compare. Blind workers to previous results. |
 | `$persona-swarm compare 2026-12-21_001 2026-12-22_001` | Compare those runs or the latest comparable pair offline. Never dispatch workers. |
+| `$persona-swarm journey-review --run ID` | Print an unapproved, run-bound review draft. No image access or dispatch. |
+| `$persona-swarm dashboard --run ID --journey-review review.json` | Build a separate private journey dashboard from explicitly reviewed local frames. No dispatch. |
 | `$persona-swarm report` | Rebuild enabled exports offline from a named run or the latest completed run. Never dispatch workers. |
 
 ## Check the host
@@ -90,6 +92,10 @@ Use `--require-direct` to block fallback. Otherwise disclose every substitution.
 ## Autonomous journeys (explicit only)
 
 Use `--autonomous` only when requested, with one goal and either `--execution browser` or `--computer-use`. Read the [session protocol](references/autonomous.md). Keep the target and starting conditions stable. Give each independent worker the goal, never an action sequence or prior results. Bind its prediction, challenge and fresh surface before interaction. Require confirmed cleanup before delivery, retry or slot reuse. Preserve voluntary exits, safety boundaries and tool failures separately. Report rare routes alongside counts and missing evidence.
+
+## Optional reviewed replay
+
+Only on explicit request, follow [reviewed journey visualization](references/visualization.md). Obtain scope before capturing any screen. Never use a personal session or include raw frames. The operator reviews every redacted image and measured click before private export. Omit unavailable observations. Ordinary reports, dashboards and retests do not opt in. Never publish the private journey file.
 
 ## Prepare the project
 

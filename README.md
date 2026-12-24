@@ -21,6 +21,17 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [View still screenshots and the score table](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
+## Reviewed journeys · v0.6.3 preview
+
+See which actions each persona took, then check how many people contributed to a cluster of clicks. The private dashboard includes a step-by-step journey map, a task funnel, a click heatmap with a text table and keyboard-controlled replay. Repeated clicks count separately. The report shows missing frames, timing scope and available measured costs. Large counts use thousands separators in English and Thai.
+
+```text
+$persona-swarm journey-review --run 2026-12-21_001
+$persona-swarm dashboard --run 2026-12-21_001 --journey-review review.json
+```
+
+In this checkout, start with an existing behavioral run. The first command prints a blank review. Follow the [private frame review procedure](skills/persona-swarm/references/visualization.md) before running the second. It writes a separate `JOURNEYS.html` with embedded reviewed images. Keep it private. Neither command starts workers or captures screens.
+
 ## Autonomous journeys · v0.6.2
 
 Give workers one outcome to pursue and let them decide how to get there. Each attempt uses a fresh isolated context. Compare paths, early exits and safety stops by device in the bilingual report.

@@ -1,5 +1,11 @@
 # Persona Swarm acceptance record
 
+## 0.6.3 · Local verification
+
+The local suite passed 345 tests. The fictional Pocket Pages case placed three clicks from two personas at one coordinate. It retained both clicks from one participant and all three evidence references. The same test separated incompatible devices, screen states, image digests and viewport sizes. Other cases covered missing frames and positions, timing order, unavailable and metered costs, tampering, invalid PNGs, symlinks, shared observations and duplicate references.
+
+Offline Chromium exercised the bilingual journey controls, text table, keyboard navigation, paused playback, missing frames and narrow layouts. Rebuilding the opt-in export produced identical bytes and preserved the regular dashboard and evaluation. The existing dashboard also passed English and Thai checks for grouped thousands, zero, N/A, ratings and unchanged numeric JSON. Ten disposable client installs passed the packaging check. See [private replay](../skills/persona-swarm/references/visualization.md) for the separate authorization, review and retention steps.
+
 ## 0.6.2 · Local verification
 
 The local suite passed 322 checks. Two overlapping offline Chromium contexts for fictional Pocket Pages chose different controls. Cookies and local storage stayed separate. Closing one context left the other usable. Negative tests covered stale reservations, surface reuse, changed paths, incompatible stop reasons, cleanup during a pause, invalid closure data, invalid execution modes and the retry ceiling. The 100-profile allocation test checks device coverage independently of native model support.

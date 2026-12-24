@@ -1,0 +1,25 @@
+#visuals h3{margin:1.65rem 0 .6rem}
+#visuals .facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));margin-bottom:1rem}
+#visuals .facts dd{font-weight:650;font-size:1.16rem}
+#visuals label{display:block;max-width:34rem;margin:.75rem 0}
+#visuals .picture{position:relative;margin:1rem auto;overflow:hidden;max-width:100%}
+#visuals img{display:block;width:100%;height:auto}
+.picture .hit{position:absolute;transform:translate(-50%,-50%);border:2px solid white;outline:1px solid #6a2211;background:radial-gradient(#982e0d 12%,#ed5518c9 38%,#ffb32466);border-radius:50%;pointer-events:none}
+.route-grid{display:grid;grid-template-columns:minmax(12rem,28%) minmax(0,1fr);gap:1.5rem}
+#route-steps{padding:0;list-style:none;margin:0;max-height:32rem;overflow:auto}
+#route-steps li{margin:0;border-left:2px solid var(--line);padding:0 0 .5rem .7rem}
+#route-steps button{height:auto;min-height:44px;text-align:left;background:white;color:var(--ink);padding:.5rem .75rem}
+#route-steps [aria-current=step]{background:var(--deep);color:white}
+#route-steps button:focus-visible{outline-offset:-4px}
+#transport button{width:auto;flex:1 0 auto}
+#transport button:disabled{background:var(--fog);color:var(--muted);cursor:default}
+#step-info,#heat-info{font-weight:610;margin-top:.75rem}
+#funnel ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:1rem}
+#funnel li{margin:0}
+#funnel .track{display:block;margin-top:.4rem}
+#funnel .track i{display:block;height:100%;background:var(--accent)}
+@media(max-width:720px){.route-grid{grid-template-columns:minmax(0,1fr);gap:1rem}#route-steps{max-height:12rem}}
+#inspect-click,#heat-text button{background:transparent;color:var(--accent);border:0;text-decoration:underline;text-underline-offset:.2em;width:auto;height:auto;min-height:44px;padding:6px 2px;text-align:left;overflow-wrap:anywhere}
+#heat-text button{display:block}
+#heat-text td:last-child{min-width:15rem}
+#visuals button:focus-visible{outline-offset:-3px}

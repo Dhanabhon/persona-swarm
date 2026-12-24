@@ -32,18 +32,18 @@ ACTIONS = {
 CONFIDENCE = {"high": ("High", "สูง"), "medium": ("Medium", "ปานกลาง"), "low": ("Low", "ต่ำ")}
 
 
-def behavior_view(e, t):
+def behavior_view(e, t, *, format_count=str):
     data = e.get("behavior")
     if not data:
         return []
     devices = data["devices"]
     title = t("Behavioral evaluation", "การประเมินพฤติกรรม")
     counts = (
-        f"{data['reported']}/{data['planned']} "
+        f"{format_count(data['reported'])}/{format_count(data['planned'])} "
         + t("journeys reported", "เส้นทางที่รายงาน")
         + " · "
         + t("Missing", "ขาดข้อมูล")
-        + f" {data['missing']}"
+        + f" {format_count(data['missing'])}"
     )
     rows = []
 
@@ -52,7 +52,7 @@ def behavior_view(e, t):
             amount = device[key]
             if denominator:
                 total = device[denominator]
-                return f"{amount}/{total}" if total else "N/A"
+                return f"{format_count(amount)}/{format_count(total)}" if total else "N/A"
             return amount if amount is not None else "N/A"
 
         rows.append([label, *map(value, devices)])
@@ -247,12 +247,14 @@ def behavior_view(e, t):
     return sections
 
 
-def trace_view(j, t):
+def trace_view(j, t, *, format_count=str):
     """Use evidence references, never active links or local file URLs."""
     direct = j["source"] == "direct"
     clicks = [s["target"] for s in j["steps"] if s["action"] == "click"]
     elapsed = j["elapsed_ms"]
-    duration = "N/A" if elapsed is None else f"{elapsed} ms · {j['timing_evidence_id']}"
+    duration = (
+        "N/A" if elapsed is None else f"{format_count(elapsed)} ms · {j['timing_evidence_id']}"
+    )
     facts = [
         [t("Journey outcome", "ผลการใช้งาน"), t(*OUTCOMES[j["outcome"]])],
         [t("Stop point", "จุดหยุด"), j["stop"]],

@@ -330,7 +330,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.6.2",
+        "version": "0.6.3",
         "bias": bias,
         "kind": kind,
         "status": "running",
@@ -669,7 +669,7 @@ def finish(p, rid, review, skip_reason=None):
         from behavior import analyze_behavior
 
         data["behavior"] = analyze_behavior(m, agents)
-    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2"):
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3"):
         from audience import analyze_audience
 
         data["audience"] = analyze_audience(m, people, agents)

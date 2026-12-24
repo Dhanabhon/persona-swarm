@@ -154,6 +154,10 @@ def parser():
             cmd.add_argument("--error", required=True)
             cmd.add_argument("--not-started", action="store_true")
             cmd.add_argument("--final", action="store_true")
+        if name == "dashboard":
+            cmd.add_argument(
+                "--journey-review", help="Approved JSON filename under .persona-swarm/evidence"
+            )
         if name == "finish":
             cmd.add_argument("--skip-reason")
     for name in ("scenario-audit", "experiment"):
@@ -173,6 +177,7 @@ def parser():
             cmd.add_argument("--kind", choices=["fixture", "native"], default="native")
             cmd.add_argument("--capacity", type=int, default=1)
             cmd.add_argument("--product-version")
+    sub("journey-review").add_argument("--run", required=True)
     sub("experiment-report").add_argument("--id", required=True)
     sub("compare").add_argument("ids", nargs="*")
     return root
@@ -200,6 +205,10 @@ def execute(command, project, **args):
     p = Project(project)
     if command == "validate-config":
         return config(p, args["preset"], args["language"], mode=args["mode"], agents=args["agents"])
+    if command == "journey-review":
+        from visuals import draft
+
+        return draft(select(p, args["run"]))
     if command in {"validate-results", "scores", "report", "dashboard"}:
         data = select(p, args["run"])
         if command == "validate-results":
@@ -215,8 +224,16 @@ def execute(command, project, **args):
                 settings["generate_dashboard"] and "html" in settings["formats"],
                 "Dashboard disabled in this snapshot",
             )
-            path = p.run(data["manifest"]["run_id"], "DASHBOARD.html")
-            atomic(path, dashboard(data))
+            visuals = None
+            if args.get("journey_review") is not None:
+                from visuals import build
+
+                require(args["run"], "Pass --run for a private review")
+                visuals = build(p, data, args["journey_review"])
+            path = p.run(
+                data["manifest"]["run_id"], "JOURNEYS.html" if visuals else "DASHBOARD.html"
+            )
+            atomic(path, dashboard(data, visuals))
             return {"path": str(path)}
         return export(p, data)
     body = (
