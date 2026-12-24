@@ -5,6 +5,8 @@ from copy import deepcopy
 from fractions import Fraction
 from statistics import fmean
 
+from signal_rules import Rules
+
 DIMENSIONS = (
     "first_impression",
     "ease_of_use",
@@ -47,25 +49,18 @@ def _rows(agents):
                 yield agent, task
 
 
-def _canonical(agents, review):
+def _canonical(agents, review, m=None):
     """Map independently named observations at one location without editing raw responses."""
-    aliases = review.get("aliases", [])
-    if not aliases:
+    rules = Rules((m or {}).get("config", {}).get("evaluation", {}), review)
+    if not (m or {}).get("analysis_revision"):
+        rules.verify_matches(agents)
+    if not rules.aliases:
         return agents
-    lookup = {(x["locator"], x["from_key"]): x["to_key"] for x in aliases}
-    if len(lookup) != len(aliases) or any((loc, key) in lookup for (loc, _), key in lookup.items()):
-        raise ValueError("Use unique, single-step finding aliases")
     normalized = deepcopy(agents)
-    matched = set()
     for _, task in _rows(normalized):
         locations = {e["id"]: e["locator"] for e in task["evidence"]}
         for entry in task["findings"] + task["checks"]:
-            identity = locations[entry["evidence_id"]], entry["key"]
-            if identity in lookup:
-                entry["key"] = lookup[identity]
-                matched.add(identity)
-    if matched != set(lookup):
-        raise ValueError("Alias must reference a finding or check at its exact locator")
+            entry["key"] = rules.key(locations[entry["evidence_id"]], entry["key"])
     return normalized
 
 
@@ -233,7 +228,7 @@ def _verdict(m, review, findings, dimensions, coverage, consensus):
 def analyze(m, personas, scenarios, agents, review):
     """Compute a single JSON-compatible source for all exports, without rounding."""
     roles = {p["id"]: p["type"] for p in personas}
-    rows = list(_rows(_canonical(agents, review)))
+    rows = list(_rows(_canonical(agents, review, m)))
     dimensions = _dimensions(m, roles, rows)
     scored = [d for d in dimensions.values() if d["score"] is not None]
     coverage = {
@@ -273,6 +268,15 @@ def _basis(e):
     product = m["config"]["product"]
     return {
         "product": (product["name"], product["type"]),
+        "protocol": (
+            m.get("business", False),
+            m["config"]["evaluation"].get("aliases", []),
+            m["config"]["evaluation"].get("business_claims", []),
+            m.get("method"),
+            m.get("experiment_key"),
+            m.get("adaptive", {}).get("increment"),
+            m.get("adaptive", {}).get("quiet_waves"),
+        ),
         "execution": m.get("execution"),
         "behavior": (bool(m.get("behavioral")), bool(m.get("direct_browser"))),
         "segments": m["config"].get("segments", []),
@@ -324,7 +328,10 @@ def _index(e):
 
 def _checks(e):
     checks = defaultdict(list)
-    for agent, task in _rows(_canonical(e["agents"], e.get("review", {}))):
+    from citations import assess
+
+    agents, _ = assess(e.get("manifest", {}), e["agents"], e.get("review", {}))
+    for agent, task in _rows(_canonical(agents, e.get("review", {}), e.get("manifest"))):
         for check in task["checks"]:
             checks[check["key"], check["locator"]].append(
                 (check["passed"], _cite(agent, task, check))
@@ -427,6 +434,9 @@ def compare(old, new, history=()):
     t = _translator(b)
     names = {
         "product": t("Product", "ผลิตภัณฑ์"),
+        "protocol": t(
+            "Method, business or adaptive protocol", "วิธีประเมิน การวิเคราะห์ธุรกิจหรือการปรับขนาดกลุ่ม"
+        ),
         "execution": t("Execution policy", "นโยบายการควบคุม"),
         "behavior": t("Observation protocol", "วิธีสังเกต"),
         "segments": t("Segment definitions or population weights", "นิยามกลุ่มหรือน้ำหนักประชากร"),
@@ -448,11 +458,23 @@ def compare(old, new, history=()):
             differences.append(
                 t("Actual tools or execution coverage changed.", "เครื่องมือหรือวิธีที่ใช้จริงเปลี่ยนไป")
             )
+
+    def contributors(e):
+        return {
+            (a["persona_id"], task["scenario_id"])
+            for a, task in _rows(e["agents"])
+            if task["evidence"]
+        }
+
+    if contributors(old) != contributors(new):
+        differences.append(
+            t("Contributing personas or tasks changed.", "ผู้ให้ข้อมูลหรือภารกิจที่มีหลักฐานเปลี่ยนไป")
+        )
     aligned = not differences
     same_weights = weights(a) == weights(b)
     if not same_weights:
         differences.append(
-            t("Weights changed. Overall delta withheld.", "น้ำหนักเปลี่ยนไป จึงไม่แสดงผลต่างคะแนนรวม")
+            t("Weights changed. Deltas withheld.", "น้ำหนักเปลี่ยนไป จึงไม่แสดงผลต่างคะแนน")
         )
     versions = [m["config"]["product"]["version"] for m in (a, b)]
     if versions[0] != versions[1]:
@@ -468,6 +490,6 @@ def compare(old, new, history=()):
         "current": b["run_id"],
         "comparable": aligned and same_weights,
         "differences": differences,
-        "deltas": _score_changes(old, new, aligned, same_weights, differences),
-        "issues": _issue_changes(old, new, history, aligned),
+        "deltas": _score_changes(old, new, aligned and same_weights, same_weights, differences),
+        "issues": _issue_changes(old, new, history, aligned and same_weights),
     }

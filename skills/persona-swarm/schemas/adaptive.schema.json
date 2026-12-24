@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/adaptive.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "increment",
+    "quiet_waves",
+    "locked",
+    "summary"
+  ],
+  "properties": {
+    "increment": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "quiet_waves": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "locked": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "released",
+        "waves",
+        "reason"
+      ],
+      "properties": {
+        "released": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "waves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "planned",
+              "started",
+              "completed",
+              "usable",
+              "novel",
+              "covered",
+              "required",
+              "missing_segments",
+              "missing_scenarios",
+              "missing_pairs",
+              "planned_tokens",
+              "reported",
+              "estimated",
+              "reason",
+              "signals"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "planned": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "started": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "usable": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "novel": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "covered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missing_segments": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              },
+              "missing_scenarios": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              },
+              "missing_pairs": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "planned_tokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reported": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "estimated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reason": {
+                "enum": [
+                  "in_progress",
+                  "expand",
+                  "failures",
+                  "cohort_limit",
+                  "coverage_gap",
+                  "saturation",
+                  "manual_pause",
+                  "manual_stop",
+                  "token_budget"
+                ]
+              },
+              "signals": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 4
+                }
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "reason": {
+          "enum": [
+            "in_progress",
+            "expand",
+            "failures",
+            "cohort_limit",
+            "coverage_gap",
+            "saturation",
+            "manual_pause",
+            "manual_stop",
+            "token_budget"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -22,7 +22,10 @@ def page(data, lang):
     def t(en, th):
         return th if lang == "th" else en
 
+    from planning_render import LABELS, TH
+
     labels = {
+        **{k: t(*v) for k, v in LABELS.items()},
         "offer": t("Advertised offer", "แผนตามเงื่อนไขที่ประกาศ"),
         "option": t("Visible option", "ตัวเลือกที่เห็น"),
         "behavior": t("Observed behavior", "การทำงานที่ตรวจได้"),
@@ -30,6 +33,7 @@ def page(data, lang):
         "outcome": t("Task outcome", "ผลภารกิจ"),
     }
     th_labels = {
+        **TH,
         "unknown": "ไม่ทราบ",
         "visible": "เห็น",
         "absent": "ไม่พบ",
@@ -112,7 +116,7 @@ def page(data, lang):
         '<div class="table" tabindex="0"><table><thead><tr><th>'
         + t("Factor", "ปัจจัย")
         + "</th>"
-        + "".join("<th>" + labels[k] + "</th>" for k in METRICS)
+        + "".join("<th>" + labels[k] + "</th>" for k in data.get("metrics", METRICS))
         + "</tr></thead><tbody>"
     )
     for pair in data["pairs"]:

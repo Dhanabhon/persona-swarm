@@ -16,7 +16,12 @@ def test_dispatch_budget_and_pause(project):
     rid = first["run_id"]
     assert first["blocked"] == "token_budget" and first["queue"] == []
     limit = first["next_estimate"]
-    assert checkpoint(p, rid, "resume", token_budget=limit)["queue"] == ["a-001"]
+    # A whole fixed plan must fit before even the first reservation.
+    assert not checkpoint(p, rid, "resume", token_budget=limit)["queue"]
+    assert not dispatch(p, rid)["dispatch"]
+    assert checkpoint(p, rid, "resume", token_budget=first["budget"]["planned"], capacity=1)[
+        "queue"
+    ] == ["a-001"]
     doc = dispatch(p, rid)["dispatch"][0]
     assert doc["attempt"] == 1
     assert queue(running(p, rid))["budget"]["reserved"] == limit
@@ -149,6 +154,7 @@ def test_cli_size_and_ceiling(project, mode, expected):
         mode,
         "--kind",
         "fixture",
+        "--approve-estimate",
         "--capacity",
         "10",
         "--scenario",

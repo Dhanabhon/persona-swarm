@@ -9,6 +9,38 @@
     "missing"
   ],
   "properties": {
+    "transactions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "window",
+        "observed",
+        "eligible",
+        "operator_verified"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operator_verified": {
+          "const": true
+        }
+      }
+    },
     "synthesis": {
       "type": "string",
       "minLength": 1,
@@ -88,6 +120,103 @@
             "pattern": "\\S"
           },
           "assessment": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "business_claims": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "key",
+          "subject",
+          "variants"
+        ],
+        "properties": {
+          "topic": {
+            "enum": [
+              "competitor",
+              "pricing",
+              "funnel",
+              "feature",
+              "objection",
+              "churn"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "variants": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "subject",
+                "orientation"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "subject": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "orientation": {
+                  "enum": [
+                    "same",
+                    "opposite"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "citation_checks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "verdict",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "verdict": {
+            "enum": [
+              "supported",
+              "unsupported",
+              "uncertain"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "quote": {
             "type": "string",
             "pattern": "\\S"
           }

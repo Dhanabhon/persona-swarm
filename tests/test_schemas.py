@@ -53,6 +53,8 @@ def test_all_resources_and_discovery(tmp_path):
             assert (file.parent / href).is_file(), href
     assert {doc.stem for doc in (ROOT / "references").glob("*.md")} == {
         "anti-bias",
+        "planning",
+        "business",
         "autonomous",
         "visualization",
         "consensus-analysis",

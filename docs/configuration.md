@@ -67,6 +67,11 @@ evaluation:
   max_agents: 100
   max_concurrent_agents: 6
   response_tokens: 900
+  moderate_tokens: 50000
+  high_tokens: 150000
+  very_high_tokens: 300000
+  wave_size: 10
+  quiet_waves: 2
   saturation_window: 10
   token_budget: 750000
 ```
@@ -86,6 +91,27 @@ At 100 the built-in mix gives Buyer, Customer and First-time user 15 seats each,
 Use `generate --mode custom --agents 24` to preview the roster for `custom --agents 24`. The planner rejects an oversized cohort instead of truncating it. The cap is 100 persona identities per evaluation. Adversarial review adds five independent auditors outside this count. A retry uses the same identity and can add a worker start. The operator declares available subagent slots with `--capacity`. Each eligible worker handles all assigned scenarios for one identity.
 
 The scheduler reserves an estimate for input, instructions and each task's reply. A positive `--token-budget` overrides the local limit. The ledger distinguishes estimated usage, worker totals supplied through `--tokens-used` and failed launches. Provider billing can differ. See [batch controls](../skills/persona-swarm/references/orchestration.md#pausing-and-resuming) for recovery.
+
+Use [token planning](../skills/persona-swarm/references/planning.md) for `--preview`, threshold boundaries, the approval gate and shared study caps. The optional wave settings only affect explicit `--adaptive` runs. The advisory streak remains separate. See the [business protocol](../skills/persona-swarm/references/business.md) for the optional customer task fields and separate transaction sample.
+
+## Signal and citation review
+
+New evaluations freeze these optional settings before the first assignment. Use one exact location per criterion alias and one explicit proposition per business key. Verify the terms with the project owner where needed. The Skill never guesses which opposite wording should reverse a vote.
+
+```yaml
+evaluation:
+  aliases:
+    - {locator: Plans, from_key: charge-timing, to_key: renewal-date}
+  business_claims:
+    - topic: pricing
+      key: fee
+      subject: Plus fits the monthly budget.
+      variants:
+        - {key: cost, subject: Plus is within budget., orientation: same}
+        - {key: fee, subject: Plus exceeds the monthly budget., orientation: opposite}
+```
+
+Use `review-draft --run ID` for [citation checks](../skills/persona-swarm/references/consensus-analysis.md) and candidate mappings. Optional `aliases` and `business_claims` at the root of the finish JSON add reviewed mappings without reopening the scheduler. Keep `citation_checks` in that JSON, separate from worker `citations`. The report preserves raw worker responses, operator decisions and a separate retrospective recount.
 
 ## Memory and exports
 

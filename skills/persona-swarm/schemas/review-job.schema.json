@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/review-job.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "role",
+    "status",
+    "batch",
+    "attempts",
+    "errors",
+    "unstarted",
+    "charges",
+    "estimate",
+    "response_allowance"
+  ],
+  "properties": {
+    "role": {
+      "enum": [
+        "evidence",
+        "bias",
+        "devil",
+        "statistics",
+        "business"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "active",
+        "complete",
+        "failed"
+      ]
+    },
+    "batch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "unstarted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "charges": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "enum": [
+              "reported",
+              "estimated",
+              "unstarted"
+            ]
+          },
+          "batch": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "tokens",
+          "source",
+          "batch"
+        ]
+      }
+    },
+    "estimate": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "response_allowance": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "id",
+        "assessment"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "evidence",
+            "bias",
+            "devil",
+            "statistics",
+            "business"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "assessment": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

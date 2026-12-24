@@ -170,13 +170,13 @@ def build(p, e, name):
         else None,
         "reported_tokens": sum(
             c["tokens"]
-            for a in e["manifest"]["assignments"]
+            for a in e["manifest"]["assignments"] + e["manifest"].get("review_jobs", [])
             for c in a.get("charges", [])
             if c["source"] == "reported"
         ),
         "reported_attempts": sum(
             c["source"] == "reported"
-            for a in e["manifest"]["assignments"]
+            for a in e["manifest"]["assignments"] + e["manifest"].get("review_jobs", [])
             for c in a.get("charges", [])
         ),
         "clicks": totals["clicks"],

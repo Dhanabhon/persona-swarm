@@ -70,22 +70,15 @@ resolve uncertainty. A supported agreement is valid.
 | `statistics` | Are denominators, missing cells, repeated observations and minority outcomes represented accurately? |
 | `business` | Which conclusions about adoption, costs or revenue require a real-world experiment? |
 
-Collect one object per worker with exactly `role`, a distinct local `id` and
-a nonblank `assessment`. Use IDs separate from all assignment and persona
-IDs. Record the five distinct responses in the top-level `reviewers` array of
-the JSON supplied to `finish`. Omit this array at other levels. Reconcile
-objections in `synthesis` and record critical gaps in `missing`. Never alter
-raw votes or count auditors as participants. Report additional starts,
-failures and resource use separately from the persona ledger. If any audit
-is unavailable, disclose the gap and leave the run unfinished until the
-required independent reviews can be collected. Never invent or duplicate
-an assessment.
+Use [citation review](consensus-analysis.md) to inspect unverified claims, study repeated wording and resolve direction before pooling. Give reviewers de-identified evidence relevant to their role. Preserve missing evidence and explain decisions in the synthesis.
 
-## Interpretation
+After the persona queue clears, inspect `review_queue` and `review_active`. Reserve each role before launching its worker. Do not show other reviewers' assessments or token ledgers to a reviewer. Record a local JSON object with exactly `role`, a distinct non-persona `id` and a nonblank `assessment`. Submit it on stdin. For example, after reserving the evidence role, launch the isolated reviewer and submit its return.
 
-Use the integrity section of the report to inspect score distributions,
-coverage, repeated outcomes and conflicting evidence. Shared observations
-and similar models can produce correlated judgments. Recheck the source
-before drawing conclusions from agreement. Avoid a numerical estimate of
-bias or a guarantee of neutrality. Follow the [consensus procedure](consensus-analysis.md)
-and state a test with real people.
+```sh
+python "$CLI" review-start --project "$PROJECT" --run "$RUN" --role evidence
+python "$CLI" review-submit --project "$PROJECT" --run "$RUN" --role evidence < evidence-review.json
+```
+
+Use `review-fail --run ID --role ROLE --error REASON` for failure, adding `--not-started` only for an unlaunched attempt. One retry is available. Record a measured `--tokens-used N` on submit or fail when available. Preserve active reservations through pauses. Check actual and estimated totals separately in `checkpoint`. A blocked or exhausted reviewer must be disclosed. Keep the run unfinished if all five returns cannot be collected.
+
+The final review automatically includes the accepted panel. If supplied, the `reviewers` array must match all five recorded returns. Omit it for other levels. Reconcile objections in `synthesis` and record critical gaps in `missing`. Keep reviewers out of participant denominators. Never invent or duplicate an assessment.

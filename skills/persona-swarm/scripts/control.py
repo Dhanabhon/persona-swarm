@@ -186,7 +186,7 @@ def verify(m):
     check_scope(policy)
     interactive = "target" in policy
     require(
-        m["version"] in ("0.6.1", "0.6.2", "0.6.3")
+        m["version"] in ("0.6.1", "0.6.2", "0.6.3", "0.7.0")
         and m.get("behavioral")
         and bool(m.get("direct_browser")) == interactive,
         "Execution policy mismatch",

@@ -147,7 +147,11 @@ def deliver(p, rid, aid, attempt, body):
     return {"delivered": aid, "attempt": attempt}
 
 
-def collect(p, rid, accept):
+def collect(p, rid, accept, tokens_used=None):
+    require(
+        tokens_used is None or (accept and len(accept) == 1),
+        "Supply metered usage for exactly one accepted ID",
+    )
     m = running(p, rid)
     available = {}
     for a in m["assignments"]:
@@ -164,7 +168,12 @@ def collect(p, rid, accept):
     accepted = []
     for aid in accept:
         result = transition(
-            p, rid, "submit", aid, body=json.dumps(available[aid], ensure_ascii=False)
+            p,
+            rid,
+            "submit",
+            aid,
+            body=json.dumps(available[aid], ensure_ascii=False),
+            tokens_used=tokens_used,
         )
         require("error" not in result, result.get("error", "Submission failed"))
         accepted.append(aid)

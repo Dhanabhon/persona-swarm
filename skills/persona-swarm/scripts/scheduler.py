@@ -4,6 +4,8 @@ import json
 from collections import Counter
 from math import ceil
 
+import tokens
+from adaptive import roster
 from storage import require
 
 
@@ -51,6 +53,15 @@ def payload(m, job, person, ctx):
     }
     if "bias" in m:
         request.update(bias=m["bias"], anti_bias=anti_bias(m["bias"]))
+    if m.get("analysis_revision"):
+        request["anti_bias"] += (
+            " Cite task-local IDs next to factual claims. Verify the observation actually supports the "
+            "claim, including units, conditions and negation. Use exact quotes for quoted text. "
+            "Use stable criterion keys and precise locators. Keep unsupported conclusions unknown. "
+            "Use [[ID]] to mark references. For material claims add task citations "
+            "with field (decision, reasons.<dimension>, findings.<index> or signals.<index>, zero-based), "
+            "evidence_id and quote copied verbatim from the cited observation."
+        )
     if m.get("behavioral"):
         request["behavioral"] = True
         request["direct_browser"] = bool(m.get("direct_browser"))
@@ -92,6 +103,16 @@ def payload(m, job, person, ctx):
             " choice (use/defer/reject/unknown for the simulated decision). Cite supporting observations. "
             "Judge task outcome by ability to explain the decision, separately from choice or actual operation."
         )
+    if m.get("business") and person["type"] != "brand":
+        from business import PROMPT
+
+        request["anti_bias"] += PROMPT
+        if m.get("analysis_revision"):
+            request["anti_bias"] += (
+                " Write subject as one explicit, testable proposition with stable polarity, not a label. "
+                "Support affirms the exact proposition. Counter denies it. Keep that wording even "
+                "when disagreeing. Omit a signal if its direction is unclear."
+            )
     if person["type"] == "brand":
         request["brand"] = ctx["brand"]
     return request
@@ -103,7 +124,7 @@ def estimate(request, evidence_bytes, response_tokens):
     return 1100 + ceil((size + evidence_bytes) / 3) + response_tokens * len(request["scenarios"])
 
 
-def initialize_schedule(m, people, ctx, evidence_bytes):
+def initialize_schedule(m, people, ctx, evidence_bytes, approved=False):
     response_tokens = m["config"]["evaluation"].get("response_tokens", 900)
     m["paused"] = None
     for job, person in zip(m["assignments"], people, strict=True):
@@ -112,11 +133,12 @@ def initialize_schedule(m, people, ctx, evidence_bytes):
             units = estimate(payload(m, job, person, ctx), evidence_bytes, response_tokens)
         allowance = response_tokens * len(job["scenarios"])
         job.update(batch=0, estimate=units, response_allowance=allowance, charges=[])
+    tokens.initialize(m, evidence_bytes, approved)
     m["budget"] = budget(m)
 
 
 def budget(m):
-    jobs = m["assignments"]
+    jobs = roster(m) + m.get("review_jobs", [])
     limit = m["config"]["evaluation"].get("token_budget")
     charges = [c for a in jobs for c in a["charges"]]
     used = sum(c["tokens"] for c in charges)
@@ -142,11 +164,44 @@ def verify_schedule(m):
         len(m["assignments"]) <= m["config"]["evaluation"].get("max_agents", 100),
         "Agent cap exceeded",
     )
-    for job in m["assignments"]:
+    reviewers = m.get("review_jobs", [])
+    if "admission" in m:
+        info = m["admission"]
+        limit, approved = info["initial_budget"], info["initial_approval"]
+        for event in info["events"]:
+            if event["action"] == "pause":
+                require(
+                    (limit, approved) == (event["budget"], event["approved"]),
+                    "A pause cannot change the budget",
+                )
+            limit, approved = event["budget"], event["approved"]
+        require(
+            limit == m["budget"]["limit"] and approved == info["approved"],
+            "Admission changes require an explicit resume",
+        )
+        expected = list(tokens.ROLES) if m["bias"] == "adversarial" else []
+        require([j["role"] for j in reviewers] == expected, "Invalid reviewer panel")
+        require(
+            sum(a["status"] == "active" for a in m["assignments"] + reviewers) <= m["capacity"],
+            "Too many reservations",
+        )
+        for reviewer in reviewers:
+            require(
+                (reviewer["status"] == "complete") == ("result" in reviewer)
+                and ("result" not in reviewer or reviewer["role"] == reviewer["result"]["role"]),
+                "Invalid reviewer return",
+            )
+        if any(x["attempts"] for x in reviewers):
+            require(
+                not tokens.pending(m)
+                and not any(a["status"] == "active" for a in m["assignments"]),
+                "Review before persona completion",
+            )
+    for job in m["assignments"] + reviewers:
         charges = job["charges"]
         if "response_allowance" in job:
             allowance = m["config"]["evaluation"].get("response_tokens", 900) * len(
-                job["scenarios"]
+                job.get("scenarios", [None])
             )
             require(
                 job["response_allowance"] == allowance <= job["estimate"], "Invalid reply allowance"
@@ -159,11 +214,21 @@ def verify_schedule(m):
             sum(c["source"] == "unstarted" for c in charges) == job["unstarted"],
             "Unknown worker start",
         )
-        require(bool(job["estimate"]) == bool(job["scenarios"]), "Missing or extraneous estimate")
+        require(
+            bool(job["estimate"]) == bool(job.get("scenarios", True)),
+            "Missing or extraneous estimate",
+        )
         require(
             all(c["tokens"] == 0 for c in charges if c["source"] == "unstarted"),
             "Unstarted worker cannot consume tokens",
         )
+        if "admission" in m:
+            require(
+                all(c["tokens"] > 0 for c in charges if c["source"] != "unstarted"),
+                "Missing usage charge",
+            )
+            if job["status"] == "complete":
+                require(charges and charges[-1]["source"] != "unstarted", "No started attempt")
         if charges and job["status"] != "active":
             require(
                 charges[-1]["batch"] == job["batch"], "Batch number disagrees with attempt ledger"
@@ -171,11 +236,12 @@ def verify_schedule(m):
 
 
 def reserve_slot(m, job):
-    batches = Counter(c["batch"] for a in m["assignments"] for c in a["charges"])
-    batches.update(a["batch"] for a in m["assignments"] if a["status"] == "active")
+    jobs = m.get("review_jobs", []) if "role" in job else m["assignments"]
+    batches = Counter(c["batch"] for a in jobs for c in a["charges"])
+    batches.update(a["batch"] for a in jobs if a["status"] == "active")
     last = max(batches, default=0)
     # A retry or a fresh wave after the previous workers finish starts a new batch.
-    new_wave = not any(a["status"] == "active" for a in m["assignments"])
+    new_wave = not any(a["status"] == "active" for a in jobs)
     job["batch"] = last + 1 if new_wave or batches[last] >= m["capacity"] else last
     job["attempts"] += 1
     job["status"] = "active"
@@ -203,11 +269,18 @@ def charge(job, not_started, tokens_used, body):
 def queue(m):
     jobs = m["assignments"]
     active = [a["id"] for a in jobs if a["status"] == "active"]
-    pending = [a for a in jobs if a["status"] == "pending"]
+    pending = tokens.pending(m)
+    reviewers = m.get("review_jobs", [])
+    reviewing = [a["role"] for a in reviewers if a["status"] == "active"]
+    panel = []
     available = m["capacity"] - len(active)
     selected = []
     left = m["budget"]["remaining"]
-    reason = m.get("paused")
+    reason = m.get("paused") or tokens.gate(m)
+    if not pending and not active and not reason:
+        panel = [j["role"] for j in reviewers if j["status"] == "pending"][
+            : available - len(reviewing)
+        ]
     if not reason:
         for job in pending:
             if len(selected) >= available:
@@ -220,6 +293,12 @@ def queue(m):
                 left -= job["estimate"]
             selected.append(job["id"])
     return {
+        **(
+            {"preflight": tokens.preflight(m), "review_queue": panel, "review_active": reviewing}
+            if "admission" in m
+            else {}
+        ),
+        **({"adaptive": m["adaptive"]} if "adaptive" in m else {}),
         "run_id": m["run_id"],
         "queue": selected,
         "active": active,

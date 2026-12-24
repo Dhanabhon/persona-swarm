@@ -2,6 +2,8 @@
 
 For installation with npx, Windows setup and client-specific paths, start with [the installation guide](installation.md). This walkthrough uses Codex and the source checkout.
 
+For a private review after collection, run `$persona-swarm review-draft --run ID`. Follow the [citation and signal review steps](../skills/persona-swarm/references/consensus-analysis.md) before finalizing.
+
 ## Prepare the environment
 
 Use Python 3.11 or later. From a local checkout, activate a virtual environment and install with `python -m pip install .`. This installs the runtime dependencies. Copying the skill is a separate operation. Use the [first-run commands](../README.md#first-evaluation) for an isolated example. For an existing project use the following commands from the repository.
@@ -42,7 +44,7 @@ $persona-swarm checkpoint --run 2026-12-21_001
 $persona-swarm resume --run 2026-12-21_001 --capacity 3
 ```
 
-Codex dispatches one eligible persona per available native slot. Each response is checked before it enters the results. A pause allows active work to return. A checkpoint shows completed and active IDs, available work, remaining budget and a provisional saturation trend. A resume verifies saved inputs and evidence. Keep the original files unchanged for the duration of the run. If the budget blocks progress, inspect the estimate before authorizing a higher limit. A plateau never ends a run automatically.
+Codex dispatches one eligible persona per available native slot. Each response is checked before it enters the results. A pause allows active work to return. A checkpoint shows completed and active IDs, available work, remaining budget and a provisional saturation trend. A resume verifies saved inputs and evidence. Keep the original files unchanged for the duration of the run. If the budget blocks progress, inspect the estimate before authorizing a higher limit. Fixed cohorts ignore the advisory plateau. Explicit adaptive evaluations use a [separate wave rule](../skills/persona-swarm/references/planning.md).
 
 ## Repeat with new evidence
 

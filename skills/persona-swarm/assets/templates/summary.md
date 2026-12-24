@@ -8,6 +8,8 @@ $reasons
 
 $metrics
 
+$highlights
+
 ## $first
 
 $priority

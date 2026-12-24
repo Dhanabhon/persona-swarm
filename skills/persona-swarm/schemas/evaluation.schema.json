@@ -121,6 +121,13 @@
     "review": {
       "$ref": "review.schema.json"
     },
+    "business": {
+      "$ref": "business-report.schema.json"
+    },
+    "usage": {
+      "$ref": "usage.schema.json"
+    },
+    "review_audit": {"$ref": "review-audit.schema.json"},
     "behavior": {"$ref": "behavior.schema.json"},
     "audience": {"$ref": "audience.schema.json"},
     "insights": {

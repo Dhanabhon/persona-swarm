@@ -3,11 +3,16 @@
 import json
 import re
 
+import adaptive
+import business
+import citations
 import control
+import tokens
 from analytics import analyze, eligible
-from insights import analyze_insights
+from insights import analyze_insights, check_aliases
 from profiles import diversity
 from scheduler import segment_choice, verify_schedule
+from signal_rules import Rules
 from storage import digest, read, require, validate
 
 
@@ -37,6 +42,23 @@ def snapshot_digest(m, people, ctx):
         bound.append(["behavioral", bool(m.get("behavioral")), bool(m.get("direct_browser"))])
     if "experiment_key" in m:
         bound.append(m["experiment_key"])
+    if "analysis_revision" in m:
+        bound.append(["analysis_revision", m["analysis_revision"]])
+    if "admission" in m:
+        bound.append(
+            [
+                m["version"],
+                m["method"],
+                m.get("study_runs"),
+                m["admission"]["initial_approval"],
+                m["admission"]["initial_budget"],
+                m["scope"],
+                m["command"],
+                m.get("business"),
+                {k: v for k, v in m.get("adaptive", {}).items() if k != "summary"},
+                [(j["role"], j["estimate"], j["response_allowance"]) for j in m["review_jobs"]],
+            ]
+        )
     return digest(json.dumps(bound, sort_keys=True))
 
 
@@ -68,6 +90,7 @@ def check_worker(m, a, role, worker):
     if "execution" in m:
         control.check_tasks(m, a, tasks.values())
     for sid, t in tasks.items():
+        business.check(t, bool(m.get("business")) and role != "brand")
         require(
             ("journey" in t) == bool(m.get("behavioral")),
             "Supply journey only for behavioral tasks",
@@ -143,6 +166,11 @@ def check_worker(m, a, role, worker):
                 f"{sid}: conflicting checks",
             )
             checks.add(identity)
+        if m.get("analysis_revision"):
+            rules = Rules(m["config"]["evaluation"])
+            list(business.positions(t, rules))
+            list(citations.links(t))
+            check_aliases(t, rules)
 
 
 def counts(m):
@@ -164,6 +192,8 @@ def final_status(m):
     c = counts(m)
     if not c["completed"]:
         return "failed"
+    if any(j["status"] != "complete" for j in m.get("review_jobs", [])):
+        return "partial"
     return (
         "partial"
         if c["failed"] or any(a["status"] == "skipped" and a["scenarios"] for a in m["assignments"])
@@ -172,22 +202,65 @@ def final_status(m):
 
 
 def check_review(m, review):
+    if "transactions" in review:
+        obs = review["transactions"]
+        require(
+            m.get("business") and obs["observed"] <= obs["eligible"],
+            "Invalid operator transaction sample",
+        )
     if m.get("bias") != "adversarial":
         require("reviewers" not in review, "Separate reviewers are only for adversarial runs")
         return
     require(m["kind"] != "single-agent", "Independent reviewers required")
     reviewers = review.get("reviewers", [])
-    require(len(reviewers) == 5, "Adversarial review requires five reviewers")
+    if "review_jobs" in m:
+        expected = [j["result"] for j in m["review_jobs"] if "result" in j]
+        require(
+            sorted(reviewers, key=lambda x: x["role"]) == sorted(expected, key=lambda x: x["role"]),
+            "Reviewers disagree with reserved returns",
+        )
+    else:
+        require(len(reviewers) == 5, "Adversarial review requires five reviewers")
     unique(reviewers, "role")
     ids = {r["id"].strip().casefold() for r in reviewers}
     reserved = {a[key] for a in m["assignments"] for key in ("id", "persona_id")}
     require(
-        len(ids) == 5 and ids.isdisjoint(reserved), "Use five distinct non-persona reviewer IDs"
+        len(ids) == len(reviewers) and ids.isdisjoint(reserved),
+        "Use five distinct non-persona reviewer IDs",
     )
     require(
-        len({r["assessment"].strip().casefold() for r in reviewers}) == 5,
+        len({r["assessment"].strip().casefold() for r in reviewers}) == len(reviewers),
         "Use distinct reviewer assessments",
     )
+
+
+def derive(m, people, scenarios, agents, review):
+    """One projection for finalization and audit. Never rewrite a worker or a live wave."""
+    rules = Rules(m["config"]["evaluation"], review)
+    if m.get("analysis_revision"):
+        rules.verify_matches(agents)
+    filtered, quality = citations.assess(m, agents, review)
+    analysis = {}
+    if quality is not None:
+        quality["waves"] = adaptive.recount(m, agents, rules)
+        analysis["review_audit"] = quality
+        if any(quality["counts"].get(k) for k in ("flagged", "unsupported", "uncertain")):
+            gap = (
+                "มีข้ออ้างที่ต้องตรวจหลักฐานเพิ่มเติม"
+                if m["config"]["evaluation"]["language"] == "th"
+                else "Unresolved claims need evidence review."
+            )
+            review = {**review, "missing": [*review["missing"], gap]}
+    analysis.update(analyze(m, people, scenarios, filtered, review))
+    if "budget" in m:
+        analysis["insights"] = analyze_insights(m, people, filtered, review)
+    if m.get("business"):
+        analysis["business"] = business.analyze(m, filtered, review)
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0"):
+        from audience import analyze_audience
+
+        analysis["audience"] = analyze_audience(m, people, filtered)
+    return analysis
 
 
 def audit(e):
@@ -195,6 +268,10 @@ def audit(e):
     m = e["manifest"]
     control.verify(m)
     check_review(m, e["review"])
+    require(
+        all(j["status"] == "complete" for j in m.get("review_jobs", [])),
+        "Incomplete reviewer panel",
+    )
     require(
         m["counts"] == counts(m) and m["status"] == final_status(m) and m["finished_at"],
         "Manifest counts or status disagree",
@@ -231,15 +308,29 @@ def audit(e):
             check_worker(m, a, person["type"], result["result"])
         else:
             require(result["result"] is None, "Incomplete jobs cannot contribute votes")
-    for name, value in analyze(m, e["personas"], e["scenarios"], e["agents"], e["review"]).items():
-        require(value == e[name], f"{name} does not match validated raw results")
+    adaptive.refresh(m, e["personas"], e["agents"], verify=True)
+    computed = derive(m, e["personas"], e["scenarios"], e["agents"], e["review"])
+    for name, value in computed.items():
+        label = {
+            "business": "Business report",
+            "audience": "Audience analysis",
+            "insights": "Insights",
+            "review_audit": "Citation audit",
+        }.get(name, name)
+        require(value == e.get(name), f"{label} does not match validated raw results")
+    for key in ("business", "review_audit", "audience"):
+        require(key in computed or key not in e, f"Unexpected {key} analysis")
     verify_schedule(m)
+    if "admission" in m:
+        require(
+            m["admission"].get("stop") == tokens.stop_reason(m)
+            and e.get("usage") == tokens.usage(m),
+            "Token usage or stop reason missing or inconsistent",
+        )
+    else:
+        require("usage" not in e, "Unexpected usage in legacy snapshot")
     if "budget" in m:
         require(diversity(e["personas"]) == m["diversity"], "Diversity counts disagree")
-        require(
-            analyze_insights(m, e["personas"], e["agents"], e["review"]) == e.get("insights"),
-            "Insights disagree with raw responses",
-        )
     require(
         not m.get("direct_browser") or (m.get("behavioral") and m["kind"] != "single-agent"),
         "Invalid direct observation mode",
@@ -248,21 +339,12 @@ def audit(e):
         from behavior import analyze_behavior
 
         require(
-            m["version"] in ("0.6.0", "0.6.1", "0.6.2", "0.6.3")
+            m["version"] in ("0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0")
             and e.get("behavior") == analyze_behavior(m, e["agents"]),
             "Behavioral summary differs from journeys",
         )
     else:
         require("behavior" not in e, "Unexpected behavioral summary")
-    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3"):
-        from audience import analyze_audience
-
-        require(
-            e.get("audience") == analyze_audience(m, e["personas"], e["agents"]),
-            "Audience analysis disagrees with raw responses",
-        )
-    else:
-        require("audience" not in e, "Unexpected audience analysis in legacy run")
     comparison = e["comparison"]
     require((comparison is not None) == bool(m["baseline"]), "Missing comparison or baseline")
     if comparison:

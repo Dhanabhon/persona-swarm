@@ -25,6 +25,7 @@ def test_bias_routes(project, mode, level):
             str(p.root),
             "--kind",
             "fixture",
+            "--approve-estimate",
             "--evidence",
             version + ".md",
             "--language",
@@ -57,6 +58,9 @@ def test_bias_routes(project, mode, level):
                 {"id": "audit-" + role, "role": role, "assessment": f"Fixture review for {role}"}
                 for role in ("evidence", "bias", "devil", "statistics", "business")
             ]
+            from test_bias_engine import review_panel
+
+            review_panel(p, rid, review["reviewers"])
         finish(p, rid, review)
         e = load_run(p, rid)
         assert e["manifest"]["bias"] == level

@@ -21,7 +21,130 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [View still screenshots and the score table](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
-## Reviewed journeys · v0.6.3 preview
+## Business intelligence, token budgets and Adaptive Swarm · v0.7.0
+
+**Quick remains the default** when you ask for an evaluation without a depth. Evaluations stop before transactions. The examples use the fictional [Pocket Pages files](examples/mobile-app/README.md).
+
+### Preview a run before spending tokens
+
+```text
+$persona-swarm quick --evidence A.md --preview
+$persona-swarm custom --agents 24 --adaptive --business --evidence A.md --preview
+$persona-swarm swarm --adaptive --bias adversarial --evidence A.md --preview
+```
+
+Preview validates inputs and estimates the eligible roster, scenario assignments and independent reviewers. It saves no run and starts no workers. Remove `--preview` to request the evaluation. The operator shows the plan before dispatch. A blocked queue has no available assignments.
+
+| Estimated tokens | Default action |
+| --- | --- |
+| Below 50,000 | Low. Show the estimate and proceed. |
+| 50,000–149,999 | Moderate. Inform and proceed. |
+| 150,000–300,000 | High. Warn and offer cheaper scopes. |
+| Above 300,000 | Very high. Ask once unless already approved for this plan. |
+| Above a specified cap | Block even with approval. Request fewer tasks, a smaller cohort or an explicit budget change. |
+
+These are **examples from the scheduler**, recalculated using the unmodified English-language run of the Pocket Pages mobile-app configuration with `A.md`, standard bias, one 900-token reply allowance per assigned task and no optional modules. The project explicitly lists three personas and one scenario. Full respects that list. Focused modes use their own task selection. Retest uses the quick baseline and `B.md` on version B.
+
+| Mode | Eligible personas | Scenarios | Task assignments | Estimated tokens |
+| --- | ---: | ---: | ---: | ---: |
+| quick | 3 | 1 | 3 | 15,081 |
+| standard | 10 | 1 | 10 | 50,419 |
+| full | 3 | 1 | 3 | 15,081 |
+| deep | 50 | 1 | 50 | 253,007 |
+| swarm | 100 | 1 | 100 | 506,429 |
+| custom --agents 24 | 24 | 1 | 24 | 121,219 |
+| pricing | 2 | 1 | 2 | 10,329 |
+| ux | 3 | 2 | 4 | 16,208 |
+| brand | 1 | 1 | 1 | 4,935 |
+| retest | 3 | 1 | 3 | 15,156 |
+
+To reproduce, prepare the demo project and pass `--language en --evidence A.md --preview` with each mode. Use `--baseline ID --product-version B --evidence B.md --language en --preview` for retest. On the same inputs, adversarial swarm estimates **519,266** for the personas plus **460,725** for five independent reviewers. The panel estimate allows each reviewer to see the planned responses. This is a maximum plan for one attempt per assignment. Actual sizes change with evidence, reply allowances, languages, tasks and reviewer scope.
+
+The estimator includes the serialized brief, evidence bytes and instruction allowance. It excludes operator synthesis, retry costs and unpredictable reasoning, tool, image, browser and autonomous overhead. Admission control cannot guarantee billing or remaining subscription quota. Try fewer scenarios, shorter evidence, a smaller cohort or a lower response allowance. See the [calculation and wave protocol](skills/persona-swarm/references/planning.md).
+
+In `.persona-swarm/config.yaml`, merge the following optional keys into `evaluation`. The commented cap is an example. The three thresholds must increase.
+
+```yaml
+evaluation:
+  moderate_tokens: 50000
+  high_tokens: 150000
+  very_high_tokens: 300000
+  response_tokens: 900
+  # token_budget: 250000
+  wave_size: 10
+  quiet_waves: 2
+```
+
+Use `resume --run ID --approve-estimate` after explicit approval of a very high estimate. An explicitly authorized `--token-budget N` sets a cap and counts as approval within that limit. Saved configuration limits remain in force unless explicitly changed. Inspect `checkpoint` before resuming. Previously accepted work and active reservations stay on the ledger. Measured totals, estimated charges, unmetered attempts, retries, failed launches and remaining budget are separate. Reviewer usage is listed separately from persona votes.
+
+### Choose the sample size as evidence arrives
+
+```text
+$persona-swarm custom --agents 40 --adaptive --business --evidence A.md
+$persona-swarm checkpoint --run ID
+$persona-swarm resume --run ID --token-budget 250000
+```
+
+Only use the last command when authorizing that budget. The maximum plan must fit before the first reservation. The initial wave covers up to ten eligible personas. Capacity limits simultaneous workers independently. In the 100-person standard-bias example, the initial ten cost an estimated 50,419 tokens, the next ten 50,637 and the entire roster 506,429. The scheduler prioritizes diverse roles, customer segments and tasks before dispatch.
+
+By default two consecutive fully covered waves with no new signals allow an early stop. A new objection or contradictory check can extend the study at the same screen. Missing or failed responses cannot establish saturation. Review wave counts, reasons and citations, including minority views. An early stop remains partial. Use `report --run ID` or `dashboard --run ID` to open it. Automatic selection considers completed runs only. Adaptive samples and segment weights cannot establish population shares. Matched experiments lock the full cohort across variants. Retests reuse the eligible contributors, including an early-stopped baseline. The comparison withholds unsupported changes when contributors, tasks, weights or protocols differ.
+
+### Test the commercial decision separately
+
+```text
+$persona-swarm pricing --business --evidence A.md
+$persona-swarm full --business --scenario competitor-comparison --scenario retention --evidence offers.md
+$persona-swarm experiment --business --design .persona-swarm/prices.json --evidence neutral-offer.md --preview
+$persona-swarm experiment-report --id STUDY
+```
+
+For a fictional price experiment, save this design, hold the product facts constant and use a neutral evidence file that does not contradict either price. Remove `--preview` to create the arms. Finish each before requesting the comparison. The study budget is divided between arms, with five additional reviewers **per arm** if adversarial.
+
+```json
+{
+  "template": "Assume the next monthly renewal is {price}. Explain the cost and decide what to do.",
+  "factors": {"price": ["99 THB", "129 THB"]},
+  "roles": ["buyer", "customer", "price-sensitive"],
+  "success": "Explain the bill and next step, including the option to decline."
+}
+```
+
+A synthetic example can show **offer understood**, **task passed**, **easy to use**, **insufficient value**, **declined to buy**, **unwilling to pay** and **observed transactions unknown** together. Only a direct journey can establish observed completion. The [business contract](skills/persona-swarm/references/business.md) covers competitor comparisons, pricing experiments, pre-submit funnel stages, feature demand, objections and churn risks. Reports rank hypotheses by evidence and uncertainty, preserve opposing citations and give each a measurable real-world test. Simulated decisions cannot forecast sales or conversion.
+
+### Review claims before finalizing
+
+Use `$persona-swarm review-draft --run ID` after collection. This offline inspection also works with earlier finalized runs. Keep the output private.
+
+| Question | How the review handles it |
+| --- | --- |
+| Are two findings the same? | [Freeze aliases](skills/persona-swarm/references/planning.md) for equivalent criteria at the same step. Compare literal, live and reviewed signal counts without changing completed waves. |
+| Does a vote support the same proposition? | [Align business wording](skills/persona-swarm/references/business.md) before pooling. “Fits the budget” and “exceeds the budget” have opposite directions. Unmapped wording stays separate. |
+| Does the cited observation support the claim? | [Inspect the statement and its source](skills/persona-swarm/references/consensus-analysis.md). Check flagged amounts, quotes and possible source swaps. Record decisions and leave uncertainty visible. |
+
+```sh
+python "$CLI" review-draft --project "$PROJECT" --run "$RUN"
+python "$CLI" review-draft --project "$PROJECT" --run "$RUN" --preview-review < "$PROJECT/.persona-swarm/proposed.json"
+```
+
+The second command previews a complete proposed review. Reviewers remain responsible for checking meaning. Only `finish` can finalize an open run. See the [configuration example](docs/configuration.md#signal-and-citation-review).
+
+### Operator commands and migration
+
+The [prompt guide](#prompt-guide) covers evaluation modes. The Python interface uses `python "$SKILL/scripts/swarm.py" COMMAND --project PATH`. Use `COMMAND --help` for exact flags. The host alone can launch workers.
+
+| Purpose | Commands |
+| --- | --- |
+| Prepare and inspect | `doctor`, `init`, `validate-config`, `generate`, `scenario-audit` |
+| Evaluate | `quick`, `standard`, `full`, `deep`, `swarm`, `custom`, `pricing`, `ux`, `brand`, `retest`, `experiment` |
+| Manage assignments | `queue`, `start`, `submit`, `fail`, `dispatch`, `deliver`, `collect`, `checkpoint`, `pause`, `resume` |
+| Authorized isolated work | `session-open`, `probe`, `session-close` |
+| Inspect claims and preview corrections offline | `review-draft` |
+| Record independent auditors | `review-start`, `review-submit`, `review-fail` |
+| Finalize and inspect offline | `finish`, `validate-results`, `scores`, `report`, `compare`, `experiment-report`, `journey-review`, `dashboard` |
+
+Earlier finalized snapshots remain readable. Finish older open runs with their original skill before switching. New fixed-size runs retain existing rosters. New budget gates apply to every evaluation, including fixtures. Adversarial operators now [reserve and return each reviewer](skills/persona-swarm/references/anti-bias.md) before finishing. Use a fresh baseline to change the business or adaptive protocol. Never backfill missing observations. Keep private study data in the selected project's ignored workspace.
+
+## Reviewed journeys · included in v0.7.0
 
 See which actions each persona took, then check how many people contributed to a cluster of clicks. The private dashboard includes a step-by-step journey map, a task funnel, a click heatmap with a text table and keyboard-controlled replay. Repeated clicks count separately. The report shows missing frames, timing scope and available measured costs. Large counts use thousands separators in English and Thai.
 
@@ -30,7 +153,7 @@ $persona-swarm journey-review --run 2026-12-21_001
 $persona-swarm dashboard --run 2026-12-21_001 --journey-review review.json
 ```
 
-In this checkout, start with an existing behavioral run. The first command prints a blank review. Follow the [private frame review procedure](skills/persona-swarm/references/visualization.md) before running the second. It writes a separate `JOURNEYS.html` with embedded reviewed images. Keep it private. Neither command starts workers or captures screens.
+Start with an existing behavioral run. The first command prints a blank review. Follow the [private frame review procedure](skills/persona-swarm/references/visualization.md) before running the second. It writes a separate `JOURNEYS.html` with embedded reviewed images. Keep it private. Neither command starts workers or captures screens.
 
 ## Autonomous journeys · v0.6.2
 
@@ -118,7 +241,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.6.2)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.0)
 
 ### Choose your client
 

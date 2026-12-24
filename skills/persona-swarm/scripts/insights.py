@@ -3,6 +3,7 @@
 from collections import defaultdict
 
 from analytics import _canonical, _rows
+from storage import require
 
 
 def _criterion_votes(task):
@@ -13,6 +14,16 @@ def _criterion_votes(task):
             yield finding["key"], locations[finding["evidence_id"]], "fail"
     for check in task["checks"]:
         yield check["key"], check["locator"], "pass" if check["passed"] else "fail"
+
+
+def check_aliases(task, rules):
+    """One task cannot both affirm and deny the same criterion after mapping."""
+    votes = {}
+    for key, loc, outcome in _criterion_votes(task):
+        require(
+            votes.setdefault((loc, rules.key(loc, key)), outcome) == outcome,
+            "Conflicting checks after aliasing",
+        )
 
 
 def _conflicts(votes):
@@ -121,13 +132,13 @@ def _trend(m, agents, review):
 
 def saturation(m, agents, review):
     """A checkpoint signal only. Never advance, skip or stop the scheduler."""
-    return _trend(m, _canonical(agents, review), review)
+    return _trend(m, _canonical(agents, review, m), review)
 
 
 def analyze_insights(m, people, agents, review):
     """Summarize one verified response per assigned persona and scenario."""
     profiles = {p["id"]: p for p in people}
-    normalized = _canonical(agents, review)
+    normalized = _canonical(agents, review, m)
     responses = {scenario: [] for scenario in m["config"]["scenarios"]}
     votes = defaultdict(lambda: defaultdict(set))
     for agent, task in _rows(normalized):

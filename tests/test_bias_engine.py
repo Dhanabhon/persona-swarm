@@ -41,6 +41,15 @@ def test_bias_packet(project, level):
             deliver(project, rid, job["assignment"], 1, json.dumps(body))
 
 
+def review_panel(project, rid, panel=PANEL):
+    from runs import review_transition
+
+    for result in panel:
+        role = result["role"]
+        review_transition(project, rid, "review-start", role)
+        review_transition(project, rid, "review-submit", role, body=json.dumps(result))
+
+
 def complete(project, level=None):
     rid = begin(project, "quick", kind="fixture", bias=level, evidence=["A.md"])["run_id"]
     while ids := queue(running(project, rid))["queue"]:
@@ -56,6 +65,7 @@ def complete(project, level=None):
     if level == "adversarial":
         with pytest.raises(ValueError, match="five reviewers"):
             finish(project, rid, REVIEW)
+        review_panel(project, rid)
         finish(project, rid, panel)
     else:
         with pytest.raises(ValueError, match="only for adversarial"):

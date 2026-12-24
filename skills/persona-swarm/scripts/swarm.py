@@ -18,6 +18,19 @@ def parser():
         command.add_argument("--project", required=True, help="Existing target product directory")
         return command
 
+    def plan_flags(cmd):
+        cmd.add_argument(
+            "--approve-estimate",
+            action="store_true",
+            help="Record explicit approval for this estimate",
+        )
+        cmd.add_argument(
+            "--preview", action="store_true", help="Estimate only without saving a run"
+        )
+        cmd.add_argument("--business", action="store_true")
+        cmd.add_argument("--adaptive", action="store_true")
+        cmd.add_argument("--token-budget", type=int)
+
     for name in ("init", "generate", "validate-config"):
         cmd = sub(name)
         cmd.add_argument("--preset")
@@ -107,7 +120,7 @@ def parser():
             action="store_true",
             help="One goal with independent direct sessions and verified cleanup",
         )
-        cmd.add_argument("--token-budget", type=int)
+        plan_flags(cmd)
         if name in ("custom", "swarm"):
             cmd.add_argument("--agents", type=int)
     for name in (
@@ -126,6 +139,7 @@ def parser():
         if name == "pause":
             cmd.add_argument("--reason", required=True)
         if name == "resume":
+            cmd.add_argument("--approve-estimate", action="store_true")
             cmd.add_argument("--capacity", type=int)
             cmd.add_argument("--token-budget", type=int)
         if name in ("deliver", "probe", "session-open", "session-close"):
@@ -133,6 +147,7 @@ def parser():
             cmd.add_argument("--attempt", type=int, required=True)
         if name == "collect":
             cmd.add_argument("--accept", nargs="+")
+            cmd.add_argument("--tokens-used", type=int, help="Measured total for one accepted ID")
     for name in (
         "start",
         "fail",
@@ -160,6 +175,20 @@ def parser():
             )
         if name == "finish":
             cmd.add_argument("--skip-reason")
+    draft_cmd = sub("review-draft")
+    draft_cmd.add_argument("--run", required=True)
+    draft_cmd.add_argument(
+        "--preview-review", action="store_true", help="Read proposed finish JSON on stdin"
+    )
+    for name in ("review-start", "review-submit", "review-fail"):
+        cmd = sub(name)
+        cmd.add_argument("--run", required=True)
+        cmd.add_argument("--role", required=True)
+        if name != "review-start":
+            cmd.add_argument("--tokens-used", type=int)
+        if name == "review-fail":
+            cmd.add_argument("--error", required=True)
+            cmd.add_argument("--not-started", action="store_true")
     for name in ("scenario-audit", "experiment"):
         cmd = sub(name)
         cmd.add_argument("--design", required=name == "experiment")
@@ -170,6 +199,7 @@ def parser():
                 "--bias", choices=["standard", "strict", "adversarial"], default="standard"
             )
         else:
+            plan_flags(cmd)
             cmd.add_argument("--evidence", action="append", required=True)
             cmd.add_argument(
                 "--bias", choices=["standard", "strict", "adversarial"], default="standard"
@@ -238,7 +268,16 @@ def execute(command, project, **args):
         return export(p, data)
     body = (
         sys.stdin.read()
-        if command in {"submit", "finish", "deliver", "probe", "session-open", "session-close"}
+        if command
+        in {
+            "review-submit",
+            "submit",
+            "finish",
+            "deliver",
+            "probe",
+            "session-open",
+            "session-close",
+        }
         else ""
     )
     require(command == "init" or p.home.is_dir(), "Run init first in the target project")
@@ -247,6 +286,16 @@ def execute(command, project, **args):
             from experiments import handle
 
             return handle(p, command, **args)
+        if command == "review-draft":
+            from runs import review_draft
+
+            return review_draft(
+                p, args["run"], sys.stdin.read() if args.get("preview_review") else None
+            )
+        if command.startswith("review-"):
+            from runs import review_transition
+
+            return review_transition(p, args.pop("run"), command, body=body, **args)
         if command == "queue":
             return queue(running(p, args["run"]))
         if command in ("checkpoint", "pause", "resume"):
@@ -264,7 +313,7 @@ def execute(command, project, **args):
         if command == "deliver":
             return deliver(p, args["run"], args["assignment"], args["attempt"], body)
         if command == "collect":
-            return collect(p, args["run"], args["accept"])
+            return collect(p, args["run"], args["accept"], args.get("tokens_used"))
         if command == "init":
             return initialize(p, args["preset"], args["name"], args["language"])
         if command == "generate":

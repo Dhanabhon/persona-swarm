@@ -344,6 +344,7 @@ def test_full_cohort_does_not_grant_100_screens(project):
         "swarm",
         "--agents",
         "100",
+        "--approve-estimate",
         "--kind",
         "fixture",
         "--computer-use",

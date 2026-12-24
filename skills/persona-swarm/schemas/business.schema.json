@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/business.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "comprehension",
+    "usability",
+    "value",
+    "intent",
+    "willingness",
+    "stage",
+    "evidence_id",
+    "signals"
+  ],
+  "properties": {
+    "comprehension": {
+      "enum": [
+        "understood",
+        "misunderstood",
+        "unknown"
+      ]
+    },
+    "usability": {
+      "enum": [
+        "easy",
+        "difficult",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "value": {
+      "enum": [
+        "worthwhile",
+        "insufficient",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "intent": {
+      "enum": [
+        "buy",
+        "defer",
+        "decline",
+        "unknown"
+      ]
+    },
+    "willingness": {
+      "enum": [
+        "willing",
+        "unwilling",
+        "conditional",
+        "unknown"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "offer",
+        "compare",
+        "select",
+        "checkout",
+        "unknown"
+      ]
+    },
+    "evidence_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "key",
+          "subject",
+          "stance",
+          "confidence",
+          "reason",
+          "evidence_id"
+        ],
+        "properties": {
+          "topic": {
+            "enum": [
+              "competitor",
+              "pricing",
+              "funnel",
+              "feature",
+              "objection",
+              "churn"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stance": {
+            "enum": [
+              "support",
+              "counter"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  }
+}

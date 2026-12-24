@@ -38,6 +38,7 @@ cannot be inferred.
 | `$persona-swarm deep` | Evaluate 50 profiles with varied situations across the configured tasks. |
 | `$persona-swarm swarm` | Evaluate 100 profiles in capacity-limited batches. Monitor saturation, conflicts and budget. |
 | `$persona-swarm custom --agents 24` | Evaluate 1–100 profiles. With no count use the explicit project list. |
+| `$persona-swarm custom --agents 40 --adaptive --business --preview` | Show a costed wave plan without opening a run. Omit the preview flag only for a requested evaluation. |
 | `$persona-swarm checkpoint --run ID` | Inspect the saved queue, coverage, budget and current saturation without launching workers. |
 | `$persona-swarm pause --run ID --reason "Review"` | Stop new dispatches, keep active work and save the reason. |
 | `$persona-swarm resume --run ID` | Inspect the checkpoint, verify inputs and available slots, then continue pending work using the [worker protocol](references/orchestration.md). |
@@ -46,6 +47,7 @@ cannot be inferred.
 | `$persona-swarm brand` | Compare a reference promise with language, defaults and behavior. With no benchmark describe perceived voice and leave fit unscored. |
 | `$persona-swarm retest --baseline 2026-12-21_001` | Select a baseline first, repeat the original tasks on new evidence in a fresh run and compare. Blind workers to previous results. |
 | `$persona-swarm compare 2026-12-21_001 2026-12-22_001` | Compare those runs or the latest comparable pair offline. Never dispatch workers. |
+| `$persona-swarm review-draft --run ID` | Inspect evidence links, candidate aliases, business polarity and wave counts offline. Never dispatch workers. |
 | `$persona-swarm journey-review --run ID` | Print an unapproved, run-bound review draft. No image access or dispatch. |
 | `$persona-swarm dashboard --run ID --journey-review review.json` | Build a separate private journey dashboard from explicitly reviewed local frames. No dispatch. |
 | `$persona-swarm report` | Rebuild enabled exports offline from a named run or the latest completed run. Never dispatch workers. |
@@ -78,6 +80,16 @@ evaluation, use the returned capacity as a ceiling, honoring any lower
 user limit. Recheck after setup or initialization. If native dispatch is
 unavailable or unknown, disclose this and apply the fallback rules below.
 For local reports, comparisons and generation, no delegation tool is needed.
+
+## Before any evaluation dispatch
+
+Follow [token admission and adaptive sampling](references/planning.md). Use `--preview` to estimate any evaluation, retest or experiment without creating runs. For a preview request, show the result and stop without launching workers. Treat it as an offline operation. Otherwise show eligible personas, scenario assignments, reviewer count, tokens, any cap and percentage, uncertainty and cheaper options before dispatching. Present the full study total for experiments. Respect `blocked` and inspect the returned queue. Never dispatch outside reservations.
+
+Default thresholds are low below 50,000, moderate from 50,000 and high from 150,000 through 300,000 inclusive. Inform and proceed for low or moderate. Warn and offer alternatives for high. Above 300,000 ask once before starting unless the applicable budget or estimate was explicitly approved. Use the configured thresholds when changed. Record approval with `resume --run ID --approve-estimate` or the matching evaluation flag. An explicit cap takes precedence. Never raise it silently. Estimates cannot guarantee a bill or subscription balance.
+
+Use `--adaptive` only by request. Show the initial wave, next increment, maximum plan and independent panel cost. Release up to ten eligible personas first. Wait for the entire wave, then follow the saved wave decision. Keep capacity separate from wave size, keep all workers blind to previous responses and preserve minority signals. Report partial coverage, reasons and limitations. Lock the cohort for matched experiments and retests.
+
+Use `--business` for explicit commercial analysis. Read the [business contract](references/business.md). Collect independent task-level judgments from customers. Distinguish understanding, task outcomes, observed completion, perceived value, usability, intent, willingness and observed payments. Prioritize evidence-backed hypotheses with a real-world test for each. No inference of demand or conversion from simulated votes.
 
 ## Optional behavioral evaluation
 
@@ -213,19 +225,21 @@ a failed task.
 python "$CLI" fail --project "$PROJECT" --run "$RUN" --assignment "$ID" --error "Worker timed out"
 ```
 
-For adversarial runs, collect all five independent assessments as
-`reviewers` in the final review JSON following the
+For adversarial runs, reserve each returned `review_queue` role with `review-start` before dispatch. Record a separate `review-submit` or `review-fail` for each attempt. Require all five independent assessments before finishing. Follow the
 [auditor instructions](references/anti-bias.md).
 Do not substitute a single agent for the auditors.
 
-Apply [consensus and conflict review](references/consensus-analysis.md).
+Run `review-draft --run ID` after collection. Follow [consensus and conflict review](references/consensus-analysis.md).
+Check the claim against the cited observation. Record unsupported, uncertain and supported links with the returned IDs.
+Compare proposition wording and direction before combining votes. Preview the complete review with `--preview-review` on stdin.
+Use frozen rules for live sampling. Late mappings only change synthesis and a separate recount. Keep source responses private.
 Include a `synthesis` string explaining shared observations, disagreements
 and what would change the decision. Cite the persona IDs and relevant steps.
 Identify the highest-risk assumption and a measurable experiment with real
 people. Supply them as `risk` and `experiment` strings and include a
 `missing` array of critical evidence gaps, empty only if none remain.
 Pass the review JSON to `finish` on stdin. Account for any unstarted
-assignments with `--skip-reason` and an accurate explanation.
+assignments with `--skip-reason` and an accurate explanation. The scheduler accounts for a verified adaptive stop automatically.
 
 ```sh
 python "$CLI" finish --project "$PROJECT" --run "$RUN"

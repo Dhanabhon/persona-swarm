@@ -1,12 +1,14 @@
 # Persona Swarm roadmap to v1.0.0
 
-**Current release · v0.6.2** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
+**Current release · v0.7.0** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
 
 The goal for v1.0.0 is a repeatable product evaluation process with published evidence of where simulated findings agree with human observations and where they diverge. We plan to keep the limit at 100 personas while improving the quality of the evidence.
 
 ## What ships today
 
-v0.6.2 lets workers choose their own paths to a shared goal in isolated sessions. It supports opt-in Computer Use with per-worker capability checks and reports the method each worker actually used. It supports mobile and desktop journeys with evidence for individual actions, timing and stop points. Persona Swarm also includes audience segments, profile similarity checks, repeated reasoning checks and optional population weighting. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
+v0.7.0 adds token previews, optional business analysis and adaptive waves. Reviewers can trace claims to worker excerpts and replay journeys privately using reviewed frames.
+
+Persona Swarm lets workers choose their own paths to a shared goal in isolated sessions. It supports opt-in Computer Use with per-worker capability checks and reports the method each worker actually used. It supports mobile and desktop journeys with evidence for individual actions, timing and stop points. Persona Swarm also includes audience segments, profile similarity checks, repeated reasoning checks and optional population weighting. It supports 1–100 personas, native worker orchestration, three anti-bias levels, evidence-based scoring, English and Thai dashboards, and matched retests with radar charts. Adversarial runs add five independent reviewers who do not vote. See the [current commands](README.md#prompt-guide) and [supported clients](docs/compatibility.md).
 
 ## Proposed milestones
 
@@ -19,8 +21,8 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.6.0 | Behavioral evaluation | Released |
 | v0.6.1 | Native Computer Use & Capability Detection | Released |
 | v0.6.2 | Autonomous Journey & Session Isolation | Released |
-| v0.6.3 | Journey Visualization, Heatmap & Replay | Local development |
-| v0.7.0 | Business intelligence | 1–2 weeks |
+| v0.6.3 | Journey Visualization, Heatmap & Replay | Included in v0.7.0 |
+| v0.7.0 | Business intelligence, token awareness and adaptive sampling | Released |
 | v0.8.0 | Research and validation | 4–8 weeks |
 | v0.9.0 | Release candidate | 1–2 weeks |
 | v1.0.0 | Stable release | After validation |
@@ -99,7 +101,7 @@ Review the question before starting workers. A strict deadline can determine a d
 
 ### v0.6.3 · Journey Visualization, Heatmap & Replay
 
-**Local development** · [Reviewed frame protocol](skills/persona-swarm/references/visualization.md)
+**Included in v0.7.0** · [Reviewed frame protocol](skills/persona-swarm/references/visualization.md)
 
 - Use opt-in, reviewed frames for a journey map, heatmap, funnel and replay. Group positions only across compatible screens and viewports.
 - Show missing frames, timing scope, measured costs when available and an accessible text alternative. Keep private artifacts local.
@@ -108,11 +110,19 @@ Review the question before starting workers. A strict deadline can determine a d
 
 ### v0.7.0 · Business intelligence
 
+**Released** · [Business evidence](skills/persona-swarm/references/business.md) · [Token awareness and Adaptive Swarm](skills/persona-swarm/references/planning.md)
+
+- Show current assignment, reviewer and token estimates before dispatch. Enforce configurable warnings, approval and explicit caps. Reconcile active reservations, attempts, missing measurements and non-voting reviewer usage.
+- Keep adaptive selection optional. Start with up to ten eligible profiles and use evidence, conflicts and segment–scenario coverage to decide whether to expand. Record wave costs and reasons. Preserve fixed cohorts for matched tests.
+- Freeze equivalent criteria at exact locations before sampling and report the effect of later mappings without rewriting the stop.
+- Reconcile business propositions with explicit direction, preserve genuine opposition and inspect claim-level citations against observations.
 - Compare competitors, pricing experiments, conversion funnels, feature demand, customer objections and churn risks.
 - Separate usability, perceived value, purchase intent, willingness to pay and observed transactions.
 - Prioritize opportunities by supporting evidence and uncertainty. Pair each recommendation with a measurable real-world test.
 
 **Acceptance example** — A persona can understand a paid offer, complete the task and decline to buy. The report preserves all three outcomes without estimating sales from simulated votes.
+
+**Additional checks** — An oversized plan cannot dispatch without approval or exceed a specified admission limit. A late dissenting objection delays saturation even at an unchanged location. An interrupted run retains its reservations. A matched retest never fills an early-stopped cohort with new contributors.
 
 ### v0.8.0 · Research and validation
 

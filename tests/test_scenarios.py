@@ -133,6 +133,10 @@ def test_blind_ab_and_missing_observation(project, bias):
             deliver(p, rid, "a-001", 1, json.dumps(r))
         t["measures"]["behavior"] = "unknown"
         transition(p, rid, "submit", "a-001", body=json.dumps(r))
+        if bias == "adversarial":
+            from test_bias_engine import review_panel
+
+            review_panel(p, rid)
         finish(p, rid, {**REVIEW, "reviewers": PANEL} if bias == "adversarial" else REVIEW)
     assert report(p, plan["id"])["contrasts"] == 1
     page = p.path("experiments", plan["id"], "DASHBOARD.html").read_text()

@@ -143,6 +143,28 @@
           "minimum": 1,
           "maximum": 100
         },
+        "moderate_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "high_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "very_high_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wave_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "quiet_waves": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
         "token_budget": {
           "type": "integer",
           "minimum": 1
@@ -154,6 +176,12 @@
         "saturation_window": {
           "type": "integer",
           "minimum": 2
+        },
+        "aliases": {
+          "$ref": "review.schema.json#/properties/aliases"
+        },
+        "business_claims": {
+          "$ref": "review.schema.json#/properties/business_claims"
         }
       }
     },

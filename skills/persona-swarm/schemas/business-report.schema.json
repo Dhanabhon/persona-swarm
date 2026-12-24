@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/business-report.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eligible",
+    "missing",
+    "records",
+    "totals",
+    "funnel",
+    "opportunities",
+    "transactions"
+  ],
+  "properties": {
+    "eligible": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "missing": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "persona",
+          "scenario",
+          "comprehension",
+          "usability",
+          "value",
+          "intent",
+          "willingness",
+          "stage",
+          "evidence_id",
+          "task",
+          "journey"
+        ],
+        "properties": {
+          "persona": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "scenario": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "comprehension": {
+            "enum": [
+              "understood",
+              "misunderstood",
+              "unknown"
+            ]
+          },
+          "usability": {
+            "enum": [
+              "easy",
+              "difficult",
+              "mixed",
+              "unknown"
+            ]
+          },
+          "value": {
+            "enum": [
+              "worthwhile",
+              "insufficient",
+              "mixed",
+              "unknown"
+            ]
+          },
+          "intent": {
+            "enum": [
+              "buy",
+              "defer",
+              "decline",
+              "unknown"
+            ]
+          },
+          "willingness": {
+            "enum": [
+              "willing",
+              "unwilling",
+              "conditional",
+              "unknown"
+            ]
+          },
+          "stage": {
+            "enum": [
+              "offer",
+              "compare",
+              "select",
+              "checkout",
+              "unknown"
+            ]
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "journey": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "funnel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer",
+        "compare",
+        "select",
+        "checkout"
+      ],
+      "properties": {
+        "offer": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compare": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "select": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkout": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "key",
+          "support",
+          "counter",
+          "uncertainty",
+          "citations",
+          "respondents",
+          "test"
+        ],
+        "properties": {
+          "topic": {
+            "enum": [
+              "competitor",
+              "pricing",
+              "funnel",
+              "feature",
+              "objection",
+              "churn"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "support": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "counter": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "uncertainty": {
+            "enum": [
+              "medium",
+              "high"
+            ]
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "persona",
+                "scenario",
+                "topic",
+                "key",
+                "subject",
+                "stance",
+                "confidence",
+                "reason",
+                "evidence_id"
+              ],
+              "properties": {
+                "persona": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "scenario": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "topic": {
+                  "enum": [
+                    "competitor",
+                    "pricing",
+                    "funnel",
+                    "feature",
+                    "objection",
+                    "churn"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "subject": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "stance": {
+                  "enum": [
+                    "support",
+                    "counter"
+                  ]
+                },
+                "confidence": {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "normalized_stance": {
+                  "enum": [
+                    "support",
+                    "counter"
+                  ]
+                }
+              }
+            }
+          },
+          "respondents": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "th"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "th": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "proposition": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "alignment": {
+            "enum": [
+              "mapped",
+              "literal",
+              "split"
+            ]
+          }
+        }
+      }
+    },
+    "transactions": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "window",
+            "observed",
+            "eligible",
+            "operator_verified"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "window": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "observed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "eligible": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "operator_verified": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

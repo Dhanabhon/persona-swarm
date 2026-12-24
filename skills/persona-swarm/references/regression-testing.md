@@ -28,8 +28,7 @@ explicit criterion test with evidence, even when it passes.
 
 Compare like product, scope, evaluation kind, cohort, tasks, assignment pairs,
 rubric and score units. Delta is newer minus older. Show a dimension delta
-only with matched, non-null contributing pairs. Weight changes invalidate
-the overall delta. Missing ratings, changed coverage or changed criteria
+only with matched, non-null contributing pairs. Changed contributors, task coverage, methods, business or adaptive protocols and weights suppress unsupported deltas. An adaptive retest inherits its protocol and locks the original contributing prefix, including a baseline stopped by verified saturation. Never append extra profiles to complete the maximum roster. Missing ratings, changed coverage or changed criteria
 cannot demonstrate improvement. Distinguish an evidence change from a
 product change. State simultaneous changes and order effects.
 

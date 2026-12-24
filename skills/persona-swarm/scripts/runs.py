@@ -7,16 +7,18 @@ from datetime import datetime
 from itertools import combinations, groupby
 from pathlib import Path
 
+import adaptive as waves
 import control
 import sessions
+import tokens
 from analytics import compare, compatible
-from insights import analyze_insights, saturation
+from insights import saturation
 from integrity import (
-    analyze,
     audit,
     check_review,
     check_worker,
     counts,
+    derive,
     final_status,
     load_run,
     snapshot_digest,
@@ -143,6 +145,10 @@ def begin(
     accept_single=False,
     agents=None,
     token_budget=None,
+    approve_estimate=False,
+    adaptive=False,
+    business=False,
+    preview=False,
     variant=None,
     behavioral=False,
     direct_browser=False,
@@ -236,14 +242,40 @@ def begin(
             bias = prior["bias"]
         require(bias == prior["bias"], "Retest must use the same --bias as the baseline")
         require("experiment_key" not in prior, "Repeat the experiment design for a new comparison")
-        require(prior["status"] == "complete", "Use a completed baseline")
+        require(
+            prior["status"] == "complete"
+            or (
+                (
+                    prior.get("admission", {}).get("stop") == "saturation"
+                    or prior.get("adaptive", {}).get("locked") == prior["counts"]["completed"] > 0
+                )
+                and not prior["counts"]["failed"]
+            ),
+            "Use a completed baseline or a verified adaptive stop",
+        )
+        require(not business or prior.get("business"), "Retest preserves the business protocol")
+        require(not adaptive or "adaptive" in prior, "Retest preserves the cohort policy")
+        adaptive = "adaptive" in prior
+        business = prior.get("business", False)
         require(prior["kind"] == kind, "Choose the same --kind as the baseline")
         require(
             sorted(x["sha256"] for x in sources) != sorted(x["sha256"] for x in prior["inputs"]),
             "Supply new evidence for retest",
         )
         require(not scenario_ids and not preset, "Retest preserves scenarios and preset")
+        if method is None:
+            method = prior["method"]
         cfg = deepcopy(prior["config"])
+        from profiles import DEFAULTS
+
+        for key in (
+            "moderate_tokens",
+            "high_tokens",
+            "very_high_tokens",
+            "wave_size",
+            "quiet_waves",
+        ):
+            cfg["evaluation"].setdefault(key, DEFAULTS["evaluation"][key])
         cfg["product"]["version"] = clean(product_version or "unspecified")
         if language:
             cfg["evaluation"]["language"] = language
@@ -272,7 +304,7 @@ def begin(
             cfg["personas"] = variant["personas"]
             validate("config", cfg)
         scenarios = [scenario(p, key) for key in cfg["scenarios"]]
-        people = generate(p, cfg, quick=scope == "quick")
+        people = generate(p, cfg, quick=scope == "quick", save=not preview)
         guides = {person["type"]: role_data(p, person["type"])[2] for person in people}
         rubric = (ROOT / "references/scoring-system.md").read_text(encoding="utf8")
     if autonomous:
@@ -310,7 +342,17 @@ def begin(
                     row = row[1:] + row[:1]
                 ordered.extend(row)
             people = ordered
+    if adaptive and command != "retest":
+        people = waves.diversify(people, scenarios)
     assignments, skipped = plan(people, scenarios, th)
+    if business:
+        require(
+            any(
+                j["scenarios"] and p["type"] != "brand"
+                for j, p in zip(assignments, people, strict=True)
+            ),
+            "Business evaluation requires an eligible customer",
+        )
     require(
         any(a["scenarios"] for a in assignments),
         "No eligible pairs. Add the relevant persona type or change --scenario",
@@ -330,7 +372,8 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.6.3",
+        "version": "0.7.0",
+        "analysis_revision": 2,
         "bias": bias,
         "kind": kind,
         "status": "running",
@@ -377,7 +420,23 @@ def begin(
             else "Inspect similar profile pairs before dispatch."
         )
     size = sum(confined(p.root, x["path"]).stat().st_size for x in sources)
-    initialize_schedule(m, people, ctx, size)
+    if business:
+        m["business"] = True
+    if adaptive:
+        locked = None
+        if variant:
+            locked = len(waves.eligible(m))
+        if command == "retest":
+            locked = prior["counts"]["completed"]
+        m["adaptive"] = {
+            "increment": cfg["evaluation"]["wave_size"],
+            "quiet_waves": cfg["evaluation"]["quiet_waves"],
+            "locked": locked,
+        }
+    initialize_schedule(m, people, ctx, size, approve_estimate or token_budget is not None)
+    waves.refresh(m, people, [])
+    if preview:
+        return tokens.preflight(m)
     m["counts"] = counts(m)
     if not baseline and cfg["memory"]["enabled"] and cfg["memory"]["compare_previous_run"]:
         for rid in completed(p):
@@ -385,7 +444,12 @@ def begin(
             if compatible(candidate, {"manifest": m, "personas": people, "scenarios": scenarios}):
                 m["baseline"] = rid
                 break
-    m["run_id"] = rid = reserve(p)
+    if variant and variant.get("study_runs"):
+        m["study_runs"] = variant["study_runs"]
+        rid = variant["run_id"]
+    else:
+        rid = reserve(p)
+    m["run_id"] = rid
     m["snapshot_digest"] = snapshot_digest(m, people, ctx)
     validate("manifest", m)
     atomic(p.run(rid, "PERSONAS.json"), people)
@@ -407,7 +471,19 @@ def begin(
     return {**queue(m), "scenario_flags": report["flags"]}
 
 
+def update_waves(p, m, *, verify=False):
+    if "adaptive" in m:
+        rid = m["run_id"]
+        workers = [
+            read(p.run(rid, "agents", j["id"] + ".json"))
+            for j in m["assignments"]
+            if j["status"] == "complete"
+        ]
+        waves.refresh(m, read(p.run(rid, "PERSONAS.json")), workers, verify=verify)
+
+
 def persist(p, m):
+    update_waves(p, m)
     m["counts"] = counts(m)
     m["budget"] = budget(m)
     verify_schedule(m)
@@ -442,15 +518,41 @@ def running(p, rid):
         m["status"] == "running" and m["run_id"] == rid,
         "Use an open run. Finalized results are immutable",
     )
-    require("budget" in m, "Open legacy run. Finish it with its original Skill before upgrading")
+    require("admission" in m, "Open legacy run. Finish it with its original Skill before upgrading")
     verify_schedule(m)
     control.verify(m)
+    update_waves(p, m, verify=True)
     if "snapshot_digest" in m:
         verify_snapshot(m, read(p.run(rid, "PERSONAS.json")), read(p.run(rid, "context.json")))
+    if "study_runs" in m and m["admission"]["initial_budget"] is not None:
+        # Refresh under the project lock. Only accounting crosses arms, never answers.
+        pressure = 0
+        for other in m["study_runs"]:
+            if other == rid:
+                continue
+            complete_pending_write(p, other)
+            peer = validate("manifest", read(p.run(other, "manifest.json")))
+            require(
+                peer["run_id"] == other and peer["study_runs"] == m["study_runs"],
+                "Changed study roster",
+            )
+            verify_schedule(peer)
+            b = peer["budget"]
+            require(b["limit"] is not None, "Missing study allocation")
+            pressure += b["used"] + b["reserved"] + tokens.pending_cost(peer) - b["limit"]
+        m["admission"]["peer_pressure"] = max(0, pressure)
     return m
 
 
-def checkpoint(p, rid, action="checkpoint", capacity=None, token_budget=None, reason=None):
+def checkpoint(
+    p,
+    rid,
+    action="checkpoint",
+    capacity=None,
+    token_budget=None,
+    reason=None,
+    approve_estimate=False,
+):
     m = running(p, rid)
     ctx = read(p.run(rid, "context.json"))
     people = unique(read(p.run(rid, "PERSONAS.json")), "id")
@@ -468,7 +570,6 @@ def checkpoint(p, rid, action="checkpoint", capacity=None, token_budget=None, re
     if action == "pause":
         require(reason and reason.strip(), "Supply --reason")
         m["paused"] = clean(reason)
-        persist(p, m)
     if action == "resume":
         require(
             m["fingerprint"]
@@ -491,13 +592,28 @@ def checkpoint(p, rid, action="checkpoint", capacity=None, token_budget=None, re
                 m["config"]["evaluation"]["max_concurrent_agents"],
             )
             require(
-                m["capacity"] >= len(queue(m)["active"]),
+                m["capacity"] >= len(queue(m)["active"]) + len(queue(m).get("review_active", [])),
                 "Wait for active work before reducing capacity",
             )
         m["paused"] = None
+    if action in ("pause", "resume"):
+        if "admission" in m:
+            info = m["admission"]
+            if approve_estimate or token_budget is not None:
+                info["approved"] = True
+            info["events"].append(
+                {
+                    "action": action,
+                    "reason": m["paused"],
+                    "budget": m["config"]["evaluation"].get("token_budget"),
+                    "approved": info["approved"],
+                    "completed": m["counts"]["completed"],
+                }
+            )
         persist(p, m)
     return {
         **queue(m),
+        **({"usage": tokens.usage(m)} if "admission" in m else {}),
         "completed_ids": [a["assignment_id"] for a in completed_jobs],
         "failed_ids": [a["id"] for a in m["assignments"] if a["status"] == "failed"],
         "saturation": saturation(m, completed_jobs, {"missing": []}),
@@ -592,9 +708,40 @@ def transition(
             verify_schedule(m)
             validate("manifest", m)
             record(p, m, a, person, result)
+            update_waves(p, m)
             return {**queue(m), **response}
     persist(p, m)
     return response if action == "start" else {**queue(m), **response}
+
+
+def review_transition(
+    p, rid, action, role, *, body="", tokens_used=None, not_started=False, error=None
+):
+    m = running(p, rid)
+    job = unique(m.get("review_jobs", []), "role").get(role)
+    require(job, "Select an adversarial reviewer role")
+    if action == "review-start":
+        require(
+            role in queue(m)["review_queue"], "Reviewer unavailable. Check the queue and budget"
+        )
+        reserve_slot(m, job)
+    else:
+        require(job["status"] == "active", "Reserve this reviewer first")
+        if action == "review-submit":
+            result = clean(parse(body))
+            require(result["role"] == role, "Reviewer role mismatch")
+            job["result"] = result
+            job["status"] = "complete"
+            validate("review-job", job)
+            check_review(m, {"reviewers": [j["result"] for j in m["review_jobs"] if "result" in j]})
+        else:
+            require(error and error.strip(), "Explain the failed review")
+            job["errors"].append(clean(error))
+            job["unstarted"] += int(not_started)
+            job["status"] = "pending" if job["attempts"] < 2 else "failed"
+        charge(job, not_started, tokens_used, body)
+    persist(p, m)
+    return queue(m)
 
 
 def export(p, e):
@@ -637,11 +784,33 @@ def comparison(p, old, new):
 def finish(p, rid, review, skip_reason=None):
     m = running(p, rid)
     review = validate("review", clean(review))
+    if m.get("review_jobs"):
+        require(
+            not any(r["status"] == "active" for r in m["review_jobs"]),
+            "Resolve active reviewers first",
+        )
+        require(
+            all(r["status"] == "complete" for r in m["review_jobs"]),
+            "Complete five reviewers using review-start and review-submit",
+        )
+        review.setdefault("reviewers", [j["result"] for j in m["review_jobs"] if "result" in j])
     check_review(m, review)
     people = read(p.run(rid, "PERSONAS.json"))
     scenarios = read(p.run(rid, "context.json"))["scenarios"]
     profiles = unique(people, "id")
     agents = []
+    if "admission" in m:
+        m["admission"]["stop"] = tokens.stop_reason(m)
+    if (
+        "adaptive" in m
+        and not tokens.pending(m)
+        and any(a["status"] == "pending" for a in m["assignments"])
+    ):
+        skip_reason = skip_reason or (
+            "หยุดตามแผนปรับขนาดกลุ่ม"
+            if m["config"]["evaluation"]["language"] == "th"
+            else "Adaptive stop or locked cohort"
+        )
     if skip_reason:
         m["limitations"].append(clean(skip_reason))
     for a in m["assignments"]:
@@ -653,6 +822,7 @@ def finish(p, rid, review, skip_reason=None):
         if a["status"] == "skipped":
             record(p, m, a, profiles[a["persona_id"]])
         agents.append(read(p.run(rid, "agents", a["id"] + ".json")))
+    waves.refresh(m, people, agents)
     m.update(counts=counts(m), finished_at=now().isoformat(), status=final_status(m))
     data = dict(
         schema_version=1,
@@ -662,17 +832,14 @@ def finish(p, rid, review, skip_reason=None):
         agents=agents,
         review=review,
         comparison=None,
-        insights=analyze_insights(m, people, agents, review),
-        **analyze(m, people, scenarios, agents, review),
+        **derive(m, people, scenarios, agents, review),
     )
+    if "admission" in m:
+        data["usage"] = tokens.usage(m)
     if m.get("behavioral"):
         from behavior import analyze_behavior
 
         data["behavior"] = analyze_behavior(m, agents)
-    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3"):
-        from audience import analyze_audience
-
-        data["audience"] = analyze_audience(m, people, agents)
     if m["baseline"]:
         data["comparison"] = comparison(p, load_run(p, m["baseline"]), data)
     audit(data)
@@ -712,3 +879,54 @@ def compare_runs(p, ids):
         atomic(p.path(*prefix, "BEFORE-AFTER.svg"), overlay)
     atomic(p.path(*prefix, "COMPARISON.md"), comparison_md(result, lang, bool(overlay)))
     return dict(path=str(p.path(*prefix)), **result)
+
+
+def review_draft(p, rid, body=None):
+    """Operator-only draft from accepted results, including earlier immutable reports."""
+    import citations
+    from insights import check_aliases
+    from signal_rules import Rules, candidates, tasks
+
+    path = p.run(rid, "evaluation.json")
+    if path.exists():
+        saved = load_run(p, rid)
+        m, agents, review = saved["manifest"], saved["agents"], saved["review"]
+    else:
+        m = running(p, rid)
+        agents = []
+        roles = {x["id"]: x["type"] for x in read(p.run(rid, "PERSONAS.json"))}
+        for job in m["assignments"]:
+            if job["status"] == "complete":
+                agent = validate("agent", read(p.run(rid, "agents", job["id"] + ".json")))
+                check_worker(m, job, roles[job["persona_id"]], agent["result"])
+                require(
+                    agent["assignment_id"] == job["id"]
+                    and agent["persona_id"] == job["persona_id"]
+                    and agent["type"] == roles[job["persona_id"]]
+                    and agent["status"] == "complete",
+                    "Draft worker identity mismatch",
+                )
+                agents.append(agent)
+        review = {}
+    if body is not None:
+        review = validate("review", clean(parse(body)))
+    rules = Rules(m["config"]["evaluation"], review)
+    rules.verify_matches(agents)
+    # A preview may apply the new rules to an older snapshot without upgrading it.
+    preview = {**m, "analysis_revision": 2}
+    filtered, quality = citations.assess(preview, agents, review, include_unreviewed=True)
+    for _, task in tasks(filtered):
+        check_aliases(task, rules)
+    result = {
+        "run_id": rid,
+        "accepted": sum(x["status"] == "complete" for x in agents),
+        "candidates": candidates(agents),
+        "citations": quality["checks"],
+        "counts": quality["counts"],
+        "waves": waves.recount(m, agents, rules),
+    }
+    if m.get("business"):
+        from business import analyze
+
+        result["opportunities"] = analyze(preview, filtered, review)["opportunities"]
+    return result

@@ -10,6 +10,8 @@ $coverage
 
 $limits
 
+$planning
+
 ## 2. $profiles
 
 $people
@@ -29,6 +31,8 @@ $journey
 ## 6. $consensus_title
 
 $consensus
+
+$business
 
 ## 7. $actions_title
 

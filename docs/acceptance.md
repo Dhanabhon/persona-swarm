@@ -1,5 +1,17 @@
 # Persona Swarm acceptance record
 
+## 0.7.0 · Local verification
+
+The local suite passed 386 tests with the four-worker CI command on macOS and Python 3.11. Ruff lint and formatting checks passed. Synthetic Pocket Pages records covered all evaluation modes and bias levels, exact threshold boundaries, explicit approval, combined experiment budgets, retries, missing usage, five separately reserved reviewers, active reservations and recovery. A changed cap without an explicit resume failed validation. The documented mode estimates are recomputed from the fixture during testing.
+
+In the business acceptance case a simulated customer understood the offer, passed the task, recorded a completed fixture journey and declined to buy. No transaction was inferred. The experiment tests excluded unknown values from matched shifts. A late objection and a conflicting check at an unchanged location each delayed adaptive stopping. Unknown responses, failures and missing scenario or segment coverage prevented premature stops. A matched retest kept the original contributing roster.
+
+Offline Chromium exercised both languages, keyboard expansion and narrow layouts. Report regeneration preserved evaluation bytes. Local compatibility checks validated and rebuilt synthetic quick reports generated with v0.4.0, v0.5.0, v0.6.0, v0.6.1, v0.6.2 and the v0.6.3 checkout. Ten disposable client installs passed the packaging checks. No hosted CI, billing telemetry or human research was used for this local verification.
+
+The 17 focused review tests cover equivalent and conflicting criteria, frozen rules versus retrospective recounts, explicit polarity inversion, genuine opposition, stable denominators, incorrect sources, unsupported amounts, stale decisions, missing scores, bilingual escaping and regeneration. Two assertions check the same concept from opposite directions. An equivalent signal allows a quiet wave. A dissenting signal extends the run.
+
+A separate native smoke test used the fictional Pocket Pages A and B transcripts. A Buyer, a Customer and a Brand persona independently assessed version A. Three fresh workers returned version B with matched profiles. Each run used one task per person, standard bias and the business and adaptive options. Both ran to the three-person limit. The operator inspected excerpts and proposed aliases, recorded a supported citation in each review, validated the reports and generated the comparison. The study did not perform a backup or charge. These six responses are separate from offline fixture tests. Only the local host was exercised with native workers.
+
 ## 0.6.3 · Local verification
 
 The local suite passed 345 tests. The fictional Pocket Pages case placed three clicks from two personas at one coordinate. It retained both clicks from one participant and all three evidence references. The same test separated incompatible devices, screen states, image digests and viewport sizes. Other cases covered missing frames and positions, timing order, unavailable and metered costs, tampering, invalid PNGs, symlinks, shared observations and duplicate references.

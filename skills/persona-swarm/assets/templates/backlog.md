@@ -5,3 +5,5 @@ $stamp
 $overview
 
 $items
+
+$opportunities

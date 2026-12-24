@@ -50,6 +50,9 @@
           "checks"
         ],
         "properties": {
+          "business": {
+            "$ref": "business.schema.json"
+          },
           "scenario_id": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$"
@@ -315,8 +318,17 @@
             },
             "minItems": 0
           },
-          "journey": {"$ref": "journey.schema.json"},
-          "choice": {"enum": ["use", "defer", "reject", "unknown"]},
+          "journey": {
+            "$ref": "journey.schema.json"
+          },
+          "choice": {
+            "enum": [
+              "use",
+              "defer",
+              "reject",
+              "unknown"
+            ]
+          },
           "measures": {
             "type": "object",
             "additionalProperties": false,
@@ -376,6 +388,33 @@
               "change": {
                 "type": "string",
                 "pattern": "\\S"
+              }
+            }
+          },
+          "citations": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "evidence_id",
+                "quote"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "quote": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
               }
             }
           }

@@ -28,12 +28,160 @@
     "capacity",
     "inputs"
   ],
-  "if": {"properties": {"version": {"enum": ["0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3"]}}},
-  "then": {"required": ["bias"]},
-  "else": {"not": {"required": ["bias"]}},
+  "if": {
+    "properties": {
+      "version": {
+        "enum": [
+          "0.3.0",
+          "0.4.0",
+          "0.5.0",
+          "0.6.0",
+          "0.6.1",
+          "0.6.2",
+          "0.6.3",
+          "0.7.0"
+        ]
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "bias"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "bias"
+      ]
+    }
+  },
   "properties": {
-    "experiment_key": {"type":"string","pattern":"^[a-f0-9]{64}$"},
-    "bias": {"enum": ["standard", "strict", "adversarial"]},
+    "study_runs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 26,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/properties/run_id"
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_budget",
+        "initial_approval",
+        "approved",
+        "events"
+      ],
+      "properties": {
+        "peer_pressure": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "initial_budget": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "initial_approval": {
+          "type": "boolean"
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "reason",
+              "budget",
+              "approved",
+              "completed"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "pause",
+                  "resume"
+                ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "budget": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "approved": {
+                "type": "boolean"
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "stop": {
+          "enum": [
+            "manual_pause",
+            "token_budget",
+            "saturation",
+            "failures",
+            "cohort_limit",
+            "coverage_gap",
+            "manual_stop",
+            "complete"
+          ]
+        }
+      }
+    },
+    "review_jobs": {
+      "type": "array",
+      "items": {
+        "$ref": "review-job.schema.json"
+      },
+      "maxItems": 5
+    },
+    "adaptive": {
+      "$ref": "adaptive.schema.json"
+    },
+    "business": {
+      "const": true
+    },
+    "experiment_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bias": {
+      "enum": [
+        "standard",
+        "strict",
+        "adversarial"
+      ]
+    },
     "schema_version": {
       "type": "integer",
       "const": 1
@@ -57,11 +205,28 @@
         }
       ]
     },
-    "execution": {"$ref":"execution.schema.json"},
-    "behavioral": {"const": true},
-    "direct_browser": {"const": true},
+    "execution": {
+      "$ref": "execution.schema.json"
+    },
+    "behavioral": {
+      "const": true
+    },
+    "direct_browser": {
+      "const": true
+    },
     "version": {
-      "enum": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3"]
+      "enum": [
+        "0.1.0",
+        "0.2.0",
+        "0.3.0",
+        "0.4.0",
+        "0.5.0",
+        "0.6.0",
+        "0.6.1",
+        "0.6.2",
+        "0.6.3",
+        "0.7.0"
+      ]
     },
     "kind": {
       "enum": [
@@ -236,9 +401,21 @@
             },
             "minItems": 0
           },
-          "sessions":{"type":"array","minItems":1,"maxItems":2,"items":{"$ref":"session.schema.json"}},
-          "challenge": {"type":"string","pattern":"^[0-9a-f]{64}$"},
-          "probe": {"$ref":"probe.schema.json"},
+          "sessions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "$ref": "session.schema.json"
+            }
+          },
+          "challenge": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "probe": {
+            "$ref": "probe.schema.json"
+          },
           "unstarted": {
             "type": "integer",
             "minimum": 0
@@ -430,7 +607,10 @@
             "minItems": 2,
             "maxItems": 2,
             "uniqueItems": true,
-            "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"}
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
           }
         },
         "duplicates": {
@@ -469,8 +649,56 @@
           "type": "null"
         }
       ]
+    },
+    "analysis_revision": {
+      "const": 2
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "0.7.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "admission",
+          "review_jobs",
+          "budget",
+          "snapshot_digest"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "admission"
+              ]
+            },
+            {
+              "required": [
+                "review_jobs"
+              ]
+            },
+            {
+              "required": [
+                "adaptive"
+              ]
+            },
+            {
+              "required": [
+                "business"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
   "dependentRequired": {
     "budget": [
       "diversity",

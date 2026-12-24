@@ -1,8 +1,12 @@
 # Compatibility
 
-For v0.6.2, check that the host can launch five additional isolated reviewers for adversarial runs. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
+For adversarial runs, check that the host can launch five additional isolated reviewers. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
 
-## Reviewed journey dashboard in v0.6.3 (local preview)
+## v0.7.0
+
+Older finalized reports remain readable without synthetic usage, waves or business judgments. Finish older open runs with their original version. Fixed modes retain their sizes. Every new evaluation has a pre-dispatch estimate, and adversarial reviews require individual reservations and returns. Use the same protocol for matched retests. See [operator migration notes](../README.md#operator-commands-and-migration). New v0.7.0 runs record `analysis_revision: 2`. Older finalized snapshots retain their grouping and scores. Use `review-draft` to preview the current review rules on stored responses without changing their exports. Use the original Skill to complete an older open run. The native demonstration covers the local host only.
+
+## Reviewed journey dashboard in v0.7.0
 
 Both review commands run offline with Python 3.11+ and the existing dependencies. A browser with JavaScript enabled displays the local HTML. The optional export accepts direct journeys from behavioral runs, including previous releases. Older reports without journeys remain readable. A host must supply consent, actual event positions, viewport frames and review. Omit unavailable evidence. See the [review procedure](../skills/persona-swarm/references/visualization.md).
 

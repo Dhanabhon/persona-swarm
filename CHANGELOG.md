@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.6.3 · Unreleased
+## 0.7.0
+
+- Use frozen aliases in adaptive decisions. Show a separate recount with later mappings while retaining the original wave history.
+- Preserve raw business positions, separate ambiguous subjects and normalize explicitly reversed propositions.
+- Add offline `review-draft`, verbatim worker excerpts and source-bound review decisions. Show unresolved citations in English and Thai reports and withhold disputed scores, findings, checks and signals from synthesis.
+- Add optional business evidence for offer comprehension, usability, perceived value, intent, willingness to pay and separately attested transaction samples. Show task success, pre-submit stages, opposing evidence and measurable research priorities.
+- Preview current token estimates and assignments in every evaluation mode. Apply configurable thresholds, one-time approval and budget checks to persona and reviewer work. Report measured usage separately from estimates and unknowns.
+- Add opt-in adaptive waves with a frozen diverse roster, coverage requirements, minority signals, checkpoint recovery and explicit stop reasons. Lock matched cohorts and withhold unsupported score deltas.
+- Keep existing finalized reports readable. Finish open runs with their original version. Adversarial runs now reserve and record all five reviewers individually before finalization.
+
+### Journey visualization from the v0.6.3 milestone
 
 - Add an opt-in private journey dashboard with a task funnel, ordered replay, click heatmaps and keyboard-accessible text alternatives.
 - Check reviewed local PNGs against the evaluation, evidence IDs and viewport. Separate repeated clicks, distinct personas, missing frames, measured usage and unknown costs.

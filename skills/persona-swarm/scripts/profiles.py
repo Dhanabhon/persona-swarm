@@ -32,6 +32,11 @@ DEFAULTS = {
         "default_agents": 30,
         "max_agents": MAX_AGENTS,
         "response_tokens": 900,
+        "moderate_tokens": 50000,
+        "high_tokens": 150000,
+        "very_high_tokens": 300000,
+        "wave_size": 10,
+        "quiet_waves": 2,
         "saturation_window": 10,
     },
     "memory": {"enabled": True, "reuse_personas": True, "compare_previous_run": True},
@@ -215,9 +220,15 @@ def config(
     if data["evaluation"]["mode"] == "comprehensive":
         data["evaluation"]["mode"] = "full"
     settings = data["evaluation"]
+    from signal_rules import Rules
+
+    Rules(settings)
     for key, value in settings.items():
-        if key not in ("mode", "language", "weights"):
+        if key not in ("mode", "language", "weights", "business_claims", "aliases"):
             require(type(value) is int, f"evaluation.{key}: use an integer")
+    from tokens import risk
+
+    risk(0, settings)
     _check_counts(data["personas"], MAX_AGENTS)
     original = {item["type"] for item in data["personas"]}
     data["personas"] = _cohort(data["personas"], settings, "personas" in local, agents)
@@ -394,7 +405,7 @@ def diversity(people):
     return result
 
 
-def generate(p, cfg, quick=False):
+def generate(p, cfg, quick=False, *, save=True):
     items = cfg["personas"]
     if quick:
         items = _cohort(items, {"mode": "quick"}, True, None)
@@ -469,5 +480,6 @@ def generate(p, cfg, quick=False):
         f"Duplicate personas {duplicates}. Vary the situation or decision criteria beyond names and numbers",
     )
     for path, profile in writes:
-        atomic(path, profile)
+        if save:
+            atomic(path, profile)
     return profiles

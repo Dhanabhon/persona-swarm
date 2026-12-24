@@ -336,7 +336,7 @@ def test_changed_weights_and_missing_cells_never_inflate_overall():
     a = evaluate({"buyer": [task(pricing=0, ease_of_use=5)]})
     b = evaluate({"buyer": [task(pricing=2, ease_of_use=5)]}, version="2", weights={"pricing": 2})
     result = compare(a, b)
-    assert result["deltas"]["pricing"] == 2 and result["deltas"]["overall"] is None
+    assert all(v is None for v in result["deltas"].values())
     assert not result["comparable"]
     c = evaluate({"buyer": [task(ease_of_use=8)]}, version="3", language="th")
     result = compare(a, c)

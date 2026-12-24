@@ -13,6 +13,7 @@ from string import Template
 from audience_render import audience_view, profile_rows
 from behavior_render import behavior_view, trace_view
 from localize import localized
+from planning_render import business_view, planning_view
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets" / "templates"
 PRIORITIES = ("P0", "P1", "P2", "P3")
@@ -316,7 +317,11 @@ def execution_view(e, t):
     if budget:
         limit = budget["limit"] if budget["limit"] is not None else t("Uncapped", "ไม่จำกัด")
         remaining = budget["remaining"] if budget["remaining"] is not None else "N/A"
-        estimated = any(c["source"] == "estimated" for a in m["assignments"] for c in a["charges"])
+        estimated = any(
+            c["source"] == "estimated"
+            for a in m["assignments"] + m.get("review_jobs", [])
+            for c in a["charges"]
+        )
         usage = (
             t("Usage incl. estimates", "ยอดใช้รวมค่าประมาณ")
             if estimated
@@ -361,6 +366,14 @@ def execution_view(e, t):
             if saturation["plateau"]
             else t("Plateau not established", "ยังไม่ยืนยันว่าถึงจุดอิ่มตัว")
         )
+        if "adaptive" in m:
+            state = t("Advisory finding streak", "แนวโน้มประเด็นเพื่อประกอบการพิจารณา") + " · " + state
+            notes.append(
+                t(
+                    "For the stopping decision see Adaptive Swarm. This streak excludes business signals.",
+                    "ดูเหตุผลที่หยุดในส่วนการปรับขนาดกลุ่ม แนวโน้มนี้ไม่รวมสัญญาณธุรกิจ",
+                )
+            )
         signal = f"{state} · {t('Streak', 'ต่อเนื่อง')} {saturation['streak']} · {t('Window', 'เกณฑ์')} {saturation['window']}"
         stats.extend(
             [
@@ -868,6 +881,8 @@ def dashboard(e, visuals=None):
     # Counts embedded in labels need grouping before they become plain text.
     grouped = "{:,}".format
     display = {
+        "planning": {lang: planning_view(e, translator(lang)) for lang in ("en", "th")},
+        "business": {lang: business_view(e, translator(lang)) for lang in ("en", "th")},
         "behavior": {
             lang: behavior_view(e, translator(lang), format_count=grouped) for lang in ("en", "th")
         },
@@ -1247,6 +1262,17 @@ def render(e):
     )
     chart = f"![{caption}](RADAR.svg)\n\n" if radar else ""
     overlay = radar_svg(sc, lang, e["comparison"]) if e["comparison"] else ""
+
+    def sections_md(sections):
+        parts = []
+        for part in sections:
+            parts.extend(["### " + md(part["title"]), md(part["note"])])
+            if part["rows"]:
+                parts.append(table(part["header"], part["rows"]))
+        return "\n\n".join(parts)
+
+    business = business_view(e, t)
+    planning = planning_view(e, t)
     files = {
         "REPORT.md": template(
             "report.md",
@@ -1255,6 +1281,8 @@ def render(e):
             overview="\n\n".join(overview),
             coverage=coverage + "\n\n" + audit_md(e, t),
             limits=limitations,
+            planning=sections_md(planning),
+            business=sections_md(business),
             profiles=t("Persona Profiles", "ข้อมูลผู้ประเมินจำลอง"),
             people="\n\n".join(profiles) or "N/A",
             feedback=t("Individual Agent Feedback", "ผลรายบุคคล"),
@@ -1282,6 +1310,7 @@ def render(e):
             title=t("Action backlog", "รายการงาน"),
             overview=f"**{verdict}** · {levels}",
             items=action_items(findings, t, True),
+            opportunities=sections_md(business[3:]),
         ),
         "SUMMARY.md": template(
             "summary.md",
@@ -1300,6 +1329,7 @@ def render(e):
             + "\n\n"
             + levels
             + brief_metrics(e, execution, t),
+            highlights="\n\n".join(md(section["note"]) for section in planning + business[:1]),
             first=first_label,
             priority=excerpt(priority, 260),
             unknown=t("What's still unknown", "สิ่งที่ยังไม่ทราบ"),

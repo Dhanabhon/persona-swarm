@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/usage.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rows",
+    "measured",
+    "estimated",
+    "unknown_attempts",
+    "retries",
+    "unstarted"
+  ],
+  "properties": {
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reviewer",
+          "status",
+          "planned",
+          "retries",
+          "unstarted",
+          "measured",
+          "estimated",
+          "unknown_attempts",
+          "reviewer_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "reviewer": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "planned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unstarted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unknown_attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reviewer_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "measured": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "estimated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unknown_attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "retries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unstarted": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

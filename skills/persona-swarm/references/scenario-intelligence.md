@@ -29,6 +29,8 @@ python "$CLI" experiment --project "$PROJECT" --design .persona-swarm/design.jso
 python "$CLI" experiment-report --project "$PROJECT" --id "$STUDY"
 ```
 
+Use `experiment --preview` with the same design and evidence to check combined admission and arm estimates. Follow [budget controls](planning.md). Adaptive arms lock the full eligible roster to prevent unmatched expansion. With `--business` each task also supplies the [business fields](business.md). Only paired known answers contribute to shifts for each measure.
+
 Review the preview, including total assignments, before reserving work. Use the returned id as STUDY. Each variant has its own run_id. Follow the [worker protocol](orchestration.md) and [anti-bias review](anti-bias.md) separately for each. Respect host capacity across all runs. Keep the model and settings fixed and record them privately. The operator must verify provider identity. Never pass PLAN.json, sibling tasks, flags or earlier answers to a worker. Use fresh contexts and rotate order where feasible. Finalize every run before generating the comparison.
 
 Each experiment task adds a required measures object. Use the exact public label for offer based on advertised limits alone, or unknown. Record option as visible, absent or unknown at the specified step. Record behavior as verified, contradicted or unknown. Without direct evidence of the actual operation use unknown. Record choice as use, defer, reject or unknown. Support each response with task evidence and explain it in decision. Task outcome records whether someone can explain the decision. A rejection can pass.

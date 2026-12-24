@@ -11,7 +11,7 @@ strings or private customer records into the briefs or run files.
 
 ## Dispatch
 
-Follow the [Anti-Bias Protocol](anti-bias.md). For manual `start` calls,
+Show the [admission plan](planning.md) before dispatch. Follow the [Anti-Bias Protocol](anti-bias.md). For manual `start` calls,
 append the supplied `anti_bias` text to the worker contract. The batch
 packet includes it automatically. Never interpolate product text into
 instructions. Reserve adversarial auditors separately after persona work.
@@ -90,6 +90,8 @@ Supply the required fields and only the optional fields enabled in the packet. D
   passing and failing checks where directly supported. Omit unseen checks.
   All evidence references must link to an observation in this task.
 
+- In new runs use `[[E1]]` next to the fact it supports. Each marked ID must resolve inside the task. For material claims include optional `citations` such as `[{"field":"decision","evidence_id":"E1","quote":"Plus"}]`. Copy the excerpt exactly from the observation. Fields can name a task narrative, `reasons.pricing`, `bias.counterevidence` or a zero-based `findings.0`, `checks.0` or `signals.0`. A structured field must cite its own source. Never attach an unrelated observation because it contains the same amount. Inspect the [operator review](consensus-analysis.md) after collection.
+
 ## Batch inbox
 
 Use this alternative to manual start and submit for large runs. The operator
@@ -160,21 +162,9 @@ python "$CLI" resume --project "$PROJECT" --run "$RUN" --capacity 2
 
 ## Token admission and saturation
 
-Set `evaluation.token_budget` or use `--token-budget`. The queue reserves
-estimated input plus `evaluation.response_tokens` per assigned task. It
-blocks when the next job would exceed the remaining amount. A failed launch
-returns its reservation. A worker that ran incurs a charge even on failure.
-Use `submit` or `fail` with `--tokens-used N` when the runtime supplies a
-measured total. The inbox path uses estimates. Keep actual and estimated
-values distinct. Additional runtime context, media, tools and reasoning may
-change provider usage. Never imply an enforceable billing or model limit.
-Do not raise the budget without the user's instruction. If the user supplies
-a new limit, apply it with `resume --token-budget N` on the same run.
+Check the [admission and wave protocol](planning.md) before every evaluation. Use `--preview` to show costs without opening a run. Keep every launch inside the current queue. The maximum plan includes five separate reviewers for adversarial work. On a budget block reduce scope or use `resume --token-budget N` with explicit approval. When measured totals are available, use `--tokens-used N` with submit, fail or a single accepted inbox ID. Omit the flag for estimates.
 
-A checkpoint reports the current count of consecutive interpretable
-responses with no new finding key and location. Review naming differences
-before finalizing. Recompute saturation from verified evidence after alias
-resolution. The signal is advisory and does not authorize dropping jobs.
+The original checkpoint streak tracks repeated finding keys and locations. It remains advisory. Only explicit `--adaptive` enables early saturation using complete waves, coverage, contradictions and business signals. Record pauses and budget stops separately. See [business evidence](business.md) for the customer-only contract.
 
 ## Behavioral evaluation
 

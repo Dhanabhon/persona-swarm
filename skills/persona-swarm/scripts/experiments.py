@@ -6,10 +6,12 @@ import re
 from collections import Counter
 from math import prod
 
+from business import AXES
 from profiles import brief, config, role_data, scenario
 from scenario_audit import inspect_brief
 from scenario_report import METRICS, dashboard
 from storage import atomic, clean, confined, digest, read, require, slug
+from tokens import notice, risk
 
 
 def fingerprint(obj):
@@ -97,12 +99,16 @@ def handle(p, command, **args):
     }
     if command == "scenario-audit":
         return plan
-    from runs import begin
+    from runs import begin, reserve
 
     personas = [{"type": k, "count": v} for k, v in Counter(spec["roles"]).items()]
-    for v in variants:
+    preview = args.pop("preview", False)
+    explicit = args.pop("token_budget", None)
+    limit = explicit if explicit is not None else cfg["evaluation"].get("token_budget")
+
+    def arm(v, **options):
         key = fingerprint([spec, v["label"]])
-        result = begin(
+        return begin(
             p,
             "custom",
             agents=len(spec["roles"]),
@@ -112,10 +118,49 @@ def handle(p, command, **args):
                 "success": spec["success"],
                 "personas": personas,
                 "key": key,
+                "run_id": v.get("run_id"),
+                "study_runs": [x["run_id"] for x in variants if "run_id" in x],
             },
             **args,
+            **options,
         )
-        v["run_id"] = result["run_id"]
+
+    for v in variants:
+        v["preflight"] = arm(v, preview=True, token_budget=explicit)
+    total = sum(v["preflight"]["maximum_tokens"] for v in variants)
+    level = risk(total, cfg["evaluation"])
+    approved = explicit is not None or args.get("approve_estimate", False)
+    require(limit is None or limit > 0, "Supply a positive study budget")
+    blocked = None
+    if limit is not None and total > limit:
+        blocked = "token_budget"
+    elif level == "very_high" and not approved:
+        blocked = "approval_required"
+    plan.update(
+        eligible=len(spec["roles"]),
+        scenarios={"concept-validation": plan["assignments"]},
+        maximum_tokens=total,
+        reviewer_tokens=sum(v["preflight"]["reviewer_tokens"] for v in variants),
+        message=notice(level, approved, blocked, lang),
+        limitations=variants[0]["preflight"]["limitations"],
+        alternatives=variants[0]["preflight"]["alternatives"],
+        budget=limit,
+        risk=level,
+        blocked=blocked,
+        percentage=round(100 * total / limit, 2) if limit else None,
+    )
+    if blocked or preview:
+        return plan
+    # Allocate the study cap once. No arm may spend another arm's unused share.
+    for v in variants:
+        v["run_id"] = reserve(p)
+    for i, v in enumerate(variants):
+        share = None
+        if limit is not None:
+            spare, extra = divmod(limit - total, len(variants))
+            share = v["preflight"]["maximum_tokens"] + spare + int(i < extra)
+        result = arm(v, token_budget=share)
+        v.update(run_id=result["run_id"], preflight=result["preflight"])
     plan["id"] = "study-" + variants[0]["run_id"].replace("_", "-")
     atomic(p.path("experiments", plan["id"], "PLAN.json"), plan)
     return plan
@@ -150,8 +195,16 @@ def report(p, study):
             m["status"] == "complete" and m["config"]["evaluation"]["language"] == plan["language"],
             "Finish every arm with the same language",
         )
+        settings = {k: v for k, v in m["config"]["evaluation"].items() if k != "token_budget"}
         fixed = {
-            "config": {**m["config"], "product": {**m["config"]["product"], "task": None}},
+            "business": m.get("business", False),
+            "study_runs": m.get("study_runs"),
+            "adaptive": m.get("adaptive", {}).get("locked"),
+            "config": {
+                **m["config"],
+                "evaluation": settings,
+                "product": {**m["config"]["product"], "task": None},
+            },
             "kind": m["kind"],
             "bias": m["bias"],
             "version": m["version"],
@@ -163,14 +216,21 @@ def report(p, study):
             "scenarios": e["scenarios"],
             "brand": ctx["brand"],
         }
+        if "study_runs" in m:
+            require(
+                m["study_runs"] == [row["run_id"] for row in plan["variants"]],
+                "Mismatched variant cohort",
+            )
         if controls is None:
             controls = fixed
         require(fixed == controls, "Mismatched controls across variants")
+        metrics_to_compare = (*METRICS, *AXES) if m.get("business") else METRICS
         answers = {}
         for a in e["agents"]:
             task = a["result"]["tasks"][0]
             answers[a["persona_id"]] = {
                 **task["measures"],
+                **{key: task["business"][key] for key in AXES if "business" in task},
                 "decision": task["decision"],
                 "outcome": task["outcome"],
             }
@@ -183,7 +243,8 @@ def report(p, study):
                 "answers": answers,
                 "verdict": e["scorecard"]["verdict"],
                 "totals": {
-                    k: dict(Counter(r[k] for r in answers.values())) for k in (*METRICS, "outcome")
+                    k: dict(Counter(r[k] for r in answers.values()))
+                    for k in (*metrics_to_compare, "outcome")
                 },
             }
         )
@@ -193,7 +254,7 @@ def report(p, study):
         if len(changes) != 1:
             continue
         metrics = {}
-        for k in METRICS:
+        for k in metrics_to_compare:
             x, y = a["answers"], b["answers"]
             matched = [i for i in x if "unknown" not in (x[i][k], y[i][k])]
             metrics[k] = {
@@ -213,6 +274,7 @@ def report(p, study):
         "design": spec,
         "arms": arms,
         "pairs": pairs,
+        "metrics": list(metrics_to_compare),
         "kind": controls["kind"],
         "bias": controls["bias"],
         "inputs": controls["inputs"],
