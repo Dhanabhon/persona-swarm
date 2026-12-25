@@ -2,28 +2,28 @@
 
 Use a local Codex session in the project that owns the evidence. The [Codex skills guide](https://developers.openai.com/codex/skills) describes how the CLI and IDE find project skills.
 
-## Install in the project
+## Install once for your user account
 
-Run this command from the product project with Node.js and npx available.
+Run this command from any folder with Node.js and npx available. Reuse the same installation across projects.
 
 ```sh
-npx skills add Dhanabhon/persona-swarm --skill persona-swarm -a codex
+npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 ```
 
-The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) targets `.agents/skills/persona-swarm/`. For a manual installation, copy the entire `skills/persona-swarm/` directory from the release to `.agents/skills/persona-swarm/` in the product project. Preserve any existing copy.
+The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) normally uses `~/.agents/skills/persona-swarm/`. For [project-only or manual installation](../installation.md), use the installed path in the following commands, typically `.agents/skills/persona-swarm/` inside the project.
 
 ## Check the installation
 
-Use Python 3.11 or later. Run setup once per project. Skip it if you already have a trusted Persona Swarm environment.
+Open a terminal in the product folder. Use Python 3.11 or later. Run setup once per project. Skip it if you already have a trusted Persona Swarm environment.
 
 ```sh
-python .agents/skills/persona-swarm/scripts/setup_runtime.py --project .
+python "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
 ```
 
 [Activate the project environment](../installation.md), then run the local checks.
 
 ```sh
-python .agents/skills/persona-swarm/scripts/doctor.py --project . --runtime codex
+python "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --project . --runtime codex
 ```
 
 On a fresh project, expect `ok` to be true and `project_state` to be `needs_init`. The doctor leaves `native.tool` at `unknown` until the operator checks the live session. Resolve any reported issues before continuing.

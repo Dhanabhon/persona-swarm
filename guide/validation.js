@@ -57,13 +57,16 @@ const validationChapters = {
   retest: {
     th: [
       ['lead', 'ใช้ Persona ชุดเดิมเพื่อเทียบรุ่น A กับ B ให้ผู้ประเมินแต่ละรายเริ่มในบริบทใหม่โดยไม่เห็นคำตอบเดิม'],
-      ['h2', 'เตรียมรุ่น A และ B'],
-      ['p', 'หากมีรอบ A ที่เสร็จสมบูรณ์แล้ว ให้เก็บรหัสรอบไว้และข้ามคำสั่งแรก หากกำลังลองโปรเจกต์ตัวอย่าง Pocket Pages ให้เปิดโฟลเดอร์ที่มี A.md กับ B.md แล้วเริ่มจากรุ่น A'],
-      ['code', 'Codex', '$persona-swarm full --evidence A.md --language th'],
-      ['p', 'เก็บไฟล์ A ไว้ตามเดิม ใช้หลักฐานใหม่ของรุ่น B ที่เก็บด้วยวิธีเดียวกัน ระบุจุดตรวจเดิมให้เทียบกันได้ การเปลี่ยนชื่อไฟล์อย่างเดียวไม่พอ'],
+      ['h2', 'เตรียมรุ่น A และ B ในโปรเจกต์จริง'],
+      ['p', 'เปิดโฟลเดอร์โปรเจกต์เดิมใน Codex หากประเมินรุ่น A เสร็จแล้ว ให้ใช้ `run_id` ของรอบนั้นและข้ามคำสั่งแรกได้เลย'],
+      ['link', 'ตั้งค่าโปรเจกต์จริงครั้งแรก', '#project'],
+      ['link', 'ข้ามไปที่คำสั่งสำหรับเดโม Pocket Pages', '#retest/5'],
+      ['p', 'หากยังไม่มีรอบอ้างอิง ให้บันทึกหลักฐานรุ่น A ที่ลบข้อมูลส่วนตัวแล้วใน `.persona-swarm/evidence/A.md` แล้วส่งคำสั่งนี้ใน Codex'],
+      ['code', 'Codex', '$persona-swarm quick --evidence .persona-swarm/evidence/A.md --language th'],
+      ['p', 'เก็บไฟล์ A ไว้ตามเดิม หลังปรับปรุงผลิตภัณฑ์ ให้บันทึกหลักฐานใหม่ใน `.persona-swarm/evidence/B.md` ด้วยวิธีเดียวกันและระบุจุดตรวจเดิมให้เทียบกันได้ การเปลี่ยนชื่อไฟล์อย่างเดียวไม่พอ'],
       ['h2', 'ทดสอบซ้ำโดยไม่ชี้นำ'],
       ['p', 'แทน `2026-12-21_001` ด้วยรหัสของรอบ A ระบบจะใช้โปรไฟล์ งาน เกณฑ์ให้คะแนน น้ำหนัก และระดับการลดอคติเดิม พยายามใช้โมเดลและสภาพแวดล้อมเดิมด้วย'],
-      ['code', 'Codex', '$persona-swarm retest --baseline 2026-12-21_001 --product-version B --evidence B.md'],
+      ['code', 'Codex', '$persona-swarm retest --baseline 2026-12-21_001 --product-version B --evidence .persona-swarm/evidence/B.md'],
       ['note', 'ก่อนเริ่ม', 'งดส่งรายงานเดิม รายการแก้ไข หรือผลที่คาดหวังให้ผู้ประเมิน หากเปลี่ยนโจทย์หรือเกณฑ์ ให้เริ่มรอบอ้างอิงใหม่'],
       ['h2', 'อ่านความเปลี่ยนแปลง'],
       ['p', 'ดูส่วนเปรียบเทียบใน Dashboard ของรุ่น B หากต้องการเทียบรอบที่บันทึกไว้โดยไม่เรียก AI เพิ่ม ให้แทนรหัสทั้งสองตามลำดับเก่าไปใหม่'],
@@ -83,17 +86,27 @@ const validationChapters = {
         'หากอยากรู้ว่าผลยังเหมือนเดิมกับกลุ่มอื่นหรือไม่ ให้จัด Persona ชุดใหม่ที่มีสัดส่วนบทบาทใกล้เคียง ตรวจว่าโปรไฟล์ต่างจริง แล้วแยกรายงานจากผลแบบจับคู่',
         'หากต้องการรู้ว่าคนใช้งานได้ดีขึ้นหรือไม่ ให้ทดสอบกับผู้ใช้จริงแยกต่างหาก'
       ]],
-      ['link', 'วางแผนวัดผลกับผู้ใช้จริง', '#impact']
+      ['link', 'วางแผนวัดผลกับผู้ใช้จริง', '#impact'],
+      ['h2', 'เฉพาะเดโม Pocket Pages (เลือกทำได้)'],
+      ['p', 'เปิดโฟลเดอร์ `pocket-pages-demo` แยกจากโปรเจกต์จริง ไฟล์ตัวอย่าง `A.md` และ `B.md` อยู่ที่ระดับบนสุดของโฟลเดอร์นี้ หากยังไม่ได้ประเมินรุ่น A ให้ใช้ `full` สำหรับสามบทบาทที่เดโมกำหนดไว้'],
+      ['link', 'เตรียมเดโม Pocket Pages', '#demo'],
+      ['code', 'Codex', '$persona-swarm full --evidence A.md --language th'],
+      ['p', 'แทน `2026-12-21_001` ด้วยรหัสรอบ A ของเดโม แล้วทดสอบรุ่น B ในโฟลเดอร์เดิม'],
+      ['code', 'Codex', '$persona-swarm retest --baseline 2026-12-21_001 --product-version B --evidence B.md'],
+      ['link', 'อ่านผลเปรียบเทียบ', '#retest/3']
     ],
     en: [
       ['lead', 'Keep the same personas to compare A with B. Give each reviewer a fresh context with no prior answers.'],
-      ['h2', 'Prepare versions A and B'],
-      ['p', 'If you have a completed A run, save its ID and skip the first command. For the Pocket Pages example, open the project containing A.md and B.md and evaluate A first.'],
-      ['code', 'Codex', '$persona-swarm full --evidence A.md --language en'],
-      ['p', 'Preserve A. Capture new evidence for B using the same method and stable locations for each check. Renaming an unchanged file is insufficient.'],
+      ['h2', 'Prepare versions A and B in your project'],
+      ['p', 'Open the same product folder in Codex. If you already completed an evaluation of A, use its `run_id` and skip the first command.'],
+      ['link', 'Set up your first project', '#project'],
+      ['link', 'Jump to the Pocket Pages demo commands', '#retest/5'],
+      ['p', 'If you need a baseline, save de-identified evidence for A in `.persona-swarm/evidence/A.md` and send this prompt in Codex.'],
+      ['code', 'Codex', '$persona-swarm quick --evidence .persona-swarm/evidence/A.md --language en'],
+      ['p', 'Preserve A. After changing your product, capture fresh evidence in `.persona-swarm/evidence/B.md` using the same method and stable locations for each check. Renaming an unchanged file is insufficient.'],
       ['h2', 'Run a blind retest'],
       ['p', 'Replace `2026-12-21_001` with the ID for A. The retest inherits the profiles, assignments, rubric, weights and bias level. Keep the model and environment consistent as well.'],
-      ['code', 'Codex', '$persona-swarm retest --baseline 2026-12-21_001 --product-version B --evidence B.md'],
+      ['code', 'Codex', '$persona-swarm retest --baseline 2026-12-21_001 --product-version B --evidence .persona-swarm/evidence/B.md'],
       ['note', 'Before you start', 'Keep the previous report, change list and expected outcome away from reviewers. Start a new baseline if you change the task or criteria.'],
       ['h2', 'Read the change'],
       ['p', 'Open Comparison in the dashboard for B. To compare saved runs without additional AI reviewers, substitute both IDs below in order from older to newer.'],
@@ -113,7 +126,14 @@ const validationChapters = {
         'To check whether findings carry over to another group, assemble new profiles with a similar role mix. Verify that the profiles differ and report this run separately from the matched comparison.',
         'To learn whether the change helps people, run a separate study with real users.'
       ]],
-      ['link', 'Plan a real-user study', '#impact']
+      ['link', 'Plan a real-user study', '#impact'],
+      ['h2', 'Pocket Pages demo only (optional)'],
+      ['p', 'Open the separate `pocket-pages-demo` folder. Its sample files `A.md` and `B.md` sit at the top level. If you have yet to evaluate A, use `full` to run the three roles configured for this demo.'],
+      ['link', 'Set up the Pocket Pages demo', '#demo'],
+      ['code', 'Codex', '$persona-swarm full --evidence A.md --language en'],
+      ['p', 'Replace `2026-12-21_001` with the ID of the demo’s A run. Test B in the same demo folder.'],
+      ['code', 'Codex', '$persona-swarm retest --baseline 2026-12-21_001 --product-version B --evidence B.md'],
+      ['link', 'Read the comparison', '#retest/3']
     ]
   },
   impact: {

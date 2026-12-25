@@ -1,56 +1,109 @@
-const startChapters = {
-  "install": {
-    th: [
-      ["lead", "ติดตั้ง Persona Swarm ในโฟลเดอร์ผลิตภัณฑ์ แล้วตรวจว่า Codex มองเห็นทั้งสกิลและ Python ที่ใช้ประเมิน"],
-      ["h2", "เตรียมเครื่อง"],
-      ["p", "ใช้ Python 3.11 ขึ้นไปพร้อม `pip` และ `venv` วิธีติดตั้งด้านล่างใช้ Node.js ที่มี `npx` ด้วย หากอยากลองกับแอปตัวอย่างก่อน ให้ข้ามไปที่บทประเมินครั้งแรกได้เลย"],
-      ["link", "ลองกับ Pocket Pages ในโฟลเดอร์แยก", "#first-run"],
-      ["h2", "ติดตั้งในโปรเจกต์"],
-      ["p", "เปิด Terminal ที่โฟลเดอร์หลักของผลิตภัณฑ์ คำสั่งนี้เลือก Codex และติดตั้งเฉพาะโปรเจกต์นี้"],
-      ["code", "Terminal", "npx skills add Dhanabhon/persona-swarm --skill persona-swarm --project -a codex"],
-      ["p", "ตรวจตำแหน่งที่ตัวติดตั้งแสดง ปกติ Codex ใช้ `.agents/skills/persona-swarm/` หากได้ตำแหน่งอื่น ให้ปรับพาธในคำสั่งต่อไปให้ตรงกัน"],
-      ["link", "วิธีติดตั้งจากไฟล์รุ่นที่กำหนดและวิธีอัปเดต", "https://github.com/Dhanabhon/persona-swarm/blob/main/docs/installation.md"],
-      ["h2", "เตรียม Python ครั้งเดียวต่อโปรเจกต์"],
-      ["p", "เลือกชุดคำสั่งตามระบบของคุณ เปลี่ยนเวอร์ชัน Python ในคำสั่งให้ตรงกับที่ติดตั้ง สคริปต์จะสร้าง `.persona-swarm/.venv` และดาวน์โหลดไลบรารีที่จำเป็น หากมีสภาพแวดล้อมที่พร้อมแล้ว ให้ข้ามบรรทัดแรก"],
-      ["p", "macOS และ Linux"],
-      ["code", "Terminal", "python3.11 .agents/skills/persona-swarm/scripts/setup_runtime.py --project .\n.persona-swarm/.venv/bin/python .agents/skills/persona-swarm/scripts/doctor.py --project ."],
-      ["p", "Windows PowerShell"],
-      ["code", "Terminal", "py -3.11 .agents/skills/persona-swarm/scripts/setup_runtime.py --project .\n.\\.persona-swarm\\.venv\\Scripts\\python.exe .agents/skills/persona-swarm/scripts/doctor.py --project ."],
-      ["h2", "ตรวจใน Codex"],
-      ["p", "เปิดเซสชัน Codex ใหม่ที่โฟลเดอร์เดิม ส่งคำสั่งนี้ในแชตเพื่อให้ Codex ตรวจว่าสามารถเปิดผู้ประเมินแยกกันได้หรือไม่"],
-      ["code", "Codex", "$persona-swarm doctor"],
-      ["note", "วิธีอ่านผล", "`ok: true` กับ `needs_init` หมายถึงพร้อมตั้งค่าโปรเจกต์ใหม่ การตรวจใน Terminal อาจแสดง `native.tool` เป็น `unknown` เพราะต้องตรวจสิทธิ์เปิดผู้ประเมินในเซสชัน Codex เอง"],
-      ["link", "ตั้งค่าโปรเจกต์ของคุณ", "#personas"],
-      ["link", "แก้ปัญหาเมื่อตรวจไม่ผ่าน", "#help"]
-    ],
-    en: [
-      ["lead", "Install Persona Swarm in your product folder, then check that Codex can find the skill and the Python environment it needs."],
-      ["h2", "Check prerequisites"],
-      ["p", "Use Python 3.11 or later with `pip` and `venv`. The installation below also needs Node.js with `npx`. To try a sample app first, go straight to the first evaluation."],
-      ["link", "Try Pocket Pages in a separate folder", "#first-run"],
-      ["h2", "Install in your project"],
-      ["p", "Open a terminal at the root of your product project. This command selects Codex and installs the skill for this project only."],
-      ["code", "Terminal", "npx skills add Dhanabhon/persona-swarm --skill persona-swarm --project -a codex"],
-      ["p", "Check the path the installer prints. Codex usually uses `.agents/skills/persona-swarm/`. If yours differs, adjust the paths in the following commands."],
-      ["link", "Install a specific release or update the skill", "https://github.com/Dhanabhon/persona-swarm/blob/main/docs/installation.md"],
-      ["h2", "Prepare Python once per project"],
-      ["p", "Choose your operating system and adjust the Python version to match your installation. Setup creates `.persona-swarm/.venv` and downloads the required packages. Skip the first line if this environment is already set up."],
-      ["p", "macOS and Linux"],
-      ["code", "Terminal", "python3.11 .agents/skills/persona-swarm/scripts/setup_runtime.py --project .\n.persona-swarm/.venv/bin/python .agents/skills/persona-swarm/scripts/doctor.py --project ."],
-      ["p", "Windows PowerShell"],
-      ["code", "Terminal", "py -3.11 .agents/skills/persona-swarm/scripts/setup_runtime.py --project .\n.\\.persona-swarm\\.venv\\Scripts\\python.exe .agents/skills/persona-swarm/scripts/doctor.py --project ."],
-      ["h2", "Check the Codex session"],
-      ["p", "Start a fresh Codex session in the same folder. Send this prompt in chat so Codex can check whether it can launch independent reviewers."],
-      ["code", "Codex", "$persona-swarm doctor"],
-      ["note", "Reading the result", "`ok: true` with `needs_init` means a new project is ready for setup. The terminal may show `native.tool` as `unknown` because only the live Codex session can check its dispatch permissions."],
-      ["link", "Configure your own project", "#personas"],
-      ["link", "Troubleshoot the installation", "#help"]
-    ]
-  },
+const globalInstall = "npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex";
+const quickReview = lang => "$persona-swarm quick --evidence .persona-swarm/evidence/A.md --language " + lang;
 
-  "first-run": {
+function installation(lang) {
+  const t = (th, en) => lang === "th" ? th : en;
+  return [
+    ["lead", t(
+      "ติดตั้งครั้งเดียวต่อบัญชีผู้ใช้บนเครื่องนี้ แล้วเปิดโปรเจกต์ใดก็ได้ใน Codex โดยไม่ต้องใช้คำสั่ง git clone",
+      "Install once for your user account on this computer. Open any project in Codex without cloning the repository."
+    )],
+    ["h2", t("ติดตั้งครั้งเดียวด้วย npx", "Install once with npx")],
+    ["p", t(
+      "เตรียม Node.js ที่มี `npx` และ Python 3.11 ขึ้นไปที่มี `pip` กับ `venv` เปิด Terminal ที่โฟลเดอร์ใดก็ได้ แล้วรันคำสั่งนี้",
+      "Have Node.js with `npx` and Python 3.11 or newer with `pip` and `venv` available. Run this command in a terminal from any folder."
+    )],
+    ["code", "Terminal", globalInstall],
+    ["p", t(
+      "`-g` ติดตั้งให้บัญชีผู้ใช้ปัจจุบัน ส่วน `-a codex` เลือก Codex จดพาธที่ตัวติดตั้งแสดง ปกติคือ `~/.agents/skills/persona-swarm` หากได้พาธอื่น ให้ใช้พาธนั้นในคำสั่ง Python",
+      "`-g` installs for your user account. `-a codex` selects Codex. Keep the path printed by the installer, usually `~/.agents/skills/persona-swarm`. If yours differs, use the printed path in the Python commands."
+    )],
+    ["h2", t("เมื่อเปลี่ยนโปรเจกต์", "When you switch projects")],
+    ["p", t(
+      "หากติดตั้งแบบ Global แล้ว ให้ข้ามคำสั่งด้านบน เปิดโฟลเดอร์ผลิตภัณฑ์ใน Codex แต่ละโปรเจกต์เก็บ Python การตั้งค่า หลักฐาน และผลประเมินแยกกันใน `.persona-swarm/`",
+      "Skip the installation command if you already installed globally. Open your product folder in Codex. Each project keeps its Python environment, settings, evidence and runs in its own `.persona-swarm/` folder."
+    )],
+    ["link", t("เตรียมโปรเจกต์จริงและเริ่มประเมิน", "Set up and evaluate your own project"), "#project"],
+    ["link", t("มีผลรอบแรกแล้ว ไปที่การทดสอบซ้ำ", "Already have a baseline? Retest a change"), "#retest"],
+    ["h2", t("ทางเลือกสำหรับทีมที่ติดตั้งเฉพาะโปรเจกต์", "Optional project-only installation")],
+    ["p", t(
+      "หากทีมต้องการเก็บสกิลเฉพาะในโปรเจกต์ ให้ใช้วิธีนี้แทนการติดตั้งแบบ Global เปิด Terminal ในโฟลเดอร์หลักของโปรเจกต์แล้วรัน",
+      "If your team keeps the skill inside one project, choose this alternative to global installation. Run the command from that project’s root."
+    )],
+    ["code", "Terminal", "npx skills add Dhanabhon/persona-swarm --skill persona-swarm --project -a codex"],
+    ["p", t(
+      "ใช้ `.agents/skills/persona-swarm` ในโฟลเดอร์โปรเจกต์แทนพาธที่ขึ้นต้นด้วย `$HOME` หากมีทั้งสองสำเนา ตรวจว่า Codex โหลดสำเนาที่ต้องการ",
+      "Use the project’s `.agents/skills/persona-swarm` path in place of the one starting with `$HOME`. If both copies exist, check which one Codex loads."
+    )],
+    ["link", t("ติดตั้งแล้วหาไม่พบ", "Troubleshoot skill discovery"), "#help"],
+    ["link", t("รายละเอียดการติดตั้งและอัปเดต", "Installation and update details"), "https://github.com/Dhanabhon/persona-swarm/blob/main/docs/installation.md"]
+  ];
+}
+
+function projectGuide(lang) {
+  const t = (th, en) => lang === "th" ? th : en;
+  const scripts = "$HOME/.agents/skills/persona-swarm/scripts";
+  return [
+    ["lead", t(
+      "เปิดโฟลเดอร์หลักของผลิตภัณฑ์ที่จะประเมิน ใช้สกิล Global ที่ติดตั้งไว้แล้วได้ทันที ไม่ต้องดาวน์โหลดซอร์สโค้ดหรือทำเดโมก่อน",
+      "Start in the root folder of the product you want to review. Reuse your global skill installation. You can skip the source checkout and the demo."
+    )],
+    ["link", t("ยังไม่มีสกิล ติดตั้งแบบ Global ครั้งเดียว", "First time here? Install the skill globally"), "#install"],
+    ["link", t("เตรียมโปรเจกต์แล้ว ไปที่การประเมิน", "Already set up? Go to the evaluation"), "#project/3"],
+    ["h2", t("เตรียม Python ครั้งเดียวต่อโปรเจกต์", "Set up Python once per project")],
+    ["p", t(
+      "เลือกชุดคำสั่งตามระบบ รันจากโฟลเดอร์หลักของโปรเจกต์ เปลี่ยนเวอร์ชัน Python ให้ตรงกับเครื่อง (3.11 ขึ้นไป) และใช้พาธสกิลที่ตัวติดตั้งแสดง หากมี `.persona-swarm/.venv` ที่พร้อมใช้แล้ว ให้ข้ามเฉพาะบรรทัด `setup_runtime.py`",
+      "Choose your system and run the commands in the product folder. Adjust the Python version (3.11 or newer) and skill path to match your installation. With a working `.persona-swarm/.venv`, skip only the line containing `setup_runtime.py`."
+    )],
+    ["code", "macOS / Linux", `PS_SCRIPTS="${scripts}"\npython3.11 "$PS_SCRIPTS/setup_runtime.py" --project .\n.persona-swarm/.venv/bin/python "$PS_SCRIPTS/doctor.py" --project .`],
+    ["code", "Windows PowerShell", `$PsScripts = "${scripts}"\npy -3.11 "$PsScripts/setup_runtime.py" --project .\n.\\.persona-swarm\\.venv\\Scripts\\python.exe "$PsScripts/doctor.py" --project .`],
+    ["note", t("ทำไมยังมี --project .", "What --project . means"), t(
+      "จุดหมายถึงโฟลเดอร์ปัจจุบัน สคริปต์ Python สร้างหรือตรวจสภาพแวดล้อมเฉพาะโปรเจกต์นี้ สกิล Global ยังอยู่ที่เดิม",
+      "The dot means the current folder. The Python scripts set up or check this project’s environment. The global skill stays in place."
+    )],
+    ["h2", t("ตั้งโจทย์ใน Codex", "Define the task in Codex")],
+    ["p", t(
+      "เปิดแชต Codex ใหม่ในโฟลเดอร์เดิม ส่งคำสั่งทีละข้อความ หาก `doctor` แสดง `ok: true` และ `needs_init` ให้เริ่มตั้งค่าได้เลย ถ้าใช้ Python ผิดตัว ให้ระบุพาธใน `.persona-swarm/.venv` ด้านบน",
+      "Open a new Codex chat in the same folder. Send each prompt separately. If `doctor` reports `ok: true` and `needs_init`, continue with initialization. If Codex uses a different interpreter, specify the project Python path shown above."
+    )],
+    ["code", "Codex", "$persona-swarm doctor"],
+    ["code", "Codex", "$persona-swarm init"],
+    ["list", [
+      t("เขียนโจทย์ จุดเริ่ม จุดหยุด และเกณฑ์ที่ตรวจได้ใน `.persona-swarm/product.md`", "Write the task, starting point, stopping rule and observable success criteria in `.persona-swarm/product.md`."),
+      t("ตรวจเวอร์ชัน กลุ่มผู้ใช้ และบทบาทใน `.persona-swarm/config.yaml` ปรับให้ตรงกับผลิตภัณฑ์", "Review the version, audience and roles in `.persona-swarm/config.yaml` and tailor them to your product."),
+      t("สร้างโฟลเดอร์ `.persona-swarm/evidence/` หากยังไม่มี บันทึกข้อความหน้าจอที่ลบข้อมูลส่วนตัวและรหัสลับแล้วใน `A.md` ตรวจว่า Git ละเว้นข้อมูลเหล่านี้", "Create `.persona-swarm/evidence/` if needed. Save the screen text there as `A.md`, with personal data and secrets removed. Confirm Git ignores the study data.")
+    ]],
+    ["link", t("ดูวิธีเขียนโจทย์และเลือก Persona", "Write a brief and choose personas"), "#personas"],
+    ["h2", t("ดูแผนแล้วประเมินรุ่น A", "Preview and evaluate version A")],
+    ["p", t(
+      "ตรวจรายชื่อและประมาณการก่อนเริ่ม `--preview` แสดงแผนงานและจำนวนโทเคนที่คาดว่าจะใช้ โดยยังไม่เรียกผู้ประเมิน",
+      "Check the roster and estimate first. `--preview` shows the proposed work and token estimate without starting reviewers."
+    )],
+    ["code", "Codex", "$persona-swarm generate"],
+    ["code", "Codex", quickReview(lang) + " --preview"],
+    ["p", t(
+      "เมื่อพร้อมและ Codex เปิดผู้ประเมินในบริบทแยกกันได้ ให้ส่งคำสั่งนี้ ให้แต่ละรายเห็นเฉพาะโจทย์ของตนกับหลักฐานรุ่น A",
+      "When Codex can start independent reviewers and you are ready, send this prompt. Give each reviewer only their brief and the evidence for version A."
+    )],
+    ["code", "Codex", quickReview(lang)],
+    ["h2", t("เก็บรหัสรอบสำหรับทดสอบซ้ำ", "Save the baseline for retesting")],
+    ["p", t(
+      "จด `run_id` ของรอบที่เสร็จสมบูรณ์ เปิด `SUMMARY.md` ใน `.persona-swarm/runs/<run-id>/` เก็บไฟล์ A และผลเดิมไว้ เมื่อปรับผลิตภัณฑ์แล้วให้เก็บหลักฐานใหม่เป็น `B.md` ในโฟลเดอร์หลักฐานเดิม",
+      "Save the completed run’s `run_id` and read `SUMMARY.md` under `.persona-swarm/runs/<run-id>/`. Preserve A and its results. After changing the product, save fresh evidence as `B.md` in the same evidence folder."
+    )],
+    ["link", t("อ่านรายงานและตรวจหลักฐาน", "Interpret the report"), "#reports"],
+    ["link", t("ทดสอบรุ่น B ด้วย Persona ชุดเดิม", "Retest B with the same personas"), "#retest"],
+    ["link", t("วางแผนวัดผลกับผู้ใช้จริง", "Plan a real-user study"), "#impact"]
+  ];
+}
+const startChapters = {
+  install: { th: installation("th"), en: installation("en") },
+  project: { th: projectGuide("th"), en: projectGuide("en") },
+  demo: {
     th: [
       ["lead", "ลองประเมิน Pocket Pages แอปบันทึกส่วนตัวสมมติ จากข้อความบนหน้าจอเวอร์ชัน A แล้วเก็บเวอร์ชัน B ไว้ทดสอบซ้ำ"],
+      ["note", "เดโมนี้เป็นทางเลือก", "ใช้ Git เพื่อดาวน์โหลดไฟล์ตัวอย่างในโฟลเดอร์ทดลองแยกต่างหาก ข้ามบทนี้ได้เลยเมื่อประเมินผลิตภัณฑ์ของคุณเอง"],
+      ["link", "ไปที่การประเมินโปรเจกต์จริง", "#project"],
       ["h2", "สร้างโปรเจกต์ตัวอย่าง"],
       ["p", "ใช้ Git และ Python 3.11 ขึ้นไป เปิด Terminal ในโฟลเดอร์สำหรับทดลอง หากมีซอร์สโค้ดอยู่แล้ว ให้เปิดโฟลเดอร์หลักของ repo แล้วข้ามสองบรรทัดแรก"],
       ["code", "Terminal", "git clone https://github.com/Dhanabhon/persona-swarm.git\ncd persona-swarm\npython -m venv .venv"],
@@ -75,10 +128,12 @@ const startChapters = {
       ["p", "เมื่อรอบเสร็จ ให้จด `run_id` แล้วเปิด `SUMMARY.md` ใน `.persona-swarm/runs/<run-id>/` ตรวจจำนวนงานที่เสร็จและส่วนที่ยังยืนยันไม่ได้ เก็บทั้งโฟลเดอร์ไว้เทียบกับ `B.md`"],
       ["note", "ขอบเขตของตัวอย่าง", "ผู้ประเมินอ่านข้อความบนหน้าจอเท่านั้น ผลนี้บอกได้ว่าคำอธิบายชัดแค่ไหน แต่ยังยืนยันการกู้คืนบันทึกหรือการชำระเงินจริงไม่ได้"],
       ["link", "อ่านรายงานและตรวจหลักฐาน", "#reports"],
-      ["link", "ทดสอบซ้ำด้วยเวอร์ชัน B", "#retest"]
+      ["link", "ทดสอบซ้ำด้วยเวอร์ชัน B", "#retest/5"]
     ],
     en: [
       ["lead", "Review Pocket Pages, a fictional private journal, using the screen text from version A. Save version B for a matched retest."],
+      ["note", "Optional demo", "This walkthrough uses Git to get sample files in a separate practice folder. Skip this chapter when evaluating your own product."],
+      ["link", "Go to your own project", "#project"],
       ["h2", "Create the sample project"],
       ["p", "Use Git and Python 3.11 or later. Open a terminal in a folder for experiments. If you already have the source, open the repository root and skip the first two lines."],
       ["code", "Terminal", "git clone https://github.com/Dhanabhon/persona-swarm.git\ncd persona-swarm\npython -m venv .venv"],
@@ -103,7 +158,7 @@ const startChapters = {
       ["p", "Once the run finishes, note the `run_id` and open `SUMMARY.md` under `.persona-swarm/runs/<run-id>/`. Check how many assignments finished and what remains unverified. Keep the entire folder for comparison with `B.md`."],
       ["note", "What the sample shows", "Reviewers read a screen transcript. Their responses tell you how they understood the wording. Actual journal recovery and payment remain unverified."],
       ["link", "Read the report and check evidence", "#reports"],
-      ["link", "Retest with version B", "#retest"]
+      ["link", "Retest with version B", "#retest/5"]
     ]
   },
 
@@ -111,7 +166,7 @@ const startChapters = {
     th: [
       ["lead", "เลือกการตัดสินใจหนึ่งเรื่องที่อยากสังเกต แล้วกำหนดว่าผู้ประเมินแต่ละคนรู้อะไร เห็นอะไร และควรหยุดตรงไหน"],
       ["h2", "เริ่มจากประเภทผลิตภัณฑ์"],
-      ["p", "เปิดโปรเจกต์ที่ติดตั้งสกิลแล้วใน Codex เลือกค่าตั้งต้นให้ใกล้กับผลิตภัณฑ์ของคุณ เช่น `mobile-app` สำหรับแอปมือถือ คำสั่งนี้สร้างเฉพาะไฟล์ที่ยังขาด"],
+      ["p", "เปิดโฟลเดอร์ผลิตภัณฑ์ใน Codex เลือกค่าตั้งต้นให้ใกล้กับผลิตภัณฑ์ของคุณ เช่น `mobile-app` สำหรับแอปมือถือ คำสั่งนี้สร้างเฉพาะไฟล์ที่ยังขาด"],
       ["code", "Codex", "$persona-swarm init --preset mobile-app"],
       ["table", ["ไฟล์ใน `.persona-swarm/`", "สิ่งที่ต้องเตรียม"], [
         ["`product.md`", "โจทย์ จุดเริ่ม และจุดหยุดที่ทุกบทบาทอ่านได้"],
@@ -136,7 +191,7 @@ const startChapters = {
     en: [
       ["lead", "Choose one decision to observe. Specify what each reviewer knows, what they can inspect and where they should stop."],
       ["h2", "Choose a product preset"],
-      ["p", "Open the project with the installed skill in Codex. Choose the closest preset, such as `mobile-app` for a phone app. Initialization creates only missing files."],
+      ["p", "Open your product folder in Codex. Choose the closest preset, such as `mobile-app` for a phone app. Initialization creates only missing files."],
       ["code", "Codex", "$persona-swarm init --preset mobile-app"],
       ["table", ["File under `.persona-swarm/`", "What to supply"], [
         ["`product.md`", "A shared task, starting point and stopping rule"],

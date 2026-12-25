@@ -95,9 +95,9 @@ nav {
   padding: clamp(23px, 2.6vw, 39px) 14px;
   font-size: clamp(17px, 1.3vw, 19px);
 }
-.group + .group { margin-top: clamp(24px, 4.5vh, 48px) }
+.group + .group { margin-top: clamp(18px, 3vh, 34px) }
 .group strong { display: block; color: var(--muted); margin: 0 13px 10px; font-weight: 650; font-size: .95em }
-nav a { gap: 17px; padding: 10px 17px; margin-bottom: 4px; border-radius: 11px; color: #17211f; line-height: 1.45; font-weight: 500 }
+nav a { gap: 13px; padding: clamp(6px, .94vh, 10px) 13px; margin-bottom: 3px; border-radius: 11px; color: #17211f; line-height: 1.45; font-weight: 500 }
 nav .icon { width: 1.28em; height: 1.28em }
 nav a:hover { color: var(--green); background: #f3f8f6 }
 nav a[aria-current] { color: #005d47; background: var(--mint); font-weight: 680 }
@@ -125,6 +125,13 @@ h1:lang(en), h2:lang(en), h3:lang(en) { letter-spacing: -.035em }
 .art { margin-left: -3%; mask-image: linear-gradient(90deg, transparent, black 4%); pointer-events: none }
 /* Keep the original poster's printed wordmark out of the illustration. */
 .art img { display: block; height: auto; width: 163%; margin-left: -63%; clip-path: polygon(41% 0, 100% 0, 100% 100%, 38% 100%, 38% 48%, 40.5% 48%) }
+.routes { display: flex; padding: 20px 10px; border-bottom: 1px solid var(--line) }
+.routes a { display: flex; gap: 10px; align-items: center; font-weight: 600; padding-inline: clamp(16px, 2vw, 30px) }
+.routes a:first-child { padding-left: 0 }
+.routes a + a { border-left: 1px solid var(--line) }
+.routes a:hover { text-decoration: underline; text-underline-offset: 4px }
+.quick h3 .icon { width: .9em; vertical-align: middle; color: var(--green); margin-left: 5px }
+.quick .related { margin: 0 0 22px }
 .quick { padding: clamp(20px, 2vw, 35px) 10px 12px }
 .quick h2 { font-size: clamp(30px, 2.9vw, 46px); margin-bottom: 18px }
 .quick ol { list-style: none; padding: 0; counter-reset: step }
@@ -165,6 +172,16 @@ pre { flex: 1; min-width: 0; overflow: auto; padding: 10px 0; font: inherit; lin
 
 
 /* Chapters */
+.picker { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; margin: 0 0 26px }
+.picker a { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 16px 4px; line-height: 1.4; font-weight: 650; border-bottom: 1px solid var(--line) }
+.picker a:hover { background: #f3faf7 }
+.picker small { display: block; color: var(--muted); font-weight: 450; margin-bottom: 5px }
+dl { margin-bottom: 0 }
+dl > div { display: grid; grid-template-columns: 10.5em 1fr; padding-block: 12px; border-bottom: 1px solid var(--line) }
+dt { color: var(--text); font-weight: 650 }
+dd { margin: 0 }
+article dl + p { color: var(--muted); font-size: .95em }
+article h2[id^="cases/"] { margin-top: 40px; padding-top: 20px; border-top: 2px solid var(--green) }
 article, article + footer { max-width: 850px; margin-inline: auto }
 article { font-size: 18px; color: var(--body); line-height: 1.72; padding-top: 12px }
 article > * + * { margin-top: 16px }
@@ -242,6 +259,13 @@ dialog::backdrop { background: #10262459 }
   main { padding: 20px }
 }
 @media (max-width: 730px) {
+  .routes { justify-content: space-around; padding: 16px 0; font-size: 15px }
+  .routes a, .routes a:first-child { flex-direction: column; align-items: center; text-align: center; gap: 7px; flex: 1; padding: 0 4px }
+  .routes a:lang(th):first-child { flex: 1.5 }
+  .picker { display: block; margin-bottom: 18px }
+  .picker a { padding: 12px 2px }
+  .picker small { margin-bottom: 2px }
+  dl > div { display: block }
   :root { --bar: 60px }
   .top { padding: 0 10px; gap: 8px }
   #search { flex: none; padding: 0; width: 36px; background: none; border: 0; color: var(--text) }
@@ -278,6 +302,7 @@ dialog::backdrop { background: #10262459 }
   .art { width: 82% }
 }
 @media (max-width: 400px) {
+  .routes { font-size: 13px }
   .brand img { display: none }
   .brand strong { font-size: 17px }
   #menu { width: 33px }

@@ -11,6 +11,7 @@ FILES = {
         "style.css",
         "guide.js",
         "start.js",
+        "cases.js",
         "validation.js",
         "reference.js",
     ),

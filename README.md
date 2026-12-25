@@ -11,7 +11,7 @@ In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day 
 
 **[English user guide](https://dhanabhon.github.io/persona-swarm/?lang=en) · [คู่มือภาษาไทย](https://dhanabhon.github.io/persona-swarm/?lang=th)**
 
-[View on skills.sh](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm) · [Install with npx](#install-with-npx) · [Example output](#example-output) · [Run a review](#first-evaluation)
+[View on skills.sh](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm) · [Use cases](https://dhanabhon.github.io/persona-swarm/?lang=en#cases) · [Install with npx](#install-with-npx) · [Review your project](https://dhanabhon.github.io/persona-swarm/?lang=en#project) · [Try the demo](#first-evaluation) · [Example output](#example-output)
 
 [Case studies](#case-studies) · [Roadmap to v1.0.0](ROADMAP.md) · [Proposed release criteria](ROADMAP.md#v100-readiness-criteria)
 
@@ -246,18 +246,16 @@ The [public study guide](docs/case-studies/shor10/README.md) describes the metho
 
 ## Install with npx
 
-You'll need Node.js with npx and Python 3.11 or later. Run this command in the project you want to review.
+For Codex, install once per user account with Node.js and npx. This works across projects without a manual clone.
 
 ```sh
-npx skills add Dhanabhon/persona-swarm --skill persona-swarm
+npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 ```
 
-Choose your client and install the skill for this project. The examples use the shared `.agents` directory. For Claude Code, use `.claude` in place of `.agents` in both Python commands.
-
-Run setup once per project. It creates a virtual environment in `.persona-swarm/.venv` and installs the two Python dependencies.
+In each product folder, run setup once with Python 3.11 or newer. It creates `.persona-swarm/.venv` and installs the dependencies. Use the path printed by the installer if it differs from the example. See [installation options](docs/installation.md) for project-only installation and [other clients](#choose-your-client) for client-specific paths.
 
 ```sh
-python .agents/skills/persona-swarm/scripts/setup_runtime.py --project .
+python "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
 ```
 
 Activate the environment, then run `doctor.py` to check the installation.
@@ -268,7 +266,7 @@ Activate the environment, then run `doctor.py` to check the installation.
 | PowerShell on Windows | `.\.persona-swarm\.venv\Scripts\Activate.ps1` |
 
 ```sh
-python .agents/skills/persona-swarm/scripts/doctor.py --project .
+python "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --project .
 ```
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
@@ -282,6 +280,8 @@ If `doctor.py` reports `needs_init`, open the project in your client and ask it 
 The installation and Python checks passed for all ten clients. In the [Leaflet test](docs/acceptance.md#native-swarm-result), Codex ran 100 independent reviewers in 35 batches. The other nine clients still need a live test with subagents. Check whether your session allows them.
 
 ## First evaluation
+
+For your own product, follow the [project guide](https://dhanabhon.github.io/persona-swarm/?lang=en#project). The remaining steps in this section are an **optional demo**.
 
 You can try Pocket Pages without installing anything in your own project. Start in a local clone of this repository and run the commands below in a POSIX shell. They create a temporary project with the skill, the demo briefs and two screen transcripts. You can skip the npx step.
 

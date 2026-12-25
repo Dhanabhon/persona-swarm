@@ -2,8 +2,10 @@
 
 const pages = {
   overview: ["ภาพรวม", "Overview", "home"],
-  install: ["การติดตั้ง", "Installation", "install"],
-  "first-run": ["ประเมินครั้งแรก", "First evaluation", "rocket"],
+  cases: ["กรณีใช้งาน", "Use cases", "book"],
+  install: ["ติดตั้งแบบ Global", "Global installation", "install"],
+  project: ["ประเมินโปรเจกต์จริง", "Your project", "folder"],
+  demo: ["ลองเดโม", "Try the demo", "rocket"],
   personas: ["Persona และโจทย์", "Personas and tasks", "users"],
   modes: ["โหมดการประเมิน", "Evaluation modes", "settings"],
   reports: ["อ่านผลประเมิน", "Reading reports", "chart"],
@@ -13,29 +15,31 @@ const pages = {
   help: ["แก้ปัญหา", "Troubleshooting", "help"],
 };
 const groups = [
-  ["เริ่มต้น", "Getting started", ["overview", "install", "first-run"]],
+  ["เริ่มต้น", "Getting started", ["overview", "cases", "install", "project", "demo"]],
   ["การประเมิน", "Evaluation", ["personas", "modes", "reports", "retest", "impact"]],
   ["อ้างอิง", "Reference", ["commands", "help"]],
 ];
-const chapters = { ...startChapters, ...validationChapters, ...referenceChapters };
+const chapters = { cases: { th: caseGuide("th"), en: caseGuide("en") }, ...startChapters, ...validationChapters, ...referenceChapters };
 const steps = [
   [
-    ["ติดตั้ง Persona Swarm", "Install Persona Swarm"],
-    ["เปิด Terminal ในโฟลเดอร์โปรเจกต์ ติดตั้งสกิลแล้วตั้งค่า Python ตามคู่มือติดตั้ง", "Run this in your project terminal, then follow the installation guide to set up Python."],
-    "npx skills add Dhanabhon/persona-swarm --skill persona-swarm --project -a codex", "install"
+    ["ติดตั้งแบบ Global ครั้งเดียว", "Install globally once"],
+    ["รันใน Terminal ครั้งเดียวต่อบัญชีผู้ใช้บนเครื่องนี้ โปรเจกต์ถัดไปเริ่มที่ขั้นที่ 2", "Run this in a terminal once per user account on this computer. For each new project, start at step 2."],
+    globalInstall, "install"
   ],
   [
-    ["ตั้งค่าโปรเจกต์และโจทย์", "Define the task"],
-    ["ส่งคำสั่งนี้ใน Codex แล้วเขียนโจทย์และเกณฑ์สำเร็จไว้ใน `.persona-swarm/product.md`", "Send this prompt to Codex, then describe the task and success criteria in `.persona-swarm/product.md`."],
-    "$persona-swarm init", "personas"
+    ["เตรียม Python และตั้งค่าโปรเจกต์", "Set up your project"],
+    ["กดหัวข้อด้านบนเพื่อดูวิธีเตรียม Python ครั้งเดียวในแต่ละโปรเจกต์ จากนั้นเปิดโฟลเดอร์นั้นใน Codex แล้วส่งคำสั่งนี้", "Follow the Python setup instructions once in your project folder. Then open that folder in Codex and send this prompt."],
+    "$persona-swarm init", "project"
   ],
   [
-    ["เริ่มประเมินรอบแรก", "Run a quick evaluation"],
-    ["บันทึกข้อความหน้าจอที่ลบข้อมูลส่วนตัวแล้วใน `.persona-swarm/evidence/A.md` ตรวจว่า Git ละเว้นไฟล์นี้ แล้วส่งคำสั่งใน Codex", "Save de-identified screen text in `.persona-swarm/evidence/A.md`. Check that Git ignores it, then send this prompt to Codex."],
-    "$persona-swarm quick --evidence .persona-swarm/evidence/A.md", "first-run"
+    ["ดูแผนก่อนประเมินจริง", "Preview your first evaluation"],
+    ["เขียนโจทย์ใน `.persona-swarm/product.md` เตรียมหลักฐานที่ลบข้อมูลส่วนตัวแล้ว ส่งคำสั่งนี้ใน Codex แล้วเอา `--preview` ออกเมื่อพร้อม", "Write the task in `.persona-swarm/product.md` and prepare de-identified evidence. Send this prompt to Codex and remove `--preview` when ready."],
+    () => quickReview(lang) + " --preview", "project/3"
   ]
 ];
 const paths = {
+  book: "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
+  folder: "M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20",
   home: "M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
   install: "M12 3v12m-5-5 5 5 5-5M3 15v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5",
   rocket: "M7 13c4-8 9-11 15-11 0 6-3 11-11 15l-4-4zm5-7c-5 0-7 2-9 6l5-1m10 1c0 5-2 7-6 9l1-5M6 16c-2 0-3 2-4 6 4-1 6-2 6-4M17.4 7.9a1.45 1.45 0 1 1-2.9 0 1.45 1.45 0 0 1 2.9 0",
@@ -97,18 +101,20 @@ function overview() {
   return `<div class="hero">
     <div class="intro">
       <h1>Persona <span>Swarm</span></h1>
-      <p>${t("คู่มือประเมินผลิตภัณฑ์ด้วย AI ที่จำลองผู้ใช้หลายบทบาท ตั้งแต่การตั้งโจทย์และอ่านรายงาน ไปจนถึงการวัดผลกับผู้ใช้จริงหลังปรับปรุง", "Ask AI personas to review your product independently. Compare their findings and test changes with real users.")}</p>
+      <p>${t("ใช้ AI จำลองผู้ใช้หลายบทบาทเพื่อประเมินผลิตภัณฑ์ ติดตั้งครั้งเดียว ใช้ได้ทุกโปรเจกต์โดยไม่ต้องดาวน์โหลดซอร์สโค้ดเอง", "Review your product with independent AI personas. Install once and use the skill across projects without cloning the repository.")}</p>
       <div class="actions">
-        <a href="#install">${t("เริ่มใช้งาน", "Get started")} ${icon("right")}</a>
-        <a href="#commands">${icon("terminal")} ${t("ดูคำสั่งทั้งหมด", "All commands")}</a>
+        <a href="#cases">${t("ดูกรณีใช้งาน", "Use cases")} ${icon("right")}</a>
+        <a href="#install">${icon("install")} ${t("ติดตั้งสกิล", "Install skill")}</a>
       </div>
     </div>
     <div class="art"><img src="assets/persona-swarm.jpg" width="1774" height="887" alt=""></div>
   </div>
-  <section class="quick"><h2>${t("เริ่มต้นใน 3 ขั้นตอน", "Get started in 3 steps")}</h2>
+  <div class="routes">${["project", "demo", "retest"].map(id => `<a href="#${id}">${icon(pages[id][2])} ${title(id)}</a>`).join("")}</div>
+  <section class="quick"><h2>${t("เริ่มใช้กับโปรเจกต์จริง", "Start with your own project")}</h2>
     <ol>${steps.map(([heading, text, command, id]) => `<li>
-      <h3><a href="#${id}">${t(...heading)}</a></h3>
-      <p>${prose(t(...text))}</p>${snippet(command)}</li>`).join("")}</ol>
+      <h3><a href="#${id}">${t(...heading)} ${icon("right")}</a></h3>
+      <p>${prose(t(...text))}</p>${snippet(typeof command === "function" ? command() : command)}</li>`).join("")}</ol>
+    <a class="related" href="#commands">${icon("terminal")} ${t("ดูคำสั่งทั้งหมด", "All commands")}</a>
     ${note(t("นำผลไปใช้อย่างไร", "What to do with the results"), t("ใช้ข้อสังเกตของ AI ตั้งสมมติฐาน ตรวจหลักฐานทีละข้อ แล้วทดสอบกับผู้ใช้จริงก่อนสรุปผล", "Use AI observations to form hypotheses. Check the evidence for each finding, then test it with real people before drawing conclusions."))}
   </section>`;
 }
@@ -118,6 +124,12 @@ function chapter(id) {
   return `<article><h1>${title(id)}</h1>` + chapters[id][lang].map(([type, a, b]) => {
     switch (type) {
       case "lead": return `<p class="lead">${prose(a)}</p>`;
+      case "picker": return `<div class="picker">${useCases.map((item, i) =>
+        `<a href="#cases/${i+1}"><span><small>${t(...item.audience)}</small>${t(...item.title)}</span>${icon("right")}</a>`
+      ).join("")}</div>`;
+      case "facts": return `<dl>${a.map(([label, value]) =>
+        `<div><dt>${prose(label)}</dt><dd>${prose(value)}</dd></div>`
+      ).join("")}</dl>`;
       case "p": return `<p>${prose(a)}</p>`;
       case "h2": return `<h2 id="${id}/${++section}"><a href="#${id}/${section}">${prose(a)}</a></h2>`;
       case "code": return snippet(b, a);
@@ -137,13 +149,18 @@ function chapter(id) {
 }
 
 function footer(id) {
-  const i = ids.indexOf(id);
-  return `<footer>${i ? `<a href="#${ids[i-1]}">${icon("left")} ${title(ids[i-1])}</a>` : ""}
-    ${i + 1 < ids.length ? `<a class="next" href="#${ids[i+1]}">${title(ids[i+1])} ${icon("right")}</a>` : ""}
+  // The optional demo is outside the sequence for real projects.
+  const order = id === "demo" ? ["overview", "demo", "reports"] : ids.filter(key => key !== "demo");
+  const i = order.indexOf(id);
+  return `<footer>${i ? `<a href="#${order[i-1]}">${icon("left")} ${title(order[i-1])}</a>` : ""}
+    ${i + 1 < order.length ? `<a class="next" href="#${order[i+1]}">${title(order[i+1])} ${icon("right")}</a>` : ""}
     <small>Persona Swarm · v0.7.2</small></footer>`;
 }
 
 function render() {
+  if (/^#first-run(\/|$)/.test(location.hash)) {
+    history.replaceState(null, "", location.hash.replace("#first-run", "#demo"));
+  }
   const [route, section] = location.hash.slice(1).split("/");
   const id = ids.includes(route) ? route : "overview";
   document.documentElement.lang = lang;
