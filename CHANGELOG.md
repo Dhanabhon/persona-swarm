@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Manager 0.8.0-dev.3 saves the selected interface language when you choose TH or EN so it survives an immediate quit. A warning explains when the choice can only be used for the current session.
 - Manager 0.8.0-dev.2 requires explicit agent selection, ignores empty agent folders, and explains how to keep or migrate an existing installation. Python dependency errors now show the required versions and a reviewed switch to bundled Python in Thai and English.
 
 - Start the optional v0.8.0 Persona Swarm Manager preview for macOS, Windows and Linux. Provide a bundled Python, an existing-interpreter option, installation checks, restore and removal for managed copies. Keep npx and manual installations available.

@@ -27,12 +27,16 @@ Use a clean snapshot per trial. Include both a ready machine and a machine missi
 
 For each format, run a clean install in Thai and English. Include Thai characters and spaces in paths, an existing project, a fresh project and a conflicting manual skill. Check Codex, Claude Code and Cursor separately where available. Record unavailable host/OS combinations as **unverified**. A successful build or a local configuration file cannot establish agent support.
 
-### Retest the 0.8.0-dev.2 preview
+### Retest the 0.8.0-dev.3 preview
 
-Repeat these checks through the packaged app in both languages. Record the observed result separately for each target.
+Repeat these checks through the packaged app in both languages. Record the observed result separately for each target. Keep the agent selection, dependency and existing installation checks from dev.2.
 
 | Scenario | Pass condition |
 | --- | --- |
+| Immediate quit | Switch from EN to TH and quit immediately without adding a wait. On macOS use Command-Q. Confirm the process exits, then reopen the same build with the same account. TH must be active. Repeat from TH to EN. Record the requested and restored languages for each attempt. |
+| Rapid changes | Select TH → EN → TH quickly and quit immediately. Repeat with EN → TH → EN. Reopen after each sequence. The final selection must match both the interface and `language.json`. Check that project settings, report language and installation inventory stay unchanged. |
+| Earlier builds | With no native preference, open a profile with a valid dev.2 webview language. It should carry over. Choose the other language and relaunch. The saved native choice must take precedence over stale webview data. |
+| Save failure | Make the language preference unwritable in a disposable profile. The selected language works for this session and the warning explains the limitation. Restore write access and verify that a new selection survives relaunch. |
 | Agent selection | Start with settings for one agent only. Install a skill for each of the other two, remove both, refresh and reopen. Empty skill folders never trigger detection. Only the configured agent has a hint. Installation starts with no targets selected. |
 | Missing dependencies | Choose a trusted, empty Python environment. The app names missing packages and explains the next step in the selected language. The previous installation still passes Diagnostics. Retry with Bundled Python and verify the external environment remains unchanged. |
 | Existing installation | Test a manual copy, a shared link and a modified managed copy. Each is protected. Check that guidance explains how to verify the existing setup in a fresh session. Exercise the optional switch on a disposable copy using the original installer. Confirm that shared targets and edits survive. |

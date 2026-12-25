@@ -1,4 +1,5 @@
 export const english = {
+  languageWarning: 'This language is active for this session only. Manager could not save your choice. Select the language again to retry.',
   guide: 'User guide',
   releases: 'Releases',
   menu: 'Manager navigation',
@@ -76,6 +77,7 @@ export const english = {
 };
 
 export const thai: typeof english = {
+  languageWarning: 'เปลี่ยนภาษาได้เฉพาะครั้งนี้ เพราะ Manager บันทึกภาษาไม่ได้ เลือกภาษาเดิมอีกครั้งเพื่อลองบันทึกใหม่',
   guide: 'คู่มือ',
   releases: 'รุ่นที่เผยแพร่',
   menu: 'เมนูจัดการสกิล',

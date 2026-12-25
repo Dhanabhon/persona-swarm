@@ -1,6 +1,6 @@
 # Persona Swarm Manager
 
-Optional desktop installer for the current user. **0.8.0-dev.2** is a development build. The existing global npx, manual and project-local routes remain available in the [installation guide](../docs/installation.md). See [evaluation](../docs/manager-evaluation.md) and [results](../docs/acceptance.md).
+Optional desktop installer for the current user. **0.8.0-dev.3** is a development build. The existing global npx, manual and project-local routes remain available in the [installation guide](../docs/installation.md). See [evaluation](../docs/manager-evaluation.md) and [results](../docs/acceptance.md).
 
 ## What the app changes
 
@@ -14,7 +14,8 @@ Tauri 2 hosts a Svelte 5 and TypeScript interface built with Vite, Tailwind CSS 
 
 Select each installation target explicitly. Local configuration files provide a hint about the agent. Empty folders and skill copies alone do not count. Confirm the active skill and Python in a fresh Codex session with `$persona-swarm doctor`. Diagnostics checks managed copies in a temporary project. Verify worker access separately in the agent.
 
-- The Manager data directory is `PersonaSwarm` under the local application data folder. Defaults are `~/Library/Application Support` on macOS, `%LOCALAPPDATA%` on Windows and `$XDG_DATA_HOME` or `~/.local/share` on Linux. It holds `inventory.json`, a lock file, private runtimes and up to one previous copy per agent. The UI also saves its language preference in local webview storage.
+- The Manager data directory is `PersonaSwarm` under the local application data folder. Defaults are `~/Library/Application Support` on macOS, `%LOCALAPPDATA%` on Windows and `$XDG_DATA_HOME` or `~/.local/share` on Linux. It holds `inventory.json`, a lock file, private runtimes and up to one previous copy per agent.
+- Selecting **TH** or **EN** saves the Manager interface language for this account in `PersonaSwarm/language.json`. The native app writes the preference when you select it. Project settings and report languages stay unchanged. On first launch without a saved preference, Manager can use a valid `th` or `en` choice from an earlier build’s webview `localStorage`. If a save fails, a warning explains that the new choice applies only to the current session.
 - Bundled Python uses a pinned [python-build-standalone](https://github.com/astral-sh/python-build-standalone) archive and hash-locked wheels. The app never runs pip. Existing Python must be a trusted absolute executable path with the [pinned dependencies](../skills/persona-swarm/requirements.txt) already installed. Selecting it authorizes the app to run that executable during diagnostics.
 - The Manager writes `manager-runtime.json` next to the installed `SKILL.md`. The agent reads the record only from the trusted user installation. It invokes the selected executable with `-BEs -X utf8` to avoid bytecode writes, user-site packages and Python environment overrides. Keep the same flags for manual calls. Product files remain in each project's ignored `.persona-swarm/` folder.
 - Reinstalling keeps one backup. Restore swaps the current and previous copies. Remove deletes the selected managed skill and backup, then releases any bundled runtime no active or previous copy needs. An external interpreter remains untouched. Remove managed copies in the app before deleting the desktop app if you want to remove both.

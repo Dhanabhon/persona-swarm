@@ -5,7 +5,7 @@ function managerGuide(lang) {
       "Manager เป็นแอปสำหรับผู้ที่อยากติดตั้งสกิลโดยไม่ต้องพิมพ์คำสั่ง เลือกใช้ Python ที่มาพร้อมแอปหรือชุดที่เตรียมไว้เองได้",
       "Manager is an optional desktop installer. Choose the Python included with the app or use an environment you already maintain."
     )],
-    ["note", t("v0.8.0-dev.2 อยู่ระหว่างพัฒนา", "v0.8.0-dev.2 is in development"), t(
+    ["note", t("v0.8.0-dev.3 อยู่ระหว่างพัฒนา", "v0.8.0-dev.3 is in development"), t(
       "Manager รุ่นนี้ใช้สำหรับทดสอบ ยังไม่มีตัวติดตั้งรุ่นเผยแพร่ หากต้องการใช้ Persona Swarm ตอนนี้ ให้ติดตั้งด้วย npx หรือเลือกวิธีอื่นด้านล่าง",
       "This Manager build is for testing. There is no public release yet. To use Persona Swarm today, install with npx or use the manual route below."
     )],
@@ -42,6 +42,10 @@ function managerGuide(lang) {
       ["Windows", "x64 · NSIS `.exe`"],
       ["Linux", "x64 · `.AppImage` / `.deb`"]
     ]],
+    ["p", t(
+      "เลือก `TH` หรือ `EN` ที่มุมขวาบนของ Manager แอปจะจำภาษาที่เลือกล่าสุดไว้สำหรับบัญชีนี้ ภาษาของรายงานยังใช้ค่าที่ตั้งไว้ในแต่ละโปรเจกต์ หากบันทึกไม่ได้ แอปจะแจ้งว่าใช้ภาษาที่เลือกได้เฉพาะครั้งนี้",
+      "Choose `TH` or `EN` at the top right of Manager. The app remembers your last choice for this account. Each project keeps its own report language. If Manager cannot save the change, a warning tells you it applies only to this session."
+    )],
     ["list", [
       t("เปิดหน้า “ติดตั้ง” แล้วเลือก Agent ที่ต้องการด้วยตนเอง Manager ไม่เลือกไว้ล่วงหน้า แม้ตรวจไม่พบการตั้งค่าในเครื่อง คุณยังเลือก Agent ที่ใช้งานอยู่ได้",
         "Open Installation and select your agents. Manager leaves all boxes unchecked. Local settings provide a hint. You can select an agent even if Manager finds no settings."),

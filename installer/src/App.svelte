@@ -9,8 +9,8 @@
   import fontLicense from '../../skills/persona-swarm/assets/fonts/OFL.txt?raw';
   import { english, thai } from './copy';
   import {
-    apply, diagnose, formatBytes, initialLanguage, isPythonFailure, openLink, platformName, status,
-    type Action, type Agent, type Language, type PythonFailure, type Status, type View
+    apply, diagnose, formatBytes, isPythonFailure, openLink, platformName, saveLanguage, status,
+    type Action, type Agent, type Language, type LanguagePreference, type PythonFailure, type Status, type View
   } from './manager';
 
   const menu = [
@@ -19,7 +19,10 @@
     { id: 'diagnostics', icon: Stethoscope }
   ] as const;
   const languages = ['th', 'en'] as const;
-  let language = $state<Language>(initialLanguage());
+  let { preference }: { preference: LanguagePreference } = $props();
+  let language = $derived(preference.language);
+  let languageWarning = $state(false);
+  let languageRevision = 0;
   let text = $derived(language === 'th' ? thai : english);
   let page = $state<View>('install');
   let info = $state<Status>();
@@ -57,11 +60,19 @@
     document.documentElement.lang = language;
   });
 
-  function selectLanguage(lang: Language) {
-    language = lang;
+  async function selectLanguage(lang: Language) {
+    const revision = ++languageRevision;
+    let saved = true;
     try {
-      localStorage.setItem('persona-swarm:manager-language', lang);
-    } catch { /* Preference storage is optional. */ }
+      await saveLanguage(lang, preference.session, revision);
+    } catch {
+      saved = false;
+    }
+    // A previous click may finish after a newer selection or a newer error.
+    if (revision !== languageRevision) return;
+    language = lang;
+    languageWarning = !saved;
+    if (!saved) content?.scrollTo(0, 0);
   }
 
   function navigate(next: View) {
@@ -271,6 +282,11 @@
         <RefreshCw size={16} class={job === 'status' ? 'animate-spin' : ''} />{text.rescan}
       </button>
     </div>
+    {#if languageWarning}
+      <div class="notice warning" data-language-warning role="alert">
+        <CircleAlert size={18} /><span>{text.languageWarning}</span>
+      </div>
+    {/if}
     {#if error}
       <div role="alert" class="notice danger">
         <CircleAlert size={18} />

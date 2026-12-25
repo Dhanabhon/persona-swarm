@@ -42,13 +42,15 @@ python install.py --project "/path/to/product" --runtime codex
 
 ### Optional Persona Swarm Manager
 
-**v0.8.0-dev.2 is a development preview.** There is no published Manager installer yet. The desktop app targets macOS on Apple Silicon and Intel (`.dmg`), Windows x64 (NSIS `.exe`) and Linux x64 (`.AppImage` and `.deb`). Use the existing methods above today.
+**v0.8.0-dev.3 is a development preview.** There is no published Manager installer yet. The desktop app targets macOS on Apple Silicon and Intel (`.dmg`), Windows x64 (NSIS `.exe`) and Linux x64 (`.AppImage` and `.deb`). Use the existing methods above today.
 
 **Already installed?** Open a fresh session in your product folder. Send `$persona-swarm doctor` in Codex or `/persona-swarm doctor` in Claude Code or Cursor. Keep a working setup. Manager protects existing copies, links and local edits. It does not migrate them automatically.
 
 To switch from npx or a manual installation, back up your copy and check whether other agents link to it. Use the original installation method to remove only the intended copy. Preserve shared targets and project data. If you cannot isolate the change, keep the original setup. Once the destination is free, select **Refresh** in Manager.
 
 If you are testing a trusted development build, follow the [English](https://dhanabhon.github.io/persona-swarm/?lang=en#manager) or [Thai](https://dhanabhon.github.io/persona-swarm/?lang=th#manager) guide.
+
+Choose **TH** or **EN** in Manager to set the interface language for your account. Manager saves this choice in `language.json` in its local data folder. Your projects keep their own report languages. If you see a warning that the choice applies only to this session, you can continue and select the language again next time.
 
 1. Select each agent explicitly. Manager checks for local configuration files as a hint and leaves the boxes unchecked. Targets are `~/.agents/skills/persona-swarm` for Codex, `~/.claude/skills/persona-swarm` for Claude Code and `~/.cursor/skills/persona-swarm` for Cursor.
 2. Choose **Bundled Python** to share an isolated copy of Python and its packages across projects, leaving system Python and `PATH` unchanged. Alternatively, **Existing Python** runs the executable you select to check compatibility. Use a trusted absolute path with the [required versions](../skills/persona-swarm/requirements.txt) already installed.

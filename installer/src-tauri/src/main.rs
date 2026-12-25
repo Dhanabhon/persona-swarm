@@ -1,9 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod language;
 mod manager;
 mod payload;
 mod store;
 
+use language::{InitialLanguage, Language, Preferences};
 use manager::{Action, Manager, Status};
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -32,6 +34,27 @@ async fn execute<T: Send + 'static>(
     .await
     .map_err(|err| err.to_string())?
     .map_err(command_error)
+}
+
+// Keep these tiny preference commands synchronous. A successful reply means
+// the file is already in place even if the next action is Quit.
+#[tauri::command]
+fn load_language(prefs: tauri::State<'_, Preferences>) -> Result<InitialLanguage, String> {
+    store::Store::current()
+        .and_then(|store| prefs.load(&store))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn save_language(
+    prefs: tauri::State<'_, Preferences>,
+    session: u32,
+    revision: u32,
+    language: Language,
+) -> Result<(), String> {
+    store::Store::current()
+        .and_then(|store| prefs.save(&store, session, revision, language))
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -72,8 +95,16 @@ fn open_link(target: String) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
+        .manage(Preferences::default())
         .invoke_handler(tauri::generate_handler![
-            status, install, uninstall, rollback, diagnose, open_link
+            status,
+            install,
+            uninstall,
+            rollback,
+            diagnose,
+            open_link,
+            load_language,
+            save_language
         ])
         .run(tauri::generate_context!())
         .expect("Persona Swarm Manager could not start");

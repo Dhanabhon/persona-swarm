@@ -8,7 +8,7 @@ DIST = Path(__file__).resolve().parents[1] / "dist"
 FIXTURE = """
 window.requests = [];
 window.snapshot = {
-  version: "0.8.0-dev.2", platform: "aarch64-apple-darwin", payloadReady: true,
+  version: "0.8.0-dev.3", platform: "aarch64-apple-darwin", payloadReady: true,
   runtimePath: "/Users/demo/Library/Application Support/Persona Swarm/runtimes",
   runtimeBytes: 95750000, skillBytes: 2400000,
   agents: [
@@ -22,6 +22,20 @@ window.snapshot = {
 };
 window.__TAURI_INTERNALS__ = {
   async invoke(name, args) {
+    // Stand in for the native file across reloads, independent of legacy localStorage.
+    if (name === "load_language") {
+      return { language: sessionStorage.getItem("nativeLanguage"), session: 17 };
+    }
+    if (name === "save_language") {
+      if (args.session !== 17 || !Number.isInteger(args.revision)) throw Error("Bad save order");
+      if (window.failLanguageSave) throw Error("Language file is read-only");
+      sessionStorage.setItem("nativeLanguage", args.language);
+      if (window.delayLanguageSave) {
+        window.delayLanguageSave = false;
+        await new Promise(resolve => { window.ackLanguageSave = resolve; });
+      }
+      return null;
+    }
     window.requests.push({name, args});
     if (name === "open_link") return;
     if (name === "diagnose") return JSON.stringify({ok:true, python:"/example/python"});
@@ -45,6 +59,54 @@ window.__TAURI_INTERNALS__ = {
   }
 };
 """
+
+
+def check_language(page):
+    def select(lang):
+        page.get_by_role("button", name=lang.upper(), exact=True).click()
+
+    def active(lang):
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(page.locator(f'button[lang="{lang}"]')).to_have_attribute("aria-pressed", "true")
+
+    def saved(lang):
+        page.wait_for_function("lang => sessionStorage.nativeLanguage === lang", arg=lang)
+
+    active("en")
+    page.evaluate("localStorage.setItem('persona-swarm:manager-language', 'th')")
+    page.reload()
+    active("th")
+    for lang, stale in [("en", "th"), ("th", "en")]:
+        select(lang)
+        saved(lang)
+        page.evaluate("v => localStorage.setItem('persona-swarm:manager-language', v)", stale)
+        page.reload()
+        active(lang)
+
+    # The first write finishes before its acknowledgement reaches the frontend.
+    page.evaluate("window.delayLanguageSave = true")
+    select("en")
+    page.wait_for_function("typeof window.ackLanguageSave === 'function'")
+    select("th")
+    page.evaluate("window.ackLanguageSave()")
+    saved("th")
+    active("th")
+    page.reload()
+    active("th")
+
+    warning = page.locator("[data-language-warning]")
+    page.evaluate("window.failLanguageSave = true")
+    select("en")
+    active("en")
+    expect(warning).to_be_visible()
+    saved("th")
+    page.evaluate("window.failLanguageSave = false")
+    select("th")
+    expect(warning).to_be_hidden()
+    select("en")
+    saved("en")
+    page.reload()
+    active("en")
 
 
 def smoke():
@@ -73,6 +135,7 @@ def smoke():
         def button(name):
             return page.get_by_role("button", name=name, exact=True)
 
+        check_language(page)
         agents = page.locator(".agent input")
         doctor = page.get_by_text("$persona-swarm doctor", exact=False).first
         review = button("Review installation")

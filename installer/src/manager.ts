@@ -26,7 +26,27 @@ export interface Status {
   agents: Agent[];
 }
 
-export function initialLanguage(): Language {
+export interface LanguagePreference {
+  language: Language;
+  session: number;
+}
+
+export async function initialLanguage(): Promise<LanguagePreference> {
+  try {
+    const { language, session } = await invoke<{ language: Language | null; session: number }>('load_language');
+    return { language: language ?? legacyLanguage(), session };
+  } catch {
+    // The UI remains usable even if this profile cannot access the preferences directory.
+    return { language: legacyLanguage(), session: 0 };
+  }
+}
+
+export function saveLanguage(language: Language, session: number, revision: number) {
+  return invoke<void>('save_language', { language, session, revision });
+}
+
+// Only read the earlier webview preference when there is no valid native selection.
+function legacyLanguage(): Language {
   try {
     const lang = localStorage.getItem('persona-swarm:manager-language');
     if (lang === 'th' || lang === 'en') return lang;

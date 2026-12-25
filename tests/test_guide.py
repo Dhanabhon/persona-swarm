@@ -90,13 +90,15 @@ def test_bilingual_guide_offline(tmp_path):
                     status = "อยู่ระหว่างพัฒนา" if lang == "th" else "in development"
                     expect(page.locator(".notice").first).to_contain_text(status)
                     for term in (
-                        "v0.8.0-dev.2",
+                        "v0.8.0-dev.3",
                         "macOS",
                         "Windows",
                         "Linux",
                         "manager-runtime.json",
                         "$persona-swarm doctor",
                         "ไม่เลือกไว้ล่วงหน้า" if lang == "th" else "unchecked",
+                        "ภาษาของรายงาน" if lang == "th" else "report language",
+                        "เฉพาะครั้งนี้" if lang == "th" else "only to this session",
                     ):
                         expect(page.locator("article")).to_contain_text(term)
                     for agent in ("agents", "claude", "cursor"):
