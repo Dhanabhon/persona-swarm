@@ -121,8 +121,21 @@ def smoke():
                 "name": command,
                 "args": {"agents": ["codex"]},
             }
-        page.evaluate("snapshot.payloadReady = false")
+        page.evaluate("snapshot.platform = 'x86_64-pc-windows-msvc'")
         button("Installation").click()
+        button("Refresh").click()
+        page.get_by_text("Existing Python", exact=True).click()
+        executable = page.locator("input[type=text]")
+        executable.fill(path)
+        expect(executable).to_have_attribute("aria-invalid", "true")
+        expect(button("Review installation")).to_be_disabled()
+        windows_path = r"C:\Users\demo\โครงการ A\venv\Scripts\python.exe"
+        executable.fill(windows_path)
+        expect(button("Review installation")).to_be_enabled()
+        button("Review installation").click()
+        expect(page.locator("dialog[open]")).to_contain_text(windows_path)
+        page.keyboard.press("Escape")
+        page.evaluate("snapshot.payloadReady = false")
         button("Refresh").click()
         expect(page.locator("[role=alert]")).to_be_visible()
         page.locator(".agent input").first.check()

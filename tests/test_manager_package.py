@@ -106,3 +106,36 @@ def test_unpack_rejects_unsafe_members(tmp_path, name, builder):
     with pytest.raises(ValueError, match="Unexpected package member"):
         verify.unpack(archive, tmp_path / "out", build.sha256(archive), 1)
     assert not (tmp_path / "escape").exists()
+
+
+def test_allow_only_native_or_intel_to_apple_silicon(builder):
+    build, _ = builder
+    for target in json.loads((build.LOCKS / "python.json").read_text())["install_only_stripped"]:
+        assert build.build_mode(target, target) == "native"
+    assert build.build_mode(build.INTEL_MAC, build.ARM_MAC) == "apple-silicon"
+    for host in ("x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"):
+        with pytest.raises(ValueError, match="native runner"):
+            build.build_mode(host, build.ARM_MAC)
+
+
+def test_mac_verification_rejects_a_different_app(tmp_path, builder):
+    import verify_mac_app
+
+    build, _ = builder
+    app = tmp_path / "Test.app"
+    binary = app / "Contents/MacOS/persona-swarm-manager"
+    binary.parent.mkdir(parents=True)
+    meta = {
+        "version": json.loads((build.TAURI / "tauri.conf.json").read_text())["version"],
+        "target": build.ARM_MAC,
+        "python": "bin/python3",
+    }
+    manifest = json.dumps(meta)
+    (tmp_path / "payload.json").write_text(manifest)
+    binary.write_bytes(b"wrong app")
+    with pytest.raises(ValueError, match="manifest"):
+        verify_mac_app.verify(app, tmp_path, build.ARM_MAC)
+    binary.write_bytes(manifest.encode())
+    (tmp_path / "python.zip").write_bytes(b"unexpected runtime")
+    with pytest.raises(ValueError, match="python archive"):
+        verify_mac_app.verify(app, tmp_path, build.ARM_MAC)

@@ -51,6 +51,12 @@ From `installer/` run `pnpm exec tauri dev` for interface development. Installat
 
 Outputs appear under `installer/src-tauri/target/release/bundle`. From the repository root run `python tools/manager_checksums.py dmg`, `nsis` or `deb,appimage` with a fresh `build/manager-preview` destination. The [GitHub Actions workflow](../.github/workflows/manager.yml) builds all four targets on pushes to `feat/persona-swarm-manager` or on manual dispatch. It stores unsigned artifacts and checksums for seven days. It has no release step.
 
+## Apple Silicon runner capacity
+
+On branch pushes the workflow builds both Mac variants on Intel. It runs the host tests and scorecard comparison before staging the pinned ARM64 interpreter and ARM64 wheels in a private tree. Rust checks the ARM target and Tauri cross-compiles the app. The workflow checks both DMGs, compares the embedded payload bytes and verifies the architecture of the executables, Python library and native extensions with `lipo`. When hosted ARM capacity is available, select `native_arm` on manual dispatch to run that job directly on Apple Silicon.
+
+For a cross-build, complete the native checks on Apple Silicon using the same revision and a clean checkout. Check the artifact's `SHA256SUMS`. Mount the DMG read-only and run `python tools/verify_mac_app.py "/path/to/Persona Swarm Manager.app" --target aarch64-apple-darwin --resources "/path/to/verification"`. Copy the three verified files from `verification/` into an empty `installer/src-tauri/resources/`. Run the package comparison and native tests above **without rebuilding the payload**. Record hosted compilation and native execution separately.
+
 ## Before distribution
 
 Test the downloaded artifact on a clean machine. Windows may need WebView2, Linux needs compatible desktop libraries, and installing a deb can require authorization from the OS. Verify macOS signing and notarization, Windows signing, package integrity, bundled licenses and OS compatibility before making any public download available. A checksum confirms byte equality against a trusted digest. It cannot establish publisher identity. The evaluation engine and Manager have independent versions.

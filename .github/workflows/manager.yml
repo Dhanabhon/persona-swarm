@@ -2,6 +2,11 @@ name: Build Manager previews
 
 on:
   workflow_dispatch:
+    inputs:
+      native_arm:
+        description: Use a native Apple Silicon runner when capacity is available
+        type: boolean
+        default: false
   push:
     branches: [feat/persona-swarm-manager]
 
@@ -9,17 +14,17 @@ permissions:
   contents: read
 
 concurrency:
-  group: manager-${{ github.ref }}
+  group: manager-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
   preview:
-    name: Unsigned preview · ${{ matrix.target }}
+    name: Unsigned preview · ${{ matrix.target }} · ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-26
+          - os: ${{ inputs.native_arm && 'macos-26' || 'macos-26-intel' }}
             target: aarch64-apple-darwin
             bundles: dmg
           - os: macos-26-intel
@@ -36,7 +41,10 @@ jobs:
     env:
       PYTHONUTF8: "1"
       RUSTUP_TOOLCHAIN: stable
+      CARGO_PROFILE_DEV_DEBUG: "0"
       BUNDLES: ${{ matrix.bundles }}
+      TARGET: ${{ matrix.target }}
+      CROSS_ARM: ${{ matrix.target == 'aarch64-apple-darwin' && matrix.os == 'macos-26-intel' && 'yes' || 'no' }}
     defaults:
       run:
         shell: bash
@@ -72,10 +80,14 @@ jobs:
           python -m playwright install --only-shell chromium
           python -m pytest -q tests/test_guide.py
           python installer/tests/ui_smoke.py
-      - name: Build the private runtime and compare offline fixture scores
+      - name: Build a host runtime and compare offline fixture scores
         run: |
           python -m pytest -q tests/test_manager_package.py
-          python tools/build_runtime.py --target "${{ matrix.target }}"
+          if [[ "$CROSS_ARM" == yes ]]; then
+            python tools/build_runtime.py --target x86_64-apple-darwin
+          else
+            python tools/build_runtime.py --target "$TARGET"
+          fi
           python tools/verify_package.py --compare-modeled
       - name: Check the Manager with the native payload embedded
         working-directory: installer/src-tauri
@@ -83,12 +95,32 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
+      - name: Stage pinned Apple Silicon runtime on Intel
+        if: env.CROSS_ARM == 'yes'
+        run: |
+          rustup target add "$TARGET"
+          python tools/build_runtime.py --target "$TARGET"
+          cargo clippy --manifest-path installer/src-tauri/Cargo.toml --locked --all-targets --target "$TARGET" -- -D warnings
       - name: Build unsigned installers
         working-directory: installer
-        run: pnpm exec tauri build --ci --no-sign --bundles "$BUNDLES" -- --locked
+        run: |
+          if [[ "$CROSS_ARM" == yes ]]; then
+            pnpm exec tauri build --ci --no-sign --target "$TARGET" --bundles app,dmg -- --locked
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            pnpm exec tauri build --ci --no-sign --bundles app,dmg -- --locked
+          else
+            pnpm exec tauri build --ci --no-sign --bundles "$BUNDLES" -- --locked
+          fi
       - name: Collect each requested format and verify SHA-256 checksums
         run: |
-          python tools/manager_checksums.py "$BUNDLES"
+          bundle="installer/src-tauri/target/release/bundle"
+          if [[ "$CROSS_ARM" == yes ]]; then
+            bundle="installer/src-tauri/target/$TARGET/release/bundle"
+          fi
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            python tools/verify_mac_app.py "$bundle"/macos/*.app --target "$TARGET"
+          fi
+          python tools/manager_checksums.py "$BUNDLES" --bundle-dir "$bundle"
           cd build/manager-preview
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             shasum -a 256 -c SHA256SUMS
@@ -96,6 +128,14 @@ jobs:
           else
             sha256sum -c SHA256SUMS
           fi
+      - name: Include the exact ARM archives for native verification
+        if: env.CROSS_ARM == 'yes'
+        run: |
+          mkdir build/manager-preview/verification
+          cp installer/src-tauri/resources/{payload.json,python.zip,skill.zip} build/manager-preview/verification/
+          cd build/manager-preview
+          shasum -a 256 verification/* >> SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
       - name: Test the NSIS archive without installing
         if: runner.os == 'Windows'
         run: 7z t build/manager-preview/*.exe

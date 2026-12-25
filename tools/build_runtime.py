@@ -1,6 +1,7 @@
 """Stage a native, relocatable Manager payload. No system Python packages are installed.
 
-Build separately on each target. The default skill snapshot is the committed HEAD,
+Build on the target OS. Intel Macs can also stage Apple Silicon without running
+any ARM code. The default skill snapshot is the committed HEAD,
 so an unrelated local edit, project directory or history cannot enter a package.
 """
 
@@ -60,7 +61,20 @@ def fetch(cache, name, url, expected, offline):
     return path
 
 
+ARM_MAC = "aarch64-apple-darwin"
+INTEL_MAC = "x86_64-apple-darwin"
+
+
+def build_mode(host, target):
+    if host == target:
+        return "native"
+    if (host, target) == (INTEL_MAC, ARM_MAC):
+        return "apple-silicon"
+    raise ValueError("Use a matching native runner or stage Apple Silicon on an Intel Mac")
+
+
 def prepare_python(work, target, cache, offline):
+    cross = build_mode(host_target(), target) == "apple-silicon"
     pins = json.loads((LOCKS / "python.json").read_text())
     release = pins["release"]
     version = pins["version"]
@@ -101,11 +115,26 @@ def prepare_python(work, target, cache, offline):
     if not (licenses / "LICENSE.cpython.txt").is_file():
         raise ValueError("Missing CPython notices")
     executable = "python.exe" if sys.platform == "win32" else "bin/python3"
-    interpreter = runtime / executable
-    # Use only the verified build's pip. No activation, pip config or host-site imports.
+    # Cross-staging uses host pip solely to unpack target wheels in a temporary tree.
+    interpreter = sys.executable if cross else runtime / executable
     pip = [str(interpreter), "-I", "-B", "-m", "pip", "--isolated", "--disable-pip-version-check"]
     wheels = cache / "wheels"
     specs = ["--require-hashes", "--only-binary=:all:", "-r", str(LOCKS / "requirements.lock")]
+    destination = []
+    if cross:
+        specs.extend(
+            [
+                "--platform",
+                "macosx_11_0_arm64",
+                "--implementation",
+                "cp",
+                "--python-version",
+                "3.11",
+                "--abi",
+                "cp311",
+            ]
+        )
+        destination = ["--target", str(work / "target-wheels")]
     if not offline:
         subprocess.run(
             [*pip, "download", "--dest", str(wheels), "--no-cache-dir", *specs], check=True
@@ -120,10 +149,16 @@ def prepare_python(work, target, cache, offline):
             "--no-cache-dir",
             "--no-compile",
             "--ignore-installed",
+            *destination,
             *specs,
         ],
         check=True,
     )
+    if cross:
+        packages = runtime / "lib/python3.11/site-packages"
+        for item in (work / "target-wheels").iterdir():
+            if item.name != "bin":  # Console scripts contain a build-host shebang.
+                item.rename(packages / item.name)
     return runtime, executable
 
 
@@ -190,12 +225,13 @@ def main():
         "--skill-source", type=Path, help="Explicit clean skill directory instead of HEAD"
     )
     args = parser.parse_args()
-    if (
-        args.target != host_target()
-        or args.target
-        not in json.loads((LOCKS / "python.json").read_text())["install_only_stripped"]
-    ):
-        parser.error("Build on a matching supported native runner")
+    if args.target not in json.loads((LOCKS / "python.json").read_text())["install_only_stripped"]:
+        parser.error("Unsupported target")
+    try:
+        mode = build_mode(host_target(), args.target)
+    except ValueError as error:
+        parser.error(str(error))
+    print(f"Staging {args.target} ({mode})")
     CACHE.mkdir(parents=True, exist_ok=True)
     version = json.loads((TAURI / "tauri.conf.json").read_text())["version"]
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:

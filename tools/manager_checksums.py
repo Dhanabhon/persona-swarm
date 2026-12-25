@@ -30,9 +30,12 @@ def collect(bundle, output, formats):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundles", help="Comma-separated Tauri bundle formats")
+    parser.add_argument(
+        "--bundle-dir", type=Path, default=Path("installer/src-tauri/target/release/bundle")
+    )
     args = parser.parse_args()
     collect(
-        Path("installer/src-tauri/target/release/bundle"),
+        args.bundle_dir,
         Path("build/manager-preview"),
         args.bundles.split(","),
     )
