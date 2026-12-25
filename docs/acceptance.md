@@ -1,5 +1,17 @@
 # Persona Swarm acceptance record
 
+## v0.8.0 Manager development preview
+
+The local Apple Silicon build of **0.8.0-dev.1** produced a DMG and an app bundle. The DMG passed disk image verification and SHA-256 comparison. macOS opened the app in a temporary home and reported its 1080 × 790 window. No Developer ID signing, notarization or public release has taken place. See the [evaluation plan](manager-evaluation.md) for the remaining checks.
+
+| Scope | Evidence | Limits |
+| --- | --- | --- |
+| Apple Silicon payload | CPython 3.11.18 ran doctor, init and preview with an empty PATH in Thai and English. Both synthetic Pocket Pages scorecards matched the manual route exactly. | Offline fixtures only. These scores measure implementation parity. |
+| File operations | Seven Rust tests passed in temporary directories. They exercised all three agent destinations, two product folders, an external Python, shared runtime retention, rollback, failed writes and preservation of edits. | No real agent installation was changed. |
+| Codex discovery | An additional Rust integration test used Codex CLI 0.180.0 in a temporary account. Its app server listed the same enabled managed skill in both projects. The bundled interpreter passed doctor twice with an empty PATH. | This checks discovery and local execution only. No model inference or worker dispatch. Claude Code and Cursor discovery remain unverified. |
+| Interface | Svelte type checks and the offline Chromium UI test passed. The bilingual guide was checked at desktop and mobile widths. | The UI test simulates Tauri responses. Clean-machine setup and observed user outcomes still need separate trials. |
+| Other builds | See the [Manager workflow](../.github/workflows/manager.yml) for native jobs and artifacts by revision. | Hosted build checks and clean-device installation trials are separate. |
+
 ## 0.7.2 · Local verification
 
 The macOS Python 3.11 suite passed 471 tests using the four-worker CI command. The [release notes](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.2) link to the separate hosted checks. The 44 [progressive cases](../tests/test_progressive072.py) include both media types, preview coverage across evaluation routes, all bias levels, budget admission, retries, changed sources, inaccessible items, voluntary exits, skipped checkpoints, forced exposure, interruption after freezing a decision and matched retests. The 100-person plans in this suite were offline previews. No workers were dispatched for those previews.

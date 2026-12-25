@@ -2,6 +2,8 @@
 
 A run tests one decision against a versioned body of evidence. The operator records the product version, participants, task start, observable pass criteria and evidence method. Reading a concept, viewing a screenshot and performing a safe action support different claims. Stop at transactions, submissions, confirmations and changes to real data. For a physical item, document what a specified dimension or manual supports without claiming hands-on experience.
 
+For v0.8.0, run [installation and engine parity checks](manager-evaluation.md) separately. A new Manager build alone is no reason to reset the study baseline or count another participant.
+
 ## Independence and evidence
 
 Codex selects roles and scenarios using [the installed skill](../skills/persona-swarm/SKILL.md). Each fresh native worker gets its own profile, public context, appropriate evidence, task guides and rubric. Only Brand receives the brand brief. Workers cannot delegate, see historical answers or inspect one another's findings. Use serialized sessions for a shared account or browser. Shared transcript review lets multiple independent readers examine the same facts.

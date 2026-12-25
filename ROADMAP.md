@@ -33,7 +33,7 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.7.4 | Document Evidence & Capability Detection | Planned |
 | v0.7.5 | Reader Personas & Reading Behavior | Planned |
 | v0.7.6 | Reader Intelligence & Comprehension | Planned |
-| v0.8.0 | Research and validation | 4–8 weeks |
+| v0.8.0 | Optional Persona Swarm Manager and human validation | Manager in development · research estimate 4–8 weeks |
 | v0.9.0 | Release candidate | 1–2 weeks |
 | v1.0.0 | Stable release | After validation |
 
@@ -56,7 +56,7 @@ Starting with v0.4.0, [Shor10](docs/case-studies/shor10/README.md) is the Offici
 | v0.7.4 | Which instructions remain verifiable after document extraction loses a diagram? |
 | v0.7.5 | Where do first-time and returning readers choose to skim, revisit or stop? |
 | v0.7.6 | Can readers apply the instructions to a new task without hints? |
-| v0.8.0 | Which findings do consenting participants confirm, contradict or add? |
+| v0.8.0 | Can a fresh installation reproduce the same frozen scores? Separately, which findings do people confirm, contradict or add? Which changes help, cause harm or remain uncertain? |
 | v0.9.0 | Can a matched retest detect a known change without reporting changes elsewhere? |
 | v1.0.0 | What did the method get right, what did it miss and where does it apply? |
 
@@ -188,7 +188,24 @@ Review the question before starting workers. A strict deadline can determine a d
 
 **Acceptance example** — A reader repeats a claim but misapplies it. The report distinguishes recall from transfer and points to the passage to retest.
 
-### v0.8.0 · Research and validation
+### v0.8.0 · Persona Swarm Manager and research validation
+
+The two tracks can proceed independently. The optional Manager preview can be tested against the current engine while v0.7.x development continues. Keep the skill version, Manager build, runtime and study baseline distinct. A passing installer check provides no evidence of product impact.
+
+#### A · Installation and portability
+
+| Step | Deliverable | Evidence required |
+| --- | --- | --- |
+| A1 | Select an explicitly trusted interpreter, a chosen project environment, the account's Manager runtime or a compatible existing Python. | Doctor identifies the active paths. A project-supplied Manager record cannot select an executable. |
+| A2 | Bundle pinned standalone CPython and wheels with the same self-contained skill. | Offline doctor, initialization and preview in English and Thai, with Python and Node absent from PATH. |
+| A3 | Provide a Thai and English desktop interface with a review step and diagnostics. | First-time users can complete setup without typing terminal commands and identify what will change. |
+| A4 | Install once per account for selected agents. Preserve npx, manual copies and user-managed environments. | Two projects work without reinstalling. Conflicts stop before replacement. System Python, PATH and project history are preserved. |
+| A5 | Build and verify Apple Silicon and Intel DMGs, Windows x64 NSIS and Linux x64 AppImage and deb. | Native build, clean-machine checks, matching offline scorecards, license review, checksums and platform trust checks for each advertised download. |
+| A6 | Reinstall, restore the previous copy and remove selected installations. | Exercise interrupted updates, shared runtimes, modified files and uninstall in disposable accounts. Verify the old and new installation paths independently. |
+
+The [Manager development guide](installer/README.md) covers the preview. Apply the [Manager evaluation plan](docs/manager-evaluation.md) per target. Keep the existing installation channels usable throughout. Approve public distribution separately after testing.
+
+#### B · Human validation and recommendation outcomes
 
 - Build a consented, de-identified benchmark from observations of people using real products. Reserve a held-out set for final evaluation. Include consented user recordings and count each participant once, regardless of the number of AI reviewers.
 - Define issue matching, critical severity and disagreement resolution before scoring. Have reviewers assess findings blind to their source.

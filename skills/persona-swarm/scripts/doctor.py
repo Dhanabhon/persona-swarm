@@ -6,7 +6,7 @@ import sys
 from importlib import metadata
 from pathlib import Path
 
-from runtime_info import MARKERS, ROOT, configure_streams, detect, local_python
+from runtime_info import MARKERS, ROOT, configure_streams, detect, local_python, manager_runtime
 from video_tools import HOSTS, capabilities
 
 
@@ -123,6 +123,7 @@ def diagnose(
         capacity = None
     return {
         **({"video": capabilities(video_host)} if video or video_host else {}),
+        **({"manager": manager} if (manager := manager_runtime()) else {}),
         "ok": not issues,
         "runtime": detect(runtime),
         "python": sys.executable,

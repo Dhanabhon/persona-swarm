@@ -29,9 +29,9 @@ def test_bilingual_guide_offline(tmp_path):
         page.goto(f"{index}?lang=th#overview")
         expect(page.locator(".hero")).to_be_visible()
         links = page.locator("aside nav a")
-        expect(links).to_have_count(12)
+        expect(links).to_have_count(13)
         routes = [link.get_attribute("href") for link in links.all()]
-        assert routes[:5] == ["#overview", "#cases", "#install", "#project", "#demo"]
+        assert routes[:6] == ["#overview", "#cases", "#install", "#manager", "#project", "#demo"]
         assert len(set(routes)) == len(routes)
         page.locator(".copy").first.click()
         install = "npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex"
@@ -39,6 +39,20 @@ def test_bilingual_guide_offline(tmp_path):
         page.locator(".copy").nth(1).click()
         assert page.evaluate("window.copied") == "$persona-swarm init"
         heading = page.locator("main h1")
+        page.locator("main a[href='#manager']").first.click()
+        expect(heading).to_have_text("Persona Swarm Manager")
+        expect(page.locator(".notice").first).to_contain_text("อยู่ระหว่างพัฒนา")
+        page.locator("#search").click()
+        page.locator("#query").fill("Persona Swarm Manager")
+        expect(page.locator("#results a").first).to_have_attribute("href", "#manager")
+        page.locator("#query").fill("Why Python?")
+        page.locator("#query").press("Enter")
+        expect(page.locator("h2").first).to_have_text("ทำไมต้องใช้ Python?")
+        assert page.url.endswith("#manager/1")
+        page.locator("[data-lang=en]").click()
+        expect(page.locator("h2").first).to_have_text("Why Python?")
+        assert page.url.endswith("#manager/1")
+        page.locator("[data-lang=th]").click()
         page.locator("aside nav a[href='#retest']").click()
         expect(heading).to_contain_text("ทดสอบซ้ำ")
         page.locator("[data-lang=en]").click()
@@ -71,14 +85,38 @@ def test_bilingual_guide_offline(tmp_path):
                 current = page.locator("nav a[aria-current=page]")
                 expect(current).to_have_attribute("href", route)
                 expect(heading).to_be_visible()
-                if route != "#overview":
+                if route == "#manager":
+                    expect(heading).to_have_text("Persona Swarm Manager")
+                    status = "อยู่ระหว่างพัฒนา" if lang == "th" else "in development"
+                    expect(page.locator(".notice").first).to_contain_text(status)
+                    for term in ("v0.8.0", "macOS", "Windows", "Linux", "manager-runtime.json"):
+                        expect(page.locator("article")).to_contain_text(term)
+                    for agent in ("agents", "claude", "cursor"):
+                        expect(page.locator("article")).to_contain_text(
+                            f"~/.{agent}/skills/persona-swarm"
+                        )
+                    expect(page.locator("article a[href='#project/1']")).to_be_visible()
+                    expect(page.locator("article a[href='#install/3']")).to_be_visible()
+                    expect(page.locator("article h2")).to_have_count(4)
+                    expect(page.locator("footer a.next")).to_have_attribute("href", "#project")
+                    expect(page.locator("article a[href*='releases/download']")).to_have_count(0)
+                elif route != "#overview":
                     expect(heading).to_have_text(current.text_content())
                 code = page.locator("main pre code").all_text_contents()
                 assert ("git clone " in "\n".join(code)) == (route == "#demo")
                 if route in ("#overview", "#install"):
                     assert code[0] == install
+                    expect(page.locator("main a[href='#manager']").first).to_be_visible()
+                if route == "#install":
+                    expect(page.locator("footer a.next")).to_have_attribute("href", "#project")
                 if route == "#project":
-                    for setup in code[:2]:
+                    assert code[0] == "$persona-swarm doctor"
+                    manual = page.locator("details pre code")
+                    expect(manual).to_have_count(2)
+                    expect(manual.first).to_be_hidden()
+                    page.locator("summary").click()
+                    expect(manual.first).to_be_visible()
+                    for setup in manual.all_text_contents():
                         assert "$HOME/.agents/skills/persona-swarm/scripts" in setup
                         assert 'setup_runtime.py" --project .' in setup
                         assert 'doctor.py" --project .' in setup

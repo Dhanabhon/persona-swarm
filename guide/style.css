@@ -101,6 +101,7 @@ nav a { gap: 13px; padding: clamp(6px, .94vh, 10px) 13px; margin-bottom: 3px; bo
 nav .icon { width: 1.28em; height: 1.28em }
 nav a:hover { color: var(--green); background: #f3f8f6 }
 nav a[aria-current] { color: #005d47; background: var(--mint); font-weight: 680 }
+nav a small { margin-left: auto; color: #66500c; background: #fff2c9; padding: 2px 6px; border-radius: 5px; font: 550 13px/1.6 "Google Sans", sans-serif; white-space: nowrap }
 main { min-width: 0; padding: clamp(22px, 2.1vw, 35px) clamp(20px, 2vw, 36px) 25px; outline: none; overflow-wrap: anywhere }
 
 /* Overview */
@@ -155,6 +156,9 @@ h1:lang(en), h2:lang(en), h3:lang(en) { letter-spacing: -.035em }
 .quick h3 { font-size: clamp(21px, 1.58vw, 25px) }
 h2 a, h3 a { color: inherit }
 .quick p { color: #465251; font-size: clamp(17px, 1.24vw, 19px); margin: 4px 0 10px }
+.quick p.choice { margin: -6px 0 22px }
+.choice a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px }
+.choice .icon { width: 1em; vertical-align: middle }
 .actions a + a:hover, h2 a:hover, h3 a:hover, .related:hover, footer a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 4px }
 
 /* Shared code and callouts */
@@ -192,6 +196,11 @@ article h2 { font-size: clamp(24px, 2vw, 30px); margin-top: 38px }
 article ul { padding-left: 1.3em }
 article li { margin-bottom: 9px }
 article li::marker { color: var(--green) }
+details { padding: 12px 15px; border: 1px solid var(--line); border-radius: 12px }
+summary { color: var(--green); cursor: pointer; font-weight: 600 }
+summary:focus-visible { outline: 3px solid var(--green); outline-offset: 4px }
+details p { margin: 12px 0 }
+article details .snippet { margin: 12px 0 0 }
 article .snippet { margin: 10px 0 24px }
 .related { width: fit-content; gap: 6px; font-weight: 600 }
 .related + .related { margin-top: 6px }

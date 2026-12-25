@@ -1,0 +1,120 @@
+name: Build Manager previews
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/persona-swarm-manager]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manager-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Unsigned preview · ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            target: aarch64-apple-darwin
+            bundles: dmg
+          - os: macos-26-intel
+            target: x86_64-apple-darwin
+            bundles: dmg
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,appimage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+      RUSTUP_TOOLCHAIN: stable
+      BUNDLES: ${{ matrix.bundles }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.3"
+      - uses: pnpm/action-setup@v6
+        with:
+          version: "11.21.0"
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl wget file libxdo-dev libssl-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev librsvg2-dev libfuse2 patchelf
+      - name: Prepare the native toolchain and locked frontend
+        working-directory: installer
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Test the bilingual guide and Manager interface offline
+        run: |
+          python -m pip install '.[test]'
+          python -m playwright install --only-shell chromium
+          python -m pytest -q tests/test_guide.py
+          python installer/tests/ui_smoke.py
+      - name: Build the private runtime and compare offline fixture scores
+        run: |
+          python -m pytest -q tests/test_manager_package.py
+          python tools/build_runtime.py --target "${{ matrix.target }}"
+          python tools/verify_package.py --compare-modeled
+      - name: Check the Manager with the native payload embedded
+        working-directory: installer/src-tauri
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Build unsigned installers
+        working-directory: installer
+        run: pnpm exec tauri build --ci --no-sign --bundles "$BUNDLES" -- --locked
+      - name: Collect each requested format and verify SHA-256 checksums
+        run: |
+          python tools/manager_checksums.py "$BUNDLES"
+          cd build/manager-preview
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            shasum -a 256 -c SHA256SUMS
+            hdiutil verify ./*.dmg
+          else
+            sha256sum -c SHA256SUMS
+          fi
+      - name: Test the NSIS archive without installing
+        if: runner.os == 'Windows'
+        run: 7z t build/manager-preview/*.exe
+      - name: Extract both Linux packages and check the executables
+        if: runner.os == 'Linux'
+        run: |
+          dpkg-deb --info build/manager-preview/*.deb
+          dpkg-deb --extract build/manager-preview/*.deb "$RUNNER_TEMP/deb"
+          test -x "$RUNNER_TEMP/deb/usr/bin/persona-swarm-manager"
+          image="$(realpath build/manager-preview/*.AppImage)"
+          chmod +x "$image"
+          cd "$RUNNER_TEMP"
+          "$image" --appimage-extract > /dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/bin/persona-swarm-manager
+      - uses: actions/upload-artifact@v7
+        with:
+          name: manager-preview-${{ matrix.target }}-${{ github.sha }}
+          path: build/manager-preview/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

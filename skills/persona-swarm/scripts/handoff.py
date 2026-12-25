@@ -60,11 +60,12 @@ def packet(p, rid, a, brief):
             "dimensions": list(DIMENSIONS),
             "brief": brief,
         }
+    prefix = [sys.executable]
+    if (ROOT / "manager-runtime.json").is_file():
+        prefix.append("-BEs")
+    prefix.extend(["-X", "utf8", str(ROOT / "scripts/swarm.py")])
     args = [
-        sys.executable,
-        "-X",
-        "utf8",
-        str(ROOT / "scripts/swarm.py"),
+        *prefix,
         "deliver",
         "--project",
         str(p.root),
@@ -83,7 +84,7 @@ def packet(p, rid, a, brief):
     )
     extra = {}
     if "challenge" in brief:
-        extra["probe_argv"] = [*args[:4], "probe", *args[5:]]
+        extra["probe_argv"] = [*prefix, "probe", *args[len(prefix) + 1 :]]
         access = (
             "Do not spawn agents. No product access until your own isolated capability check passes. "
             "Use the operator-provided isolated screen on the assigned device. Open only the local challenge "

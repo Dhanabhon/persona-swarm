@@ -9,3 +9,12 @@ __pycache__/
 build/
 dist/
 .local/
+
+# Optional desktop Manager
+installer/node_modules/
+installer/.pnpm-store/
+installer/.svelte-kit/
+installer/*.tsbuildinfo
+installer/src-tauri/target/
+installer/src-tauri/gen/
+installer/src-tauri/resources/

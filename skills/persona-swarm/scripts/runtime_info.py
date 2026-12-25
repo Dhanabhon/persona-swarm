@@ -1,5 +1,6 @@
 """Standard-library runtime hints. Never infer live tools from installation paths."""
 
+import json
 import os
 import stat
 import sys
@@ -66,3 +67,41 @@ def local_python(project):
         / ".venv"
         / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     )
+
+
+def manager_runtime(skill=ROOT, home=None):
+    """Report interpreter provenance only. Never launch a path from a record."""
+    home = Path.home() if home is None else home
+    folders = {".agents": "codex", ".claude": "claude-code", ".cursor": "cursor"}
+    for folder, agent in folders.items():
+        if skill != home / folder / "skills/persona-swarm":
+            continue
+        marker = skill / "manager-runtime.json"
+        if any(linked(p) for p in (home / folder, skill.parent, skill, marker)):
+            return None
+        if not marker.exists():
+            return None
+        try:
+            if not marker.is_file() or marker.stat().st_size > 16384:
+                raise ValueError
+            record = json.loads(marker.read_text(encoding="utf8"))
+            python = Path(record["python"])
+            if (
+                record["agent"] != agent
+                or not isinstance(record["bundled"], bool)
+                or not isinstance(record["version"], str)
+                or not record["version"]
+                or not python.is_absolute()
+                or ".." in python.parts
+                or "\0" in str(python)
+            ):
+                raise ValueError
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
+            return {"state": "invalid"}
+        return {
+            "state": "active" if python == Path(sys.executable) else "different_python",
+            "agent": agent,
+            "version": record["version"],
+            "bundled": record["bundled"],
+        }
+    return None

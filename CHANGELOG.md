@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Start the optional v0.8.0 Persona Swarm Manager preview for macOS, Windows and Linux. Provide a bundled Python, an existing-interpreter option, installation checks, restore and removal for managed copies. Keep npx and manual installations available.
+- Add a bilingual Manager chapter and separate installation checks from study outcomes in the [evaluation plan](docs/manager-evaluation.md).
+
 ## 0.7.2
 
 - Add opt-in natural and forced progressive disclosure for reviewed video bundles and UTF-8 Markdown or plain text. Keep ordinary evaluations unchanged.

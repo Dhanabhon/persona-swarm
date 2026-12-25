@@ -246,13 +246,21 @@ The [public study guide](docs/case-studies/shor10/README.md) describes the metho
 
 ## Install with npx
 
-For Codex, install once per user account with Node.js and npx. This works across projects without a manual clone.
+For Codex, install once per user account with Node.js and npx. This works across projects without a manual clone. Existing users can keep their installation.
 
 ```sh
 npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 ```
 
-In each product folder, run setup once with Python 3.11 or newer. It creates `.persona-swarm/.venv` and installs the dependencies. Use the path printed by the installer if it differs from the example. See [installation options](docs/installation.md) for project-only installation and [other clients](#choose-your-client) for client-specific paths.
+Open a fresh Codex session in your product folder and send **`$persona-swarm doctor`**. Python 3.11+ handles local validation, scoring and reports. The agent can run it for you. If the environment is ready, continue to [your first evaluation](#first-evaluation). Repeat the check when changing projects. A working environment can serve multiple projects.
+
+**Optional desktop installation · v0.8.0 development preview**
+
+[Persona Swarm Manager](docs/installation.md#optional-persona-swarm-manager) offers an isolated Python or an existing trusted interpreter. It targets macOS, Windows and Linux. No public Manager download is available yet. See [development builds](installer/README.md) and [how we test installation](docs/manager-evaluation.md).
+
+### Optional project environment
+
+If you prefer an environment per product, run the following setup once in that product folder with Python 3.11 or newer. It creates `.persona-swarm/.venv` and installs the dependencies. Use the path printed by the installer if it differs from the example. See [installation options](docs/installation.md) for project-only installation and [other clients](#choose-your-client) for client-specific paths.
 
 ```sh
 python "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
@@ -277,7 +285,7 @@ If `doctor.py` reports `needs_init`, open the project in your client and ask it 
 
 [Codex](docs/platforms/codex.md) · [Claude Code](docs/platforms/claude-code.md) · [Gemini CLI](docs/platforms/gemini-cli.md) · [Cursor](docs/platforms/cursor.md) · [OpenCode](docs/platforms/opencode.md) · [GitHub Copilot](docs/platforms/github-copilot.md) · [Antigravity](docs/platforms/antigravity.md) · [Windsurf](docs/platforms/windsurf.md) · [Cline](docs/platforms/cline.md) · [Roo Code (legacy)](docs/platforms/roo-code.md)
 
-The installation and Python checks passed for all ten clients. In the [Leaflet test](docs/acceptance.md#native-swarm-result), Codex ran 100 independent reviewers in 35 batches. The other nine clients still need a live test with subagents. Check whether your session allows them.
+The earlier CLI installation and Python checks passed for all ten clients. Manager initially targets Codex, Claude Code and Cursor. In the [Leaflet test](docs/acceptance.md#native-swarm-result), Codex ran 100 independent reviewers in 35 batches. The other nine clients still need a live test with subagents. Check whether your session allows them.
 
 ## First evaluation
 

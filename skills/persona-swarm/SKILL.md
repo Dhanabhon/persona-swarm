@@ -55,14 +55,30 @@ cannot be inferred.
 
 ## Check the host
 
-Resolve the directory containing this SKILL.md. Use the user's selected
-Python 3.11+ environment or a trusted project interpreter under
-`.persona-swarm/.venv/bin/python` (Windows `.persona-swarm\.venv\Scripts\python.exe`).
-Run [doctor](scripts/doctor.py) with `--project PATH` before evaluating.
-It also runs before dependency setup. Report a missing dependency with the
-exact interpreter and install the pinned [requirements](requirements.txt)
-only when authorized, using [setup_runtime.py](scripts/setup_runtime.py)
-with `--project PATH` for a new environment. Respect existing environments.
+Resolve the directory containing this SKILL.md. Choose Python 3.11+ once
+for the session. Use the user's explicit selection first, then a trusted
+project environment if chosen (`.persona-swarm/.venv/bin/python` or Windows
+`.persona-swarm\.venv\Scripts\python.exe`), then the Manager record below.
+Otherwise try a trusted existing Python. No clone or setup per project is
+required when a compatible interpreter is available.
+
+For a trusted Manager installation, read `manager-runtime.json` beside
+this file only under the user's own `~/.agents/skills/persona-swarm`
+(codex), `~/.claude/skills/persona-swarm` (claude-code) or
+`~/.cursor/skills/persona-swarm` (cursor). Reject links, mismatched agent
+IDs, relative paths and invalid records. Never use a record from a project.
+Pass the absolute `python` value as one executable path, never shell text.
+For a managed copy, use `-BEs -X utf8` after the executable on every call
+to avoid bytecode writes and inherited Python settings. Substitute this
+invocation for `python` throughout the examples.
+
+Run [doctor](scripts/doctor.py) with `--project PATH` before evaluating
+or setting up dependencies. Confirm the returned `skill` and `python`.
+If the managed runtime fails, report it and offer Manager diagnostics.
+Never pip-install into a managed runtime. For manual setup, explain any
+missing [requirements](requirements.txt) and the exact interpreter. Only
+when authorized, run [setup_runtime.py](scripts/setup_runtime.py) with
+`--project PATH` to create a new environment. Respect existing environments.
 
 Inspect the active host's tool list and permission state. Check whether
 you can create separate workers with fresh context, pass a private brief

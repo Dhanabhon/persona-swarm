@@ -4,6 +4,7 @@ const pages = {
   overview: ["ภาพรวม", "Overview", "home"],
   cases: ["กรณีใช้งาน", "Use cases", "book"],
   install: ["ติดตั้งแบบ Global", "Global installation", "install"],
+  manager: ["Persona Swarm Manager", "Persona Swarm Manager", "desktop"],
   project: ["ประเมินโปรเจกต์จริง", "Your project", "folder"],
   demo: ["ลองเดโม", "Try the demo", "rocket"],
   personas: ["Persona และโจทย์", "Personas and tasks", "users"],
@@ -15,11 +16,15 @@ const pages = {
   help: ["แก้ปัญหา", "Troubleshooting", "help"],
 };
 const groups = [
-  ["เริ่มต้น", "Getting started", ["overview", "cases", "install", "project", "demo"]],
+  ["เริ่มต้น", "Getting started", ["overview", "cases", "install", "manager", "project", "demo"]],
   ["การประเมิน", "Evaluation", ["personas", "modes", "reports", "retest", "impact"]],
   ["อ้างอิง", "Reference", ["commands", "help"]],
 ];
-const chapters = { cases: { th: caseGuide("th"), en: caseGuide("en") }, ...startChapters, ...validationChapters, ...referenceChapters };
+const chapters = {
+  cases: { th: caseGuide("th"), en: caseGuide("en") },
+  manager: { th: managerGuide("th"), en: managerGuide("en") },
+  ...startChapters, ...validationChapters, ...referenceChapters
+};
 const steps = [
   [
     ["ติดตั้งแบบ Global ครั้งเดียว", "Install globally once"],
@@ -27,8 +32,8 @@ const steps = [
     globalInstall, "install"
   ],
   [
-    ["เตรียม Python และตั้งค่าโปรเจกต์", "Set up your project"],
-    ["กดหัวข้อด้านบนเพื่อดูวิธีเตรียม Python ครั้งเดียวในแต่ละโปรเจกต์ จากนั้นเปิดโฟลเดอร์นั้นใน Codex แล้วส่งคำสั่งนี้", "Follow the Python setup instructions once in your project folder. Then open that folder in Codex and send this prompt."],
+    ["ตรวจความพร้อมแล้วตั้งค่าโปรเจกต์", "Check readiness and set up your project"],
+    ["เปิดโฟลเดอร์ผลิตภัณฑ์ใน Codex แล้วส่ง `$persona-swarm doctor` ให้ตรวจ Python ก่อน ถ้าขึ้น `ok: true` และ `needs_init` ให้ส่งคำสั่งนี้", "Open your product folder in Codex and send `$persona-swarm doctor` to check Python. When you see `ok: true` and `needs_init`, send this prompt."],
     "$persona-swarm init", "project"
   ],
   [
@@ -38,6 +43,7 @@ const steps = [
   ]
 ];
 const paths = {
+  desktop: "M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 17v4m-4 0h8",
   book: "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
   folder: "M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20",
   home: "M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
@@ -111,6 +117,7 @@ function overview() {
   </div>
   <div class="routes">${["project", "demo", "retest"].map(id => `<a href="#${id}">${icon(pages[id][2])} ${title(id)}</a>`).join("")}</div>
   <section class="quick"><h2>${t("เริ่มใช้กับโปรเจกต์จริง", "Start with your own project")}</h2>
+    <p class="choice">${t("สกิลใช้ Python ตรวจคำตอบและคำนวณคะแนน", "The skill uses Python to validate responses and calculate scores.")} <a href="#manager">${t("ดูทางเลือกและสถานะ Manager", "Compare setup options and see Manager status")} ${icon("right")}</a></p>
     <ol>${steps.map(([heading, text, command, id]) => `<li>
       <h3><a href="#${id}">${t(...heading)} ${icon("right")}</a></h3>
       <p>${prose(t(...text))}</p>${snippet(typeof command === "function" ? command() : command)}</li>`).join("")}</ol>
@@ -121,7 +128,7 @@ function overview() {
 
 function chapter(id) {
   let section = 0;
-  return `<article><h1>${title(id)}</h1>` + chapters[id][lang].map(([type, a, b]) => {
+  return `<article><h1>${title(id)}</h1>` + chapters[id][lang].map(([type, a, b, c]) => {
     switch (type) {
       case "lead": return `<p class="lead">${prose(a)}</p>`;
       case "picker": return `<div class="picker">${useCases.map((item, i) =>
@@ -133,6 +140,7 @@ function chapter(id) {
       case "p": return `<p>${prose(a)}</p>`;
       case "h2": return `<h2 id="${id}/${++section}"><a href="#${id}/${section}">${prose(a)}</a></h2>`;
       case "code": return snippet(b, a);
+      case "setup": return `<details><summary>${prose(a)}</summary><p>${prose(c)}</p>${b.map(([label, text]) => snippet(text, label)).join("")}</details>`;
       case "note": return note(a, b);
       case "list": return `<ul>${a.map(item => `<li>${prose(item)}</li>`).join("")}</ul>`;
       case "table": return `<div class="table"><table><thead><tr>${a.map(col => `<th scope="col">${prose(col)}</th>`).join("")}</tr></thead>
@@ -149,12 +157,13 @@ function chapter(id) {
 }
 
 function footer(id) {
-  // The optional demo is outside the sequence for real projects.
-  const order = id === "demo" ? ["overview", "demo", "reports"] : ids.filter(key => key !== "demo");
+  // Optional chapters should never interrupt the standard npx-to-project path.
+  const optional = { demo: ["overview", "demo", "reports"], manager: ["install", "manager", "project"] };
+  const order = optional[id] || ids.filter(key => !(key in optional));
   const i = order.indexOf(id);
   return `<footer>${i ? `<a href="#${order[i-1]}">${icon("left")} ${title(order[i-1])}</a>` : ""}
     ${i + 1 < order.length ? `<a class="next" href="#${order[i+1]}">${title(order[i+1])} ${icon("right")}</a>` : ""}
-    <small>Persona Swarm · v0.7.2</small></footer>`;
+    <small>${id === "manager" ? t("Manager · v0.8.0 อยู่ระหว่างพัฒนา", "Manager · v0.8.0 in development") : "Persona Swarm · v0.7.2"}</small></footer>`;
 }
 
 function render() {
@@ -183,7 +192,7 @@ function render() {
   }
   nav.setAttribute("aria-label", t("สารบัญ", "Contents"));
   nav.innerHTML = groups.map(([th, en, members]) => `<div class="group"><strong>${t(th, en)}</strong>
-    ${members.map(key => `<a href="#${key}" ${key === id ? 'aria-current="page"' : ""}>${icon(pages[key][2])}${title(key)}</a>`).join("")}</div>`).join("");
+    ${members.map(key => `<a href="#${key}" ${key === id ? 'aria-current="page"' : ""}>${icon(pages[key][2])}${key === "manager" ? `Manager <small>${t("กำลังพัฒนา", "In dev")}</small>` : title(key)}</a>`).join("")}</div>`).join("");
   main.innerHTML = (id === "overview" ? overview() : chapter(id)) + footer(id);
   window.scrollTo(0, 0);
   if (section) document.getElementById(`${id}/${section}`)?.scrollIntoView();
@@ -236,7 +245,11 @@ const index = searchIndex();
 function searchGuide() {
   const key = query.value.toLowerCase().trim();
   const matches = index.filter(item => key ? item.words.includes(key) : item.hash === item.id);
-  const rank = item => item.hash === item.id ? 0 : Object.values(item.labels).some(s => s.toLowerCase().includes(key)) ? 1 : 2;
+  const rank = item => {
+    const labels = item.hash === item.id ? pages[item.id].slice(0, 2) : Object.values(item.labels);
+    if (labels.some(label => label.toLowerCase() === key)) return 0;
+    return labels.some(label => label.toLowerCase().includes(key)) ? 1 : 2;
+  };
   matches.sort((a, b) => rank(a) - rank(b));
   $("#results").innerHTML = matches.map(({ id, labels, hash }) =>
     `<a href="#${hash}">${icon(pages[id][2])}<span>${labels[lang] ? `<small>${title(id)}</small>${prose(labels[lang])}` : title(id)}</span>${icon("right")}</a>`

@@ -2,6 +2,10 @@
 
 For adversarial runs, check that the host can launch five additional isolated reviewers. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
 
+## v0.8.0 optional Manager preview
+
+The [desktop installer](installation.md#optional-persona-swarm-manager) targets user-level copies for Codex, Claude Code and Cursor. The [verification record](acceptance.md#v080-manager-development-preview) distinguishes package tests, Codex discovery and live evaluations. The earlier CLI results below apply to their original methods. The Manager preview does not change the ten-client CLI distribution or supply an AI host.
+
 ## v0.7.2 progressive disclosure
 
 Requires independent, persistent multi-turn worker contexts and an operator who can restrict access to the current packet and authorized attachments. The CLI cannot sandbox a host with unrestricted file access. A plain UTF-8 document or timed transcript needs no media tools. Native windows require FFmpeg with MPEG-4 video and AAC for a source with audio. Verify the actual attachments on the chosen host. Unsupported channels remain unknown.

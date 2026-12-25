@@ -12,15 +12,25 @@ npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 
 The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) normally uses `~/.agents/skills/persona-swarm/`. For [project-only or manual installation](../installation.md), use the installed path in the following commands, typically `.agents/skills/persona-swarm/` inside the project.
 
+[Persona Swarm Manager](../installation.md#optional-persona-swarm-manager) is an optional desktop installer in development for v0.8.0. There is no published Manager download yet. Keep using your current installation. If testing a development build, review the Codex destination and Python choice before confirming. A detected Codex folder alone cannot establish whether isolated workers are available.
+
 ## Check the installation
 
-Open a terminal in the product folder. Use Python 3.11 or later. Run setup once per project. Skip it if you already have a trusted Persona Swarm environment.
+Open a new Codex session in your product folder and send this prompt.
+
+```text
+$persona-swarm doctor
+```
+
+Verify the `skill` and `python` paths. Python handles response validation, scoring and reports. Reuse a compatible, trusted environment across projects. If the check succeeds, [start your review](#use-the-skill).
+
+If Python or packages are missing, ask Codex to describe the required downloads and file changes and wait for permission before proceeding. For manual setup, use Python 3.11 or later in a terminal in the product folder. Run this command only when creating a separate project environment.
 
 ```sh
 python "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
 ```
 
-[Activate the project environment](../installation.md), then run the local checks.
+[Activate the project environment](../installation.md#2-prepare-the-python-environment), then run the local checks.
 
 ```sh
 python "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --project . --runtime codex

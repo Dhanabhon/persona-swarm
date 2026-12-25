@@ -2,6 +2,10 @@
 
 The [Claude Code skills guide](https://code.claude.com/docs/en/skills) explains project-local slash commands. The folder name determines the command.
 
+## Install once for your account
+
+Use `npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a claude-code` or keep a working installation. The optional [Manager preview](../installation.md#optional-persona-swarm-manager) targets `~/.claude/skills/persona-swarm`. Confirm discovery in a new session. Account installations need no second project copy.
+
 ## Install in the project
 
 Run this command from the product project with Node.js and npx available.
@@ -14,7 +18,7 @@ The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
 ## Check the installation
 
-Use Python 3.11 or later. Run setup once per project. Skip it if you already have a trusted Persona Swarm environment.
+Try `/persona-swarm doctor` in the product folder. Reuse a working Python 3.11+ environment. The following terminal commands are only for users who want a separate project environment with the project-local installation.
 
 ```sh
 python .claude/skills/persona-swarm/scripts/setup_runtime.py --project .

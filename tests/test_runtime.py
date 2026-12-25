@@ -111,3 +111,51 @@ def test_setup_rejects_linked_directory(tmp_path):
     with pytest.raises(ValueError, match="local"):
         setup(project)
     assert not (tmp_path / ".venv").exists()
+
+
+@pytest.mark.parametrize(
+    "folder,agent", [(".agents", "codex"), (".claude", "claude-code"), (".cursor", "cursor")]
+)
+def test_managed_diagnostic_is_account_scoped(tmp_path, folder, agent):
+    from runtime_info import manager_runtime
+
+    skill = tmp_path / folder / "skills/persona-swarm"
+    skill.mkdir(parents=True)
+    marker = skill / "manager-runtime.json"
+    assert manager_runtime(skill, tmp_path) is None
+    record = {"agent": agent, "python": sys.executable, "bundled": True, "version": "0.8.0-dev.1"}
+    marker.write_text(json.dumps(record))
+    assert manager_runtime(skill, tmp_path)["state"] == "active"
+    assert manager_runtime(skill, tmp_path.parent) is None
+    marker.write_text(json.dumps({**record, "python": str(tmp_path / "other python")}))
+    assert manager_runtime(skill, tmp_path)["state"] == "different_python"
+    for invalid in ({"agent": "unknown"}, {"python": "python"}, {"bundled": "true"}):
+        marker.write_text(json.dumps({**record, **invalid}))
+        assert manager_runtime(skill, tmp_path) == {"state": "invalid"}
+    marker.write_text("not JSON")
+    assert manager_runtime(skill, tmp_path) == {"state": "invalid"}
+
+
+def test_managed_worker_commands_keep_selected_interpreter(project, tmp_path, monkeypatch):
+    import shutil
+
+    import handoff
+
+    skill = tmp_path / "Managed Skill"
+    shutil.copytree(ROOT, skill, ignore=shutil.ignore_patterns("__pycache__"))
+    (skill / "manager-runtime.json").write_text('{"python": "untrusted"}')
+    monkeypatch.setattr(handoff, "ROOT", skill)
+    packet = handoff.packet(
+        project, "test", {"id": "a-001", "attempts": 1}, {"challenge": "fixture"}
+    )
+    for key, command in (("return_argv", "deliver"), ("probe_argv", "probe")):
+        argv = packet[key]
+        assert argv[:6] == [
+            sys.executable,
+            "-BEs",
+            "-X",
+            "utf8",
+            str(skill / "scripts/swarm.py"),
+            command,
+        ]
+        assert argv[6:] == packet["return_argv"][6:]

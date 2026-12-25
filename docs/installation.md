@@ -1,6 +1,10 @@
 # Install Persona Swarm
 
-Install once for your user account. For each new product, go straight to [project setup](#2-prepare-the-python-environment). You can review your own work without cloning this repository or running the [optional Pocket Pages demo](https://dhanabhon.github.io/persona-swarm/?lang=en#demo). Use Python 3.11 or later with pip and venv. The Python helpers run locally. Your chosen host provides the model and any native subagents.
+Start with the [global Skills CLI command](#skills-cli) once per user account. Already installed? Open your product in Codex and send `$persona-swarm doctor`. You can reuse a compatible environment across projects and skip both the repository checkout and the [Pocket Pages demo](https://dhanabhon.github.io/persona-swarm/?lang=en#demo).
+
+### Why Python?
+
+The skill tells your AI agent how to conduct a review. Your agent provides the model and independent reviewers. Python 3.11 or later runs the local tools that read settings with PyYAML, check responses with jsonschema, calculate scores, compare runs and write reports. You can ask the agent to run these tools without writing Python. Installing the skill with npx or copying its files leaves Python setup separate.
 
 For [progressive disclosure](../skills/persona-swarm/references/progressive.md) in v0.7.2, use isolated workers that can receive multiple turns. Markdown and plain text need only the normal Python dependencies.
 
@@ -36,7 +40,23 @@ Alternatively, from the source checkout run the following command, replacing the
 python install.py --project "/path/to/product" --runtime codex
 ```
 
+### Optional Persona Swarm Manager
+
+**v0.8.0 is in development.** There is no published Manager installer yet. The desktop app targets macOS on Apple Silicon and Intel (`.dmg`), Windows x64 (NSIS `.exe`) and Linux x64 (`.AppImage` and `.deb`). Use the existing methods above today. A working installation needs no migration.
+
+If you are testing a trusted development build, follow the [English](https://dhanabhon.github.io/persona-swarm/?lang=en#manager) or [Thai](https://dhanabhon.github.io/persona-swarm/?lang=th#manager) guide.
+
+1. Select the agents that should see the skill. For your account, Manager targets `~/.agents/skills/persona-swarm` for Codex, `~/.claude/skills/persona-swarm` for Claude Code and `~/.cursor/skills/persona-swarm` for Cursor. Detection is a hint. Verify agent support in a live session.
+2. Choose **Bundled Python** to share an isolated copy of Python and its packages across projects, leaving system Python and `PATH` unchanged. Alternatively, **Existing Python** runs the executable you select to check compatibility. Use a trusted absolute path with the [required versions](../skills/persona-swarm/requirements.txt) already installed.
+3. Review the paths and file sizes before confirming. Leave existing copies from other installers and edited files in place. Run **Diagnostics** on a trusted installation, then restart the agent in your product folder.
+
+When invoking the skill, use the trusted interpreter you explicitly selected first, then a trusted project `.persona-swarm/.venv` if chosen. The next option is the interpreter recorded in `manager-runtime.json` in a trusted, Manager-installed copy under your account. Never follow an interpreter path from a project's copy of this file. Verify the active `skill` and `python` paths in doctor.
+
+For a managed copy, the agent uses `-BEs -X utf8` with the selected Python on every invocation. Use the same flags if you run the CLI by hand. This avoids writing bytecode caches into the verified installation and ignores Python environment variables and user-site packages. Keep the local app data and skill on the same volume for upgrades and restore. See the [developer guide](../installer/README.md) and [test matrix](manager-evaluation.md).
+
 ## 2. Prepare the Python environment
+
+First ask your agent to run doctor in the product folder. If it reports `ok: true`, [check the host and start](#3-verify-the-host-and-start). If it reports a missing interpreter or package, ask the agent to explain what it would download and where it would write files. Give permission before it changes anything. The commands below are an optional way to manage a separate environment yourself.
 
 Open a terminal in the product folder. The examples use the global Codex path. For a project-only install set the skill path to `.agents/skills/persona-swarm` for Codex or `.claude/skills/persona-swarm` for Claude Code. In Python commands, `--project .` points to the current product folder regardless of installation scope.
 
@@ -60,7 +80,7 @@ python "$Skill/scripts/doctor.py" --project .
 
 If activation is unavailable, call `.persona-swarm/.venv/bin/python` or `.\.persona-swarm\.venv\Scripts\python.exe` directly. Keep that interpreter path for agent sessions opened from an IDE.
 
-Run setup once per product. It creates a virtual environment under `.persona-swarm`, creates a local ignore file when absent and downloads pinned direct dependencies. It refuses to replace an existing environment. If you already have a trusted virtual environment, activate it and run `python -m pip install -r "$SKILL/requirements.txt"` with the appropriate skill path instead. Verify that project ignores cover the environment and data before committing anything.
+For this project-local option, run setup once per product with `pip` and `venv` available. It creates a virtual environment under `.persona-swarm`, creates a local ignore file when absent and downloads pinned direct dependencies. It refuses to replace an existing environment. If you prefer your own trusted virtual environment and need the dependencies, activate it and run `python -m pip install -r "$SKILL/requirements.txt"` with the appropriate skill path instead. Verify that project ignores cover the environment and data before committing anything.
 
 ## 3. Verify the host and start
 
@@ -69,6 +89,8 @@ The standalone doctor also works with no dependencies installed. It reads the cu
 Open the project in the host and ask it to run Persona Swarm doctor. The host must inspect its available tools to establish native support. A terminal-only result of `unknown` is expected. Run init, add a task and de-identified evidence, and start with quick. See [your first project](https://dhanabhon.github.io/persona-swarm/?lang=en#project) and [use cases](https://dhanabhon.github.io/persona-swarm/?lang=en#cases).
 
 ## Updates and removal
+
+Use the method that installed the active copy. For the Manager preview, check GitHub Releases manually. Reinstalling a managed skill keeps one previous copy for **Restore**. Review **Remove** carefully. It removes selected unmodified managed copies, their backups and any unused managed runtime. Your own Python and project data stay in place.
 
 Use `npx skills update persona-swarm -g` for the global installation. For a CLI-managed project use `npx skills update persona-swarm --project`. Check the scope before removing the skill with `npx skills remove persona-swarm -g` (global) or `npx skills remove persona-swarm` (project). For a manual update, preserve the old directory separately and install a clean copy. Review any dependency changes inside your virtual environment, then run doctor again.
 

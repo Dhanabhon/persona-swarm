@@ -36,6 +36,8 @@ For progressive changes, run `python -m pytest -q -rs tests/test_progressive072.
 
 ## Distribution checks
 
+For the optional v0.8.0 preview, follow [Manager development](installer/README.md) and the [native test matrix](docs/manager-evaluation.md). The ordinary Python suite uses only synthetic archives for its packaging tests. Run the native tests again after staging the real payload.
+
 The offline workflow runs on Ubuntu, macOS and Windows. In PowerShell use `$env:PYTHONUTF8 = "1"` and `$env:PLAYWRIGHT_BROWSERS_PATH = "$PWD/.venv/browsers"`. Windows link tests need permission to create symbolic links.
 
 For a separate installer check, run `python tools/check_install.py` from a trusted checkout with Node.js, npx and the test environment. It obtains the pinned Skills CLI, disables telemetry for these disposable local tests, installs separately for ten client IDs, compares the files, and runs doctor, init and generate. Use `--runtime codex --setup` for a fresh dependency installation or `--github` to compare the public default branch against this checkout. These distribution checks can use the network and never start model sessions.

@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "Local Manager window without filesystem or shell plugin access",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

@@ -1,10 +1,10 @@
 # From a product brief to a retest
 
-For installation with npx, Windows setup and client-specific paths, start with [the installation guide](installation.md). This walkthrough uses Codex and the source checkout.
+Already installed? Open the product folder in Codex and send `$persona-swarm doctor`. If Python and the skill are ready, skip to [prepare the decision](#prepare-the-decision) even if the project still needs initialization. You can use the same installation for other products. The [installation guide](installation.md) covers global npx, the optional Manager preview, Windows and manual installations.
 
 For a private review after collection, run `$persona-swarm review-draft --run ID`. Follow the [citation and signal review steps](../skills/persona-swarm/references/consensus-analysis.md) before finalizing.
 
-## Prepare the environment
+## Optional setup from a source checkout
 
 Use Python 3.11 or later. From a local checkout, activate a virtual environment and install with `python -m pip install .`. This installs the runtime dependencies. Copying the skill is a separate operation. Use the [first-run commands](../README.md#first-evaluation) for an isolated example. For an existing project use the following commands from the repository.
 
