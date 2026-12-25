@@ -1,5 +1,9 @@
 # Configuration and local data
 
+## Sequential evidence in v0.7.2
+
+Select `--progressive natural` or `--progressive forced` per run. There is no global default. The [checkpoint protocol](../skills/persona-swarm/references/progressive.md) specifies file limits, locators, decisions, accounting and retest rules. Decision records are private run data. Derived video windows live inside the same run under `windows/`. Exports include simulated responses which may quote the source. Keep them private and retain only as long as authorized.
+
 ## Optional video bundles in v0.7.1
 
 Video is selected per run. No preset enables it. `video` reads reviewed basenames inside `.persona-swarm/evidence/` and writes a content-addressed directory there. A [video manifest](../skills/persona-swarm/schemas/video.schema.json) binds source hashes, consent, tool route, prepared channels, asset hashes and times in milliseconds. Keep files private, including copies in native bundles. Record the retention period before importing, verify the evidence directory is ignored, and remove media when no longer authorized. Existing runs need the bundle until finalization. Final reports regenerate from the frozen run without media. Reports may contain worker quotations and remain private.

@@ -2,6 +2,12 @@
 
 For adversarial runs, check that the host can launch five additional isolated reviewers. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
 
+## v0.7.2 progressive disclosure
+
+Requires independent, persistent multi-turn worker contexts and an operator who can restrict access to the current packet and authorized attachments. The CLI cannot sandbox a host with unrestricted file access. A plain UTF-8 document or timed transcript needs no media tools. Native windows require FFmpeg with MPEG-4 video and AAC for a source with audio. Verify the actual attachments on the chosen host. Unsupported channels remain unknown.
+
+The [protocol](../skills/persona-swarm/references/progressive.md) is opt-in. Ordinary packets and finalized v0.7.1 and earlier reports require no migration. Finish older open runs with the original skill. Progressive and ordinary runs are different comparison protocols.
+
 ## v0.7.1 video evidence
 
 No additional Python dependency is required. Run `doctor --video` on the machine that will prepare the evidence. Text-only hosts can use timed transcripts. Clip inspection uses local `ffprobe`. Extraction also needs `ffmpeg` with the input codec, the showinfo and scale filters and PPM output. Use a current trusted installation on PATH. Ordinary commands do not probe media tools. Reports from v0.7.0 and earlier can be regenerated without them.

@@ -62,7 +62,7 @@ def payload(m, job, person, ctx):
             "with field (decision, reasons.<dimension>, findings.<index> or signals.<index>, zero-based), "
             "evidence_id and quote copied verbatim from the cited observation."
         )
-    if "video" in m:
+    if "video" in m and "progressive" not in m:
         from video import locator
 
         clip = m["video"]
@@ -137,6 +137,16 @@ def payload(m, job, person, ctx):
             )
     if person["type"] == "brand":
         request["brand"] = ctx["brand"]
+    if "progressive" in m:
+        from progressive import INSTRUCTIONS
+
+        for field in ("inputs", "product", "brand", "scope"):
+            request.pop(field, None)
+        request["anti_bias"] += INSTRUCTIONS
+        if "video" in m:
+            request["anti_bias"] += (
+                " Include video_used in every task, the unique channels cited or []. Use exact frame/transcript locators or audio/native ranges inside one shown window. Never infer motion or sound from samples or captions."
+            )
     return request
 
 
@@ -153,6 +163,7 @@ def initialize_schedule(m, people, ctx, evidence_bytes, approved=False):
         units = 0
         if job["scenarios"]:
             units = estimate(payload(m, job, person, ctx), evidence_bytes, response_tokens)
+            units += tokens.checkpoint_allowance(m)
         allowance = response_tokens * len(job["scenarios"])
         job.update(batch=0, estimate=units, response_allowance=allowance, charges=[])
     tokens.initialize(m, evidence_bytes, approved)

@@ -5,6 +5,7 @@ from copy import deepcopy
 from fractions import Fraction
 from statistics import fmean
 
+import progressive
 from signal_rules import Rules
 from video import protocol as video_protocol
 
@@ -36,7 +37,9 @@ def _role_can_rate(role, dimension):
 
 def eligible(m, role, dimension):
     """A Brand review needs a supplied benchmark. Keep it separate from user opinion."""
-    return _role_can_rate(role, dimension) and (dimension != BRAND or m["brand_available"])
+    return _role_can_rate(role, dimension) and (
+        dimension != BRAND or (m["brand_available"] and "progressive" not in m)
+    )
 
 
 def _pairs(m):
@@ -268,6 +271,7 @@ def _basis(e):
     m = e["manifest"]
     product = m["config"]["product"]
     return {
+        "disclosure": progressive.protocol(m.get("progressive")),
         "video": video_protocol(m.get("video")),
         "product": (product["name"], product["type"]),
         "protocol": (
@@ -435,6 +439,7 @@ def compare(old, new, history=()):
     a, b = old["manifest"], new["manifest"]
     t = _translator(b)
     names = {
+        "disclosure": t("Progressive disclosure protocol", "วิธีเปิดหลักฐานทีละช่วง"),
         "video": t("Video route or available channels", "วิธีอ่านวิดีโอหรือช่องทางที่มี"),
         "product": t("Product", "ผลิตภัณฑ์"),
         "protocol": t(
@@ -462,6 +467,12 @@ def compare(old, new, history=()):
                 t("Actual tools or execution coverage changed.", "เครื่องมือหรือวิธีที่ใช้จริงเปลี่ยนไป")
             )
 
+    if (
+        a.get("progressive")
+        and b.get("progressive")
+        and progressive.exposure(a) != progressive.exposure(b)
+    ):
+        differences.append(t("Disclosed checkpoints changed.", "ช่วงหลักฐานที่เปิดให้ประเมินเปลี่ยนไป"))
     if a.get("video") and b.get("video"):
 
         def citations_by_task(e):

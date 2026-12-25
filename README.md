@@ -21,6 +21,21 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [View still screenshots and the score table](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
+## Progressive disclosure · v0.7.2
+
+What does someone understand **before** the price, condition or next instruction appears? Give each simulated participant one paragraph or video window at a time. The orchestrator saves their decision before sharing the next item. Enable it explicitly for each evaluation.
+
+```text
+$persona-swarm quick --evidence A.md --progressive natural --preview
+$persona-swarm quick --video VIDEO_ID --progressive forced --step-ms 2000 --preview
+```
+
+Try [Pocket Pages](examples/mobile-app/README.md) or one reviewed UTF-8 Markdown or text file. Blank lines separate paragraphs. Use the [video protocol](skills/persona-swarm/references/video.md) to prepare a video ID. Remove `--preview` after reviewing the estimate. A host must keep each worker isolated and available across turns.
+
+- **Natural** lets a participant stop or skip the next checkpoint. **Forced** records that preference and still proceeds in order.
+- English and Thai reports show who remained eligible, who answered, early takeaways and reasons for skipping or stopping. These are simulated decisions. Human retention and reading time remain unknown.
+- Repeat the mode, source type and window on retest. Different exposure prevents matched score deltas. See [operator steps and limits](skills/persona-swarm/references/progressive.md). PDF, EPUB, DOCX and OCR are [planned](ROADMAP.md).
+
 ## Video evidence · v0.7.1
 
 Use the optional `video` command with a reviewed recording to ask a question such as “At which point does the demo explain the first charge?” Quick remains the default evaluation.
@@ -151,7 +166,7 @@ The [prompt guide](#prompt-guide) covers evaluation modes. The Python interface 
 | --- | --- |
 | Prepare and inspect | `doctor`, `video`, `init`, `validate-config`, `generate`, `scenario-audit` |
 | Evaluate | `quick`, `standard`, `full`, `deep`, `swarm`, `custom`, `pricing`, `ux`, `brand`, `retest`, `experiment` |
-| Manage assignments | `queue`, `start`, `submit`, `fail`, `dispatch`, `deliver`, `collect`, `checkpoint`, `pause`, `resume` |
+| Manage assignments | `queue`, `start`, `submit`, `fail`, `dispatch`, `advance`, `reveal`, `deliver`, `collect`, `checkpoint`, `pause`, `resume` |
 | Authorized isolated work | `session-open`, `probe`, `session-close` |
 | Inspect claims and preview corrections offline | `review-draft` |
 | Record independent auditors | `review-start`, `review-submit`, `review-fail` |
@@ -256,7 +271,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.1)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.2)
 
 ### Choose your client
 

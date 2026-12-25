@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://persona-swarm.invalid/progressive.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "source",
+    "step_ms",
+    "steps",
+    "records"
+  ],
+  "properties": {
+    "mode": {
+      "enum": [
+        "natural",
+        "forced"
+      ]
+    },
+    "source": {
+      "enum": [
+        "video",
+        "document"
+      ]
+    },
+    "step_ms": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "locators",
+              "sha256"
+            ],
+            "properties": {
+              "locators": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "locators",
+              "start_ms",
+              "end_ms"
+            ],
+            "properties": {
+              "locators": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "minItems": 1,
+                "maxItems": 525
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600000
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600000
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision",
+            "seal"
+          ],
+          "properties": {
+            "decision": {
+              "$ref": "decision.schema.json"
+            },
+            "seal": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "minItems": 0,
+        "maxItems": 128
+      }
+    }
+  }
+}

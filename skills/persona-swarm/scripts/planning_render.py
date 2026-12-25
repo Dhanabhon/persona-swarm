@@ -226,7 +226,7 @@ def planning_view(e, t):
                 ],
             )
         )
-    return sections + review_sections(e, t)
+    return progressive_view(e, t) + sections + review_sections(e, t)
 
 
 def business_view(e, t):
@@ -580,5 +580,119 @@ def video_view(e, t):
                 [labels[r["channel"]], locator(r), plan["assets"][r["asset"]]["name"]]
                 for r in plan["timeline"]
             ],
+        ),
+    ]
+
+
+def progressive_view(e, t):
+    """Count one latest attempt per scheduled persona, even on partial runs."""
+    from collections import Counter
+
+    from progressive import key, next_index
+
+    m = e["manifest"]
+    plan = m.get("progressive")
+    if not plan:
+        return []
+    forced = plan["mode"] == "forced"
+    mode = t("Forced completion", "เปิดจนครบ") if forced else t("Natural exits", "เลือกหยุดได้")
+    medium = t("Document", "เอกสาร") if plan["source"] == "document" else t("Video", "วิดีโอ")
+    jobs = [job for job in m["assignments"] if job["scenarios"]]
+    counts = [Counter() for _ in plan["steps"]]
+    counts[0]["eligible"] = len(jobs)
+    trace = []
+    labels = {
+        "continue": t("Continue", "ต่อ"),
+        "skip": t("Would skip", "อยากข้าม") if forced else t("Skip next", "ข้ามช่วงถัดไป"),
+        "stop": t("Would stop", "อยากหยุด") if forced else t("Stop", "หยุด"),
+        "complete": t("End", "จบ"),
+        "neutral": t("Neutral", "เฉย ๆ"),
+        "interested": t("Interested", "สนใจ"),
+        "uninterested": t("Uninterested", "ไม่สนใจ"),
+        "unknown": t("Unknown", "ไม่ทราบ"),
+    }
+    for job in jobs:
+        for record in plan["records"].get(key(job), []):
+            d = record["decision"]
+            i = d["index"]
+            c = counts[i - 1]
+            c["decisions"] += 1
+            c[d["action"]] += 1
+            c["unknown"] += int(d["locator"] is None)
+            c["interested"] += int(d["hook"] == "interested")
+            if nxt := next_index(plan, d):
+                counts[nxt - 1]["eligible"] += 1
+            trace.append(
+                [
+                    job["persona_id"],
+                    job["attempts"],
+                    i,
+                    d["locator"] or "—",
+                    labels[d["action"]],
+                    labels[d["hook"]],
+                    d["understanding"] or labels["unknown"],
+                    d["reason"],
+                ]
+            )
+    rows = []
+    for i, (step, c) in enumerate(zip(plan["steps"], counts, strict=True), 1):
+        label = (
+            step["locators"][0]
+            if "sha256" in step
+            else f"{step['start_ms']:,}–{step['end_ms']:,} ms"
+        )
+        rows.append(
+            [
+                i,
+                label,
+                c["eligible"],
+                c["decisions"],
+                c["eligible"] - c["decisions"],
+                c["unknown"],
+                c["interested"],
+                c["skip"],
+                c["stop"],
+                c["complete"],
+            ]
+        )
+    return [
+        section(
+            t("Progressive disclosure", "การเปิดหลักฐานทีละช่วง") + " · " + medium + " · " + mode,
+            t(
+                "Simulated decisions, not human retention. Latest attempt per assigned persona. First eligible count includes unstarted assignments. Later eligibility follows frozen decisions. Missing means no decision. Unknown means no accessible item.",
+                "การตัดสินใจจำลอง ไม่ใช่อัตราการอ่านหรือรับชมของคนจริง นับครั้งล่าสุดต่อคน ช่วงแรกนับงานที่ยังไม่เริ่มด้วย ช่วงถัดไปนับตามคำตอบที่บันทึกแล้ว ขาดคือไม่มีคำตอบ ไม่ทราบคือเข้าถึงหลักฐานไม่ได้",
+            ),
+            [
+                t("Step", "ช่วง"),
+                t("Position", "ตำแหน่ง"),
+                t("Eligible", "มีสิทธิ์"),
+                t("Decisions", "ตอบแล้ว"),
+                t("Missing", "ขาด"),
+                labels["unknown"],
+                labels["interested"],
+                labels["skip"],
+                labels["stop"],
+                labels["complete"],
+            ],
+            rows,
+            True,
+        ),
+        section(
+            t("Frozen decisions", "คำตอบที่บันทึกก่อนเปิดช่วงถัดไป"),
+            t(
+                "Recorded before later evidence. An intention in forced mode does not change exposure.",
+                "บันทึกก่อนเปิดหลักฐานช่วงต่อไป เมื่อกำหนดให้เปิดจนครบ ความตั้งใจจะไม่เปลี่ยนลำดับ",
+            ),
+            [
+                t("Persona", "บุคลิก"),
+                t("Attempt", "ครั้ง"),
+                t("Step", "ช่วง"),
+                t("Locator", "ตำแหน่ง"),
+                t("Choice", "ทางเลือก"),
+                t("Hook", "ความสนใจ"),
+                t("Understanding", "ความเข้าใจ"),
+                t("Reason", "เหตุผล"),
+            ],
+            trace,
         ),
     ]

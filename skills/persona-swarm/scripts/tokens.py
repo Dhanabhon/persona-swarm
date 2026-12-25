@@ -6,6 +6,7 @@ from math import ceil
 from adaptive import roster
 from storage import require
 
+CHECKPOINT_ALLOWANCE = 400
 ROLES = ("evidence", "bias", "devil", "statistics", "business")
 
 
@@ -21,13 +22,20 @@ def risk(units, config):
     return "high" if units <= maximum else "very_high"
 
 
+def checkpoint_allowance(m):
+    return CHECKPOINT_ALLOWANCE * len(m.get("progressive", {}).get("steps", []))
+
+
 def initialize(m, evidence_bytes, approved):
     config = m["config"]["evaluation"]
     jobs = roster(m)
     allowance = config["response_tokens"]
     # Each independent auditor reviews the shared evidence and one copy of the planned replies.
     review_cost = (
-        1100 + ceil(evidence_bytes / 3) + sum(a["response_allowance"] for a in jobs) + allowance
+        1100
+        + ceil(evidence_bytes / 3)
+        + sum(a["response_allowance"] + checkpoint_allowance(m) for a in jobs)
+        + allowance
     )
     m["review_jobs"] = [
         {

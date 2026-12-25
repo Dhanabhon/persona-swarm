@@ -58,6 +58,7 @@ def test_all_resources_and_discovery(tmp_path):
         "business",
         "autonomous",
         "video",
+        "progressive",
         "visualization",
         "consensus-analysis",
         "evaluation-criteria",

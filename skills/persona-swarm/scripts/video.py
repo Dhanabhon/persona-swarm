@@ -335,13 +335,13 @@ def verify_manifest(m):
         plan = m["video"]
         verify(plan)
         require(
-            m["version"] == "0.7.1"
+            m["version"] in ("0.7.1", "0.7.2")
             and m["inputs"] == inputs(plan)
             and not m.get("direct_browser")
             and m.get("execution", {}).get("mode", "evidence") == "evidence",
             "Video requires shared evidence",
         )
-    elif m["version"] == "0.7.1":
+    elif m["version"] in ("0.7.1", "0.7.2"):
         require(not any(is_media(x["path"]) for x in m["inputs"]), "Use the video route for media")
 
 

@@ -1,5 +1,7 @@
 # Retest and compare
 
+For a [progressive run](progressive.md), repeat the evidence type, mode and video window width with a new source. Use fresh contexts. Inspect actual exposure before comparing scores. Different checkpoint sequences for a matched contributor suppress numerical deltas.
+
 Pick a completed baseline before opening the next run. Confirm the product,
 version and availability of fresh sanitized evidence. Retest carries forward
 the assigned cohort and revisions, scenario start, job, pass conditions and

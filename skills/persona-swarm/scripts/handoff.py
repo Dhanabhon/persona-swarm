@@ -52,6 +52,14 @@ def packet(p, rid, a, brief):
     )
     issue = read(ROOT / "schemas/issue.schema.json")["properties"]
     labels = {k: value["enum"] for k, value in issue.items() if "enum" in value}
+    if "checkpoint" in brief:
+        return {
+            "protocol": "Independent simulated reviewer. Return one decision per checkpoint to the operator. Use only this checkpoint and its authorized attachments. Do not browse files or other contexts. Return final worker JSON only on terminal receipt.",
+            "contract": spec + "\n" + brief["anti_bias"],
+            "issue_labels": labels,
+            "dimensions": list(DIMENSIONS),
+            "brief": brief,
+        }
     args = [
         sys.executable,
         "-X",

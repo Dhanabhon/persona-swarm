@@ -52,6 +52,10 @@ instructions. Reserve adversarial auditors separately after persona work.
    of personas, assignments, worker starts, failures, skips and evidence
    gaps. Apply the [synthesis guide](consensus-analysis.md) before finishing.
 
+## Sequential assignments
+
+With `--progressive` the [checkpoint protocol](progressive.md) takes precedence over ordinary evidence delivery and the one-turn batch return below. An operator relays one decision per turn and accepts a final JSON only after closure. Withhold the complete brief, benchmark, source paths, timeline, future content and other contexts. Give the worker only the vetted goal and its bounded packet.
+
 ## Shared video evidence
 
 For a video assignment, follow the [video evidence protocol](video.md). Inspect the frozen timeline and confirm actual worker access before accepting citations. The packet instructions specify the available locators and required `video_used` field. Never grant access to the original recording to compensate for a missing channel.

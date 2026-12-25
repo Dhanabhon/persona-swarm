@@ -32,6 +32,10 @@ For the mobile example, use `$persona-swarm full --language th --evidence A.md`.
 
 Read `SUMMARY.md` first. Inspect the eight sections of `REPORT.md`, then open `DASHBOARD.html` locally. Use search and the three filters together. Tab to an evidence disclosure and press Enter. Language switching changes interface labels while preserving the original participant responses. Check `BACKLOG.md` for acceptance tests. Each output lives under `.persona-swarm/runs/<run-id>/`. Check status and coverage even when the verdict is favorable.
 
+## Try staged disclosure
+
+In the mobile example, ask `$persona-swarm quick --evidence A.md --progressive natural --preview`. Decide whether the first heading is a meaningful checkpoint. Blank lines delimit each step. Remove `--preview` to run with isolated multi-turn workers. Inspect the eligible count and earlier answers before looking at final judgments. For a clip, replace `--evidence A.md` with `--video VIDEO_ID --step-ms 2000`. See [operator instructions](../skills/persona-swarm/references/progressive.md).
+
 ## Manage a longer evaluation
 
 Use the same project and the run ID returned by Codex. For example, a 50-person review of one transcript could use the following prompts, sent separately.

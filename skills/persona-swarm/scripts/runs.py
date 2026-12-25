@@ -9,6 +9,7 @@ from pathlib import Path
 
 import adaptive as waves
 import control
+import progressive as disclosure
 import sessions
 import tokens
 import video as clips
@@ -150,6 +151,8 @@ def begin(
     product_version=None,
     evidence=None,
     video=None,
+    progressive=None,
+    step_ms=None,
     baseline=None,
     accept_single=False,
     agents=None,
@@ -222,6 +225,16 @@ def begin(
     )
     clip = clips.load(p, video) if video is not None else None
     sources = clips.inputs(clip) if clip else inputs(p, evidence)
+    if progressive:
+        require(
+            not variant
+            and kind != "single-agent"
+            and not direct_browser
+            and not target
+            and (policy or {}).get("mode", "evidence") == "evidence",
+            "Use progressive only with isolated shared evidence",
+        )
+    sequence = disclosure.prepare(p, progressive, step_ms, clip, sources)
     if behavioral and not clip:
         for source in sources:
             name = source["path"]
@@ -246,6 +259,10 @@ def begin(
         )
         old = load_run(p, baseline)
         prior = old["manifest"]
+        require(
+            disclosure.protocol(sequence) == disclosure.protocol(prior.get("progressive")),
+            "Repeat the progressive source, mode and window for retest",
+        )
         require(
             clips.protocol(clip) == clips.protocol(prior.get("video")),
             "Repeat the video protocol and available channels for matched retests",
@@ -396,7 +413,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.7.1",
+        "version": "0.7.2",
         "analysis_revision": 2,
         "bias": bias,
         "kind": kind,
@@ -421,6 +438,13 @@ def begin(
         ),
         "inputs": sources,
     }
+    if sequence:
+        m["progressive"] = sequence
+        limitations.append(
+            "การตัดสินใจจำลองจากหลักฐานที่เปิดทีละช่วง ไม่ใช่ข้อมูลการรับชมของคนจริง"
+            if th
+            else "Sequential decisions are simulated. No human retention or reading time was measured."
+        )
     if clip:
         m["video"] = clip
         if not method:
@@ -470,6 +494,11 @@ def begin(
     waves.refresh(m, people, [])
     if preview:
         plan_preview = tokens.preflight(m)
+        if sequence:
+            plan_preview["progressive"] = {
+                **{k: sequence[k] for k in ("source", "mode", "step_ms")},
+                "checkpoints": len(sequence["steps"]),
+            }
         if clip:
             plan_preview["video"] = {
                 "level": clip["level"],
@@ -563,6 +592,7 @@ def running(p, rid):
     verify_schedule(m)
     control.verify(m)
     clips.verify_manifest(m)
+    disclosure.verify(m)
     update_waves(p, m, verify=True)
     if "snapshot_digest" in m:
         verify_snapshot(m, read(p.run(rid, "PERSONAS.json")), read(p.run(rid, "context.json")))
@@ -710,6 +740,9 @@ def transition(
         )
         reserve_slot(m, a)
         response = payload(m, a, person, ctx)
+        if "progressive" in m:
+            m["progressive"]["records"][disclosure.key(a)] = []
+            response["checkpoint"] = disclosure.reveal(p, m, a)
         if "target" in m.get("execution", {}):
             response["challenge"] = control.challenge(p, m, a)
             response["attempt"] = a["attempts"]
@@ -718,6 +751,10 @@ def transition(
                 response["goal"] = m["config"]["product"]["task"]
     else:
         require(a["status"] == "active", "Reserve the assignment with start before submit or fail")
+        if "progressive" in m and not_started:
+            require(
+                not m["progressive"]["records"][disclosure.key(a)], "Cannot erase a started attempt"
+            )
         if sessions.enabled(m):
             sessions.before_transition(a, action, not_started)
         if action == "submit":
@@ -732,7 +769,7 @@ def transition(
                 check_worker(m, a, person["type"], worker)
                 result = worker
             except ValueError as exc:
-                if sessions.enabled(m):
+                if sessions.enabled(m) or "progressive" in m:
                     raise
                 error = str(exc)[:800]
         charge(a, not_started, tokens_used, body)

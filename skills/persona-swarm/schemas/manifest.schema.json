@@ -40,7 +40,8 @@
           "0.6.2",
           "0.6.3",
           "0.7.0",
-          "0.7.1"
+          "0.7.1",
+          "0.7.2"
         ]
       }
     }
@@ -227,7 +228,8 @@
         "0.6.2",
         "0.6.3",
         "0.7.0",
-        "0.7.1"
+        "0.7.1",
+        "0.7.2"
       ]
     },
     "kind": {
@@ -657,6 +659,9 @@
     },
     "video": {
       "$ref": "video.schema.json"
+    },
+    "progressive": {
+      "$ref": "progressive.schema.json"
     }
   },
   "allOf": [
@@ -666,7 +671,8 @@
           "version": {
             "enum": [
               "0.7.0",
-              "0.7.1"
+              "0.7.1",
+              "0.7.2"
             ]
           }
         }
@@ -715,12 +721,43 @@
       "then": {
         "properties": {
           "version": {
-            "const": "0.7.1"
+            "enum": [
+              "0.7.1",
+              "0.7.2"
+            ]
           }
         },
         "not": {
           "required": [
             "direct_browser"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "progressive"
+        ]
+      },
+      "then": {
+        "properties": {
+          "version": {
+            "const": "0.7.2"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "experiment_key"
+              ]
+            },
+            {
+              "required": [
+                "direct_browser"
+              ]
+            }
           ]
         }
       }

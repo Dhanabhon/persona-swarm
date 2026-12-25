@@ -92,6 +92,14 @@ def parser():
             cmd.add_argument("--scenario", dest="scenario_ids", action="append")
         cmd.add_argument("--language", choices=["th", "en"])
         sources = cmd.add_mutually_exclusive_group(required=name == "retest")
+        cmd.add_argument(
+            "--progressive",
+            choices=["natural", "forced"],
+            help="Reveal video windows or document paragraphs sequentially",
+        )
+        cmd.add_argument(
+            "--step-ms", type=int, help="Progressive video window in ms (default 5000)"
+        )
         sources.add_argument("--video", help="Reviewed bundle ID from the video command")
         sources.add_argument(
             "--evidence",
@@ -147,6 +155,8 @@ def parser():
         "pause",
         "resume",
         "dispatch",
+        "advance",
+        "reveal",
         "deliver",
         "probe",
         "session-open",
@@ -161,7 +171,7 @@ def parser():
             cmd.add_argument("--approve-estimate", action="store_true")
             cmd.add_argument("--capacity", type=int)
             cmd.add_argument("--token-budget", type=int)
-        if name in ("deliver", "probe", "session-open", "session-close"):
+        if name in ("advance", "reveal", "deliver", "probe", "session-open", "session-close"):
             cmd.add_argument("--assignment", required=True)
             cmd.add_argument("--attempt", type=int, required=True)
         if name == "collect":
@@ -297,6 +307,7 @@ def execute(command, project, **args):
         sys.stdin.read()
         if command
         in {
+            "advance",
             "review-submit",
             "submit",
             "finish",
@@ -323,6 +334,16 @@ def execute(command, project, **args):
             from runs import review_transition
 
             return review_transition(p, args.pop("run"), command, body=body, **args)
+        if command in ("advance", "reveal"):
+            from progressive import advance
+
+            return advance(
+                p,
+                args["run"],
+                args["assignment"],
+                args["attempt"],
+                body if command == "advance" else None,
+            )
         if command == "queue":
             return queue(running(p, args["run"]))
         if command in ("checkpoint", "pause", "resume"):

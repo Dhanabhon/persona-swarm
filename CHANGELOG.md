@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2
+
+- Add opt-in natural and forced progressive disclosure for reviewed video bundles and UTF-8 Markdown or plain text. Keep ordinary evaluations unchanged.
+- Freeze checkpoint decisions per attempt before advancing. Recover a current checkpoint with `reveal`. Reject stale decisions, early returns and undisclosed citations.
+- Report eligibility, missing decisions, interest, comprehension and reasons in English and Thai. Preserve replay without source files and withhold deltas when exposure differs.
+- Plan document ingestion, reader behavior and comprehension milestones for v0.7.4–v0.7.6.
+
 ## 0.7.1
 
 - Prepare consented, redacted local video evidence with optional tool diagnostics, timed SRT or WebVTT, sampled PNGs, extracted audio or a host-readable clip.

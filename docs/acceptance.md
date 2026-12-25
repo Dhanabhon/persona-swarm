@@ -1,5 +1,22 @@
 # Persona Swarm acceptance record
 
+## 0.7.2 · Local verification
+
+The macOS Python 3.11 suite passed 471 tests using the four-worker CI command. The [release notes](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.2) link to the separate hosted checks. The 44 [progressive cases](../tests/test_progressive072.py) include both media types, preview coverage across evaluation routes, all bias levels, budget admission, retries, changed sources, inaccessible items, voluntary exits, skipped checkpoints, forced exposure, interruption after freezing a decision and matched retests. The 100-person plans in this suite were offline previews. No workers were dispatched for those previews.
+
+Local FFmpeg and FFprobe exercised sampled frames, WAV slicing and native video re-encoding with synthetic content. Chromium tested the English and Thai dashboard offline at 320 and 1,280 pixels with keyboard interaction. Ruff lint and formatting passed. The offline installer compared package files and ran doctor, init and generation for ten disposable client configurations. The compatibility check validated, regenerated and reviewed synthetic results from v0.4.0 through v0.7.1, including the v0.6.3 milestone, without changing evaluation JSON.
+
+### Independent native smoke test
+
+Each Pocket Pages run used a fresh Buyer, Customer and Brand worker. The retests preserved assigned profiles. The operator relayed each worker's current evidence in an isolated conversation and inspected the returned citations. All 12 native workers returned on their first assignment attempt.
+
+| Fictional source | Protocol | Workers A + B | Checkpoints per worker A / B | Frozen decisions |
+| --- | --- | --- | --- | --- |
+| Markdown screen transcript | Natural | 3 + 3 | 5 / 4 | 27 |
+| Sampled frames and timed transcript | Forced, two-second windows | 3 + 3 | 2 / 2 | 12 |
+
+Both comparisons withheld numerical deltas. The document length changed and the second video window had different coverage. All four snapshots passed validation and regeneration preserved the exact evaluation JSON, Markdown report and dashboard. All six video workers cited both frames and timed text. This check did not measure continuous model playback, listening comprehension or human behavior. Natural exits and skips were exercised in offline tests. The native participants continued to the end.
+
 ## 0.7.1 · Local verification
 
 The macOS Python 3.11 suite passed 427 tests, including 41 video cases. Ruff lint and formatting passed. The offline installer check compared Skill contents and ran doctor, init and profile generation in disposable projects for ten client IDs. The [release notes](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.1) link to the separate hosted checks. The compatibility check validated, regenerated and reviewed finalized synthetic reports from v0.4.0, v0.5.0, v0.6.0, v0.6.1, v0.6.2, the v0.6.3 milestone and v0.7.0 without changing evaluation JSON.

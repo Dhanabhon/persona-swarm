@@ -1,12 +1,14 @@
 # Persona Swarm roadmap to v1.0.0
 
-**Current release · v0.7.1** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
+**Current release · v0.7.2** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
 
 The goal for v1.0.0 is a repeatable product evaluation process with published evidence of where simulated findings agree with human observations and where they diverge. We plan to keep the limit at 100 personas while improving the quality of the evidence.
 
 ## What ships today
 
-v0.7.1 adds optional video evidence and local capability checks. English and Thai reports show which channels workers cited and when each observation occurred.
+v0.7.2 adds opt-in [progressive disclosure](skills/persona-swarm/references/progressive.md) for shared video and plain-text documents. Each participant records a decision before the next checkpoint opens.
+
+v0.7.1 introduced optional video evidence and local capability checks. English and Thai reports show which channels workers cited and when each observation occurred.
 
 Evaluations include token previews, optional business analysis and adaptive waves. Reviewers can trace claims to worker excerpts and replay journeys privately using reviewed frames.
 
@@ -26,8 +28,11 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.6.3 | Journey Visualization, Heatmap & Replay | Included in v0.7.0 |
 | v0.7.0 | Business intelligence, token awareness and adaptive sampling | Released |
 | v0.7.1 | Video Evidence & Capability Detection | Released |
-| v0.7.2 | Temporal Persona Evaluation | Planned |
+| v0.7.2 | Temporal Persona Evaluation · Progressive Disclosure for Video & Documents | Released |
 | v0.7.3 | Video Intelligence & Experiments | Planned |
+| v0.7.4 | Document Evidence & Capability Detection | Planned |
+| v0.7.5 | Reader Personas & Reading Behavior | Planned |
+| v0.7.6 | Reader Intelligence & Comprehension | Planned |
 | v0.8.0 | Research and validation | 4–8 weeks |
 | v0.9.0 | Release candidate | 1–2 weeks |
 | v1.0.0 | Stable release | After validation |
@@ -46,8 +51,11 @@ Starting with v0.4.0, [Shor10](docs/case-studies/shor10/README.md) is the Offici
 | v0.6.3 | Can a reviewer reconstruct an action and distinguish repeated clicks from separate participants? |
 | v0.7.0 | Can the report distinguish understanding a plan from choosing to pay for it? |
 | v0.7.1 | Which observations survive when a worker can only read the transcript? |
-| v0.7.2 | What does a persona understand before later scenes reveal the answer? |
+| v0.7.2 | What does a persona understand before a later scene or paragraph reveals the answer? |
 | v0.7.3 | Which messages change between two clips with a matched audience? |
+| v0.7.4 | Which instructions remain verifiable after document extraction loses a diagram? |
+| v0.7.5 | Where do first-time and returning readers choose to skim, revisit or stop? |
+| v0.7.6 | Can readers apply the instructions to a new task without hints? |
 | v0.8.0 | Which findings do consenting participants confirm, contradict or add? |
 | v0.9.0 | Can a matched retest detect a known change without reporting changes elsewhere? |
 | v1.0.0 | What did the method get right, what did it miss and where does it apply? |
@@ -144,8 +152,11 @@ Review the question before starting workers. A strict deadline can determine a d
 
 ### v0.7.2 · Temporal Persona Evaluation
 
-- Reveal evidence progressively. Freeze each decision before introducing the next segment to reduce hindsight bias.
-- Separate natural viewing with voluntary exits from forced completion. Record early understanding, simulated hooks and skip reasons.
+**Released** · [Progressive disclosure protocol](skills/persona-swarm/references/progressive.md)
+
+- Share video windows and document paragraphs through the same checkpoint flow. Freeze each decision before introducing the next segment to reduce hindsight bias.
+- Separate natural exits from forced completion. Record early understanding, simulated interest, skip reasons and evidence access per attempt.
+- Show eligible and missing counts at each checkpoint. Keep retry history and withhold matched score deltas when exposure changes.
 
 **Acceptance example** — A persona that stops before a reveal cannot cite the later message. Report the number still eligible at every checkpoint.
 
@@ -155,6 +166,27 @@ Review the question before starting workers. A strict deadline can determine a d
 - Compare matched A/B cohorts in isolated contexts. Preserve uncertainty, minority views and modality coverage.
 
 **Acceptance example** — A matched comparison traces a changed claim to both clips and labels simulated decisions separately from measured viewing data.
+
+### v0.7.4 · Document Evidence & Capability Detection
+
+- Extend the text route to consented articles, books and manuals. Detect local PDF, EPUB, DOCX and optional OCR support. Separate original layout, extracted text and operator-provided excerpts.
+- Freeze edition, section, page or paragraph anchors, reading order and extraction gaps. Keep private text local. Require a reviewed accessible copy when extraction is unavailable.
+
+**Acceptance example** — Text-only access to a manual cannot support a claim about an unseen diagram. A missing page remains visible in coverage.
+
+### v0.7.5 · Reader Personas & Reading Behavior
+
+- Model reading goals, prior knowledge, language needs and accessibility without stereotypes. Support sequential reading, skimming, revisiting previously disclosed passages and voluntary exits.
+- Preserve first impressions before revisits. Separate simulated intentions, actual navigation and unavailable measurements.
+
+**Acceptance example** — A novice revisits an earlier definition. The first response stays frozen and the report distinguishes rereading from a first exposure.
+
+### v0.7.6 · Reader Intelligence & Comprehension
+
+- Evaluate unaided recall, misconceptions, credibility and application to a new task. Withhold answer keys until responses are frozen.
+- Compare matched revisions with passage-level evidence, disagreement and missing coverage. Separate simulated outcomes from human comprehension, reading time and demand.
+
+**Acceptance example** — A reader repeats a claim but misapplies it. The report distinguishes recall from transfer and points to the passage to retest.
 
 ### v0.8.0 · Research and validation
 

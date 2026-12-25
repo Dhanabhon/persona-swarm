@@ -7,6 +7,7 @@ import adaptive
 import business
 import citations
 import control
+import progressive
 import tokens
 import video
 from analytics import analyze, eligible
@@ -37,6 +38,8 @@ def snapshot_digest(m, people, ctx):
     ]
     if "bias" in m:
         bound.append(m["bias"])
+    if "progressive" in m:
+        bound.append(["progressive", progressive.static(m["progressive"])])
     if "video" in m:
         bound.append(["video", m["video"]])
     if "execution" in m:
@@ -94,6 +97,7 @@ def check_worker(m, a, role, worker):
         control.check_tasks(m, a, tasks.values())
     for sid, t in tasks.items():
         video.check_task(m.get("video"), t)
+        progressive.check_task(m, a, t)
         business.check(t, bool(m.get("business")) and role != "brand")
         require(
             ("journey" in t) == bool(m.get("behavioral")),
@@ -260,7 +264,7 @@ def derive(m, people, scenarios, agents, review):
         analysis["insights"] = analyze_insights(m, people, filtered, review)
     if m.get("business"):
         analysis["business"] = business.analyze(m, filtered, review)
-    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0", "0.7.1"):
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0", "0.7.1", "0.7.2"):
         from audience import analyze_audience
 
         analysis["audience"] = analyze_audience(m, people, filtered)
@@ -272,6 +276,7 @@ def audit(e):
     m = e["manifest"]
     control.verify(m)
     video.verify_manifest(m)
+    progressive.verify(m)
     check_review(m, e["review"])
     require(
         all(j["status"] == "complete" for j in m.get("review_jobs", [])),
@@ -344,7 +349,7 @@ def audit(e):
         from behavior import analyze_behavior
 
         require(
-            m["version"] in ("0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0", "0.7.1")
+            m["version"] in ("0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0", "0.7.1", "0.7.2")
             and e.get("behavior") == analyze_behavior(m, e["agents"]),
             "Behavioral summary differs from journeys",
         )
