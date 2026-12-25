@@ -9,8 +9,8 @@
   import fontLicense from '../../skills/persona-swarm/assets/fonts/OFL.txt?raw';
   import { english, thai } from './copy';
   import {
-    apply, diagnose, formatBytes, initialLanguage, openLink, platformName, status,
-    type Action, type Agent, type Language, type Status, type View
+    apply, diagnose, formatBytes, initialLanguage, isPythonFailure, openLink, platformName, status,
+    type Action, type Agent, type Language, type PythonFailure, type Status, type View
   } from './manager';
 
   const menu = [
@@ -29,7 +29,7 @@
   let trust = $state(false);
   let job = $state<Action | 'diagnose' | 'status' | null>('status');
   let completed = $state<Action | null>(null);
-  let error = $state('');
+  let error = $state<string | PythonFailure>('');
   let report = $state<Awaited<ReturnType<typeof diagnose>>>();
   let request = $state<Action>('install');
   let dialog: HTMLDialogElement;
@@ -42,7 +42,9 @@
   let chosen = $derived(agents.filter(a => selected.includes(a.id)));
   let ready = $derived(!job && chosen.length > 0);
   let canRestore = $derived(ready && chosen.every(a => a.state === 'managed' && a.canRollback));
-  let hasConflict = $derived(agents.some(a => !usable(a)));
+  let protectedCopies = $derived(agents.filter(a => !usable(a)));
+  let hasExisting = $derived(protectedCopies.some(a => a.state === 'conflict'));
+  let hasEdits = $derived(protectedCopies.some(a => a.state === 'modified'));
   let isWindows = $derived(info?.platform.toLowerCase().includes('windows'));
   let absolute = $derived(isWindows ? /^[a-z]:[\\/]/i.test(executable.trim()) : executable.trim().startsWith('/'));
   let canInstall = $derived(ready && info?.payloadReady && chosen.every(usable) &&
@@ -64,9 +66,7 @@
 
   function navigate(next: View) {
     page = next;
-    selected = next === 'install'
-      ? agents.filter(a => a.detected && a.state === 'available').map(a => a.id)
-      : next === 'diagnostics' && managed[0] ? [managed[0].id] : [];
+    selected = next === 'diagnostics' && managed[0] ? [managed[0].id] : [];
     report = undefined;
     completed = null;
     error = '';
@@ -74,8 +74,16 @@
   }
 
   function showError(reason: unknown) {
-    error = String(reason);
+    error = isPythonFailure(reason) ? reason : String(reason);
     content?.scrollTo(0, 0);
+  }
+
+  function useBundled() {
+    const targets = chosen.filter(usable).map(a => a.id);
+    navigate('install');
+    selected = targets;
+    runtime = 'bundled';
+    trust = false;
   }
 
   function reveal(element: HTMLElement) {
@@ -113,7 +121,11 @@
       completed = request;
     } catch (reason) {
       // Re-scan after a partial failure so a stale preview cannot be reused.
+      const targets = chosen.map(a => a.id);
       await refresh();
+      if (page === 'install' && isPythonFailure(reason)) {
+        selected = agents.filter(a => targets.includes(a.id) && usable(a)).map(a => a.id);
+      }
       showError(reason);
     } finally {
       job = null;
@@ -182,6 +194,26 @@
   </label>
 {/snippet}
 
+{#snippet protectedHelp()}
+  {#if protectedCopies.length}
+    <section class="notice protected-help">
+      <ShieldCheck size={18} />
+      <div class="min-w-0 flex-1">
+        <strong>{text.protected} · {protectedCopies.map(a => a.name).join(', ')}</strong>
+        {#if hasExisting}
+          <p>{page === 'install' ? text.keepCurrent : text.managedOnly}</p>
+          <div class="commands">
+            <span>Codex <code>$persona-swarm doctor</code></span>
+            <span>Claude Code / Cursor <code>/persona-swarm doctor</code></span>
+          </div>
+          <details><summary>{text.migration}</summary><p>{text.steps}</p></details>
+        {/if}
+        {#if hasEdits}<p>{text.modifiedHint}</p>{/if}
+      </div>
+    </section>
+  {/if}
+{/snippet}
+
 <div class="shell">
   <header class="flex items-center justify-between gap-4">
     <div class="brand flex items-center gap-2">
@@ -242,7 +274,27 @@
     {#if error}
       <div role="alert" class="notice danger">
         <CircleAlert size={18} />
-        <div class="min-w-0 flex-1"><strong>{text.error}</strong><pre>{error}</pre></div>
+        <div class="min-w-0 flex-1">
+          {#if typeof error === 'string'}
+            <strong>{text.error}</strong><pre>{error}</pre>
+          {:else}
+            <strong>{error.packages.length ? text.missing : text.pythonFailure}</strong>
+            {#if error.packages.length}
+              <ul class="pins">
+                {#each error.packages as pin}<li><code>{pin}</code></li>{/each}
+              </ul>
+            {/if}
+            <p class="mt-2">{text.pythonHelp}</p>
+            {#if info?.payloadReady && ((page === 'install' && runtime === 'existing') ||
+              (page === 'diagnostics' && chosen[0] && !chosen[0].bundled))}
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <button class="secondary" onclick={useBundled} disabled={!!job}>{text.fallback}</button>
+                <small>{text.fallbackHint}</small>
+              </div>
+            {/if}
+            <details><summary>{text.detail}</summary><pre>{error.detail}</pre></details>
+          {/if}
+        </div>
         <button aria-label={text.close} onclick={() => error = ''}><X size={18} /></button>
       </div>
     {/if}
@@ -272,7 +324,8 @@
             {@render agentRow(agent)}
           {/each}
         </div>
-        <p class="sub">{text.agentHint} {hasConflict ? text.lockedHint : ''}</p>
+        <p class="sub">{text.agentHint}</p>
+        {@render protectedHelp()}
       </fieldset>
       <fieldset>
         <legend>{text.runtime}</legend>
@@ -303,7 +356,6 @@
     {:else if !managed.length}
       <div class="empty">
         <Package size={32} />{text.noManaged}
-        {#if hasConflict}<p class="sub">{text.lockedHint}</p>{/if}
         <button class="secondary" onclick={() => navigate('install')} disabled={!!job}>{text.start}<ArrowRight size={16} /></button>
       </div>
     {:else}
@@ -327,6 +379,7 @@
         </div>
       {/if}
     {/if}
+    {#if page !== 'install'}{@render protectedHelp()}{/if}
   </main>
   <footer class="flex gap-4 items-center justify-between">
     <div class="min-w-0">

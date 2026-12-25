@@ -73,3 +73,17 @@ export async function diagnose(agent: string) {
 export function openLink(target: 'guide-en' | 'guide-th' | 'releases') {
   return invoke<void>('open_link', { target });
 }
+
+export interface PythonFailure {
+  kind: 'python';
+  packages: string[];
+  detail: string;
+}
+
+export function isPythonFailure(value: unknown): value is PythonFailure {
+  return typeof value === 'object' && value !== null &&
+    'kind' in value && value.kind === 'python' &&
+    'packages' in value && Array.isArray(value.packages) &&
+    value.packages.every(pin => typeof pin === 'string') &&
+    'detail' in value && typeof value.detail === 'string';
+}

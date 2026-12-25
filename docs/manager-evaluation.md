@@ -25,7 +25,17 @@ Use a clean snapshot per trial. Include both a ready machine and a machine missi
 | Windows x64 | NSIS EXE | Standard account, WebView2 installed or missing, long paths and files held open. |
 | Linux x64 | AppImage and deb | Test both formats separately, including missing desktop libraries and FUSE. Record OS package permissions. |
 
-For each format, run a clean install in Thai and English. Include Thai characters and spaces in paths, an existing project, a fresh project and a conflicting manual skill. Check Codex, Claude Code and Cursor separately where available. Record unavailable host/OS combinations as **unverified**. A successful build or a directory detection hint cannot establish agent support.
+For each format, run a clean install in Thai and English. Include Thai characters and spaces in paths, an existing project, a fresh project and a conflicting manual skill. Check Codex, Claude Code and Cursor separately where available. Record unavailable host/OS combinations as **unverified**. A successful build or a local configuration file cannot establish agent support.
+
+### Retest the 0.8.0-dev.2 preview
+
+Repeat these checks through the packaged app in both languages. Record the observed result separately for each target.
+
+| Scenario | Pass condition |
+| --- | --- |
+| Agent selection | Start with settings for one agent only. Install a skill for each of the other two, remove both, refresh and reopen. Empty skill folders never trigger detection. Only the configured agent has a hint. Installation starts with no targets selected. |
+| Missing dependencies | Choose a trusted, empty Python environment. The app names missing packages and explains the next step in the selected language. The previous installation still passes Diagnostics. Retry with Bundled Python and verify the external environment remains unchanged. |
+| Existing installation | Test a manual copy, a shared link and a modified managed copy. Each is protected. Check that guidance explains how to verify the existing setup in a fresh session. Exercise the optional switch on a disposable copy using the original installer. Confirm that shared targets and edits survive. |
 
 ## Protocol and release checks
 

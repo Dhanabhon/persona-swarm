@@ -200,3 +200,12 @@ summary { color: var(--green); }
 @media (prefers-reduced-motion: reduce) {
   .animate-spin { animation: none; }
 }
+
+.protected-help { background: var(--soft); color: #075544; font-size: 14px; margin-top: 12px; }
+.protected-help p { margin-top: 4px; }
+.protected-help details, .danger details { margin-top: 8px; }
+.commands, .pins { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 7px; }
+.commands span { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 13px; }
+.commands code, .pins code { margin: 0; padding: 2px 6px; background: white; border-radius: 4px; color: inherit; }
+.pins li { min-width: 0; }
+.danger .secondary { background: white; color: var(--green); border-color: var(--green); }

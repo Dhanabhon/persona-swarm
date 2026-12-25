@@ -12,7 +12,7 @@ npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 
 The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) normally uses `~/.agents/skills/persona-swarm/`. For [project-only or manual installation](../installation.md), use the installed path in the following commands, typically `.agents/skills/persona-swarm/` inside the project.
 
-[Persona Swarm Manager](../installation.md#optional-persona-swarm-manager) is an optional desktop installer in development for v0.8.0. There is no published Manager download yet. Keep using your current installation. If testing a development build, review the Codex destination and Python choice before confirming. A detected Codex folder alone cannot establish whether isolated workers are available.
+[Persona Swarm Manager](../installation.md#optional-persona-swarm-manager) is an optional desktop installer in development for v0.8.0. There is no published Manager download yet. Keep using your current installation. If testing a development build, select Codex and review its destination and Python choice before confirming. Check isolated workers in a live session even when Manager finds Codex settings.
 
 ## Check the installation
 

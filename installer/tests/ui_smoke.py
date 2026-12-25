@@ -8,7 +8,7 @@ DIST = Path(__file__).resolve().parents[1] / "dist"
 FIXTURE = """
 window.requests = [];
 window.snapshot = {
-  version: "0.8.0-dev.1", platform: "aarch64-apple-darwin", payloadReady: true,
+  version: "0.8.0-dev.2", platform: "aarch64-apple-darwin", payloadReady: true,
   runtimePath: "/Users/demo/Library/Application Support/Persona Swarm/runtimes",
   runtimeBytes: 95750000, skillBytes: 2400000,
   agents: [
@@ -27,6 +27,13 @@ window.__TAURI_INTERNALS__ = {
     if (name === "diagnose") return JSON.stringify({ok:true, python:"/example/python"});
     if (name === "status") return structuredClone(window.snapshot);
     if (!["install", "rollback", "uninstall"].includes(name)) throw Error(name);
+    if (name === "install" && args.python === window.incompletePython) {
+      throw {
+        kind: "python",
+        detail: 'Python checks failed: ["Install PyYAML==6.0.5 in the selected virtual environment."]',
+        packages: ["PyYAML==6.0.5", "jsonschema==4.26.0"]
+      };
+    }
     for (const agent of snapshot.agents.filter(agent => args.agents.includes(agent.id))) {
       agent.canRollback = name === "install" && agent.state === "managed";
       agent.state = name === "uninstall" ? "available" : "managed";
@@ -62,29 +69,70 @@ def smoke():
         page.add_init_script(FIXTURE)
         page.set_default_timeout(4000)
         page.goto("https://manager.test/index.html")
-        button = lambda name: page.get_by_role("button", name=name, exact=True)
-        expect(button("Review installation")).to_be_enabled()
-        expect(page.locator(".agent input").last).to_be_disabled()
+
+        def button(name):
+            return page.get_by_role("button", name=name, exact=True)
+
+        agents = page.locator(".agent input")
+        doctor = page.get_by_text("$persona-swarm doctor", exact=False).first
+        review = button("Review installation")
+        expect(agents).to_have_count(3)
+        expect(page.locator(".agent input:checked")).to_have_count(0)
+        expect(review).to_be_disabled()
+        expect(agents.last).to_be_disabled()
+        expect(doctor).to_be_visible()
         page.evaluate("document.fonts.ready")
         button("TH").click()
         page.set_viewport_size({"width": 840, "height": 640})
         expect(page.locator("html")).to_have_attribute("lang", "th")
+        expect(doctor).to_be_visible()
         assert page.evaluate(
             "document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth"
         )
         button("EN").click()
+        for view in ["Manage skills", "Diagnostics", "Installation"]:
+            button(view).click()
+            expect(doctor).to_be_visible()
+        agents.first.check()
+        expect(review).to_be_enabled()
+        button("Refresh").click()
+        expect(page.locator(".agent input:checked")).to_have_count(0)
+        expect(review).to_be_disabled()
+        agents.first.check()
+        agents.nth(1).check()
         page.get_by_text("Existing Python", exact=True).click()
         page.locator("input[type=text]").fill("python")
-        expect(button("Review installation")).to_be_disabled()
+        expect(review).to_be_disabled()
         path = "/Users/demo/โครงการ A/venv/bin/python"
         page.locator("input[type=text]").fill(path)
-        button("Review installation").click()
+        review.click()
         expect(page.locator("dialog[open]")).to_contain_text(path)
         expect(button("Install")).to_be_disabled()
         page.keyboard.press("Escape")
-        assert page.evaluate("requests.map(r => r.name)") == ["status"]
-        page.get_by_text("Bundled Python", exact=True).click()
-        button("Review installation").click()
+        assert page.evaluate("requests.every(r => r.name === 'status')")
+
+        # Failed external Python must allow a reviewed retry, never a silent install.
+        page.evaluate("path => { window.incompletePython = path }", path)
+        review.click()
+        page.locator("dialog[open] input[type=checkbox]").check()
+        button("Install").click()
+        alert = page.get_by_role("alert")
+        packages = alert.get_by_role("listitem")
+        for language, action in [("TH", "ใช้ Python ที่ให้มาด้วย"), ("EN", "Use bundled Python")]:
+            button(language).click()
+            expect(alert.get_by_role("button", name=action, exact=True)).to_be_visible()
+            expect(packages).to_have_text(["PyYAML==6.0.5", "jsonschema==4.26.0"])
+            expect(alert.locator("details")).to_contain_text("Python checks failed")
+            expect(alert.locator("details[open]")).to_have_count(0)
+        button("Use bundled Python").click()
+        expect(alert).to_have_count(0)
+        expect(page.get_by_role("radio", name="Bundled Python")).to_be_checked()
+        expect(agents.first).to_be_checked()
+        expect(agents.nth(1)).to_be_checked()
+        expect(agents.last).to_be_disabled()
+        assert page.evaluate("requests.filter(r => r.name === 'install').length") == 1
+        page.evaluate("delete window.incompletePython")
+        review.click()
         button("Install").click()
         expect(page.get_by_text("Installation complete.", exact=False)).to_be_visible()
         assert page.evaluate("requests.at(-1).args") == {
@@ -92,19 +140,21 @@ def smoke():
             "python": None,
         }
         button("Diagnostics").click()
+        expect(doctor).to_be_visible()
         button("Run diagnostics").click()
         expect(page.get_by_text("Local checks passed")).to_be_visible()
         button("Manage skills").click()
-        page.locator(".agent input").first.check()
+        expect(doctor).to_be_visible()
+        agents.first.check()
         expect(button("Restore")).to_be_disabled()
         button("Remove").click()
         button("Keep my installations").click()
         assert page.evaluate("requests.at(-1).name") == "diagnose"
         button("Installation").click()
-        page.locator(".agent input").first.check()
+        agents.first.check()
         page.get_by_text("Existing Python", exact=True).click()
         page.locator("input[type=text]").fill(path)
-        button("Review installation").click()
+        review.click()
         page.locator("dialog[open] input[type=checkbox]").check()
         button("Install").click()
         expect(page.get_by_text("Installation complete.", exact=False)).to_be_visible()
@@ -113,7 +163,7 @@ def smoke():
             ("Restore", "rollback", "Restore complete."),
             ("Remove", "uninstall", "Removal complete."),
         ]:
-            page.locator(".agent input").first.check()
+            agents.first.check()
             button(action).click()
             page.get_by_role("dialog").get_by_role("button", name=action, exact=True).click()
             expect(page.get_by_text(message, exact=False)).to_be_visible()
@@ -122,24 +172,30 @@ def smoke():
                 "args": {"agents": ["codex"]},
             }
         page.evaluate("snapshot.platform = 'x86_64-pc-windows-msvc'")
+        page.evaluate("snapshot.agents[1].state = 'modified'")
         button("Installation").click()
         button("Refresh").click()
+        expect(page.locator(".agent input:checked")).to_have_count(0)
+        expect(agents.nth(1)).to_be_disabled()
+        expect(agents.last).to_be_disabled()
+        expect(doctor).to_be_visible()
+        agents.first.check()
         page.get_by_text("Existing Python", exact=True).click()
         executable = page.locator("input[type=text]")
         executable.fill(path)
         expect(executable).to_have_attribute("aria-invalid", "true")
-        expect(button("Review installation")).to_be_disabled()
+        expect(review).to_be_disabled()
         windows_path = r"C:\Users\demo\โครงการ A\venv\Scripts\python.exe"
         executable.fill(windows_path)
-        expect(button("Review installation")).to_be_enabled()
-        button("Review installation").click()
+        expect(review).to_be_enabled()
+        review.click()
         expect(page.locator("dialog[open]")).to_contain_text(windows_path)
         page.keyboard.press("Escape")
         page.evaluate("snapshot.payloadReady = false")
         button("Refresh").click()
         expect(page.locator("[role=alert]")).to_be_visible()
-        page.locator(".agent input").first.check()
-        expect(button("Review installation")).to_be_disabled()
+        agents.first.check()
+        expect(review).to_be_disabled()
         assert not errors, errors
         browser.close()
 

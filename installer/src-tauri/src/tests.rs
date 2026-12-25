@@ -19,6 +19,47 @@ fn sandbox() -> Result<(TempDir, Manager<'static>)> {
 }
 
 #[test]
+fn agent_hints_require_host_files_and_are_independent_of_skill_ownership() -> Result<()> {
+    let (_tmp, app) = sandbox()?;
+    let home = &app.store.home;
+    for folder in [".codex", ".agents", ".claude", ".cursor"] {
+        fs::create_dir(home.join(folder))?;
+    }
+    let status = serde_json::to_value(app.status()?)?;
+    for agent in status["agents"].as_array().unwrap() {
+        assert_eq!(agent["detected"], false);
+        assert_eq!(agent["state"], "available");
+    }
+    for id in ["codex", "claude-code", "cursor"] {
+        let path = app.store.skill(id)?;
+        fs::create_dir_all(&path)?;
+        fs::write(path.join("SKILL.md"), "manual copy")?;
+    }
+    fs::create_dir(home.join(".cursor/cli-config.json"))?;
+    let status = serde_json::to_value(app.status()?)?;
+    for agent in status["agents"].as_array().unwrap() {
+        assert_eq!(agent["detected"], false);
+        assert_eq!(agent["state"], "conflict");
+    }
+
+    for (id, marker) in [
+        ("codex", ".codex/config.toml"),
+        ("claude-code", ".claude/settings.json"),
+        ("cursor", ".cursor/argv.json"),
+    ] {
+        let file = home.join(marker);
+        fs::write(&file, "{}")?;
+        let status = serde_json::to_value(app.status()?)?;
+        for agent in status["agents"].as_array().unwrap() {
+            assert_eq!(agent["detected"], agent["id"] == id);
+            assert_eq!(agent["state"], "conflict");
+        }
+        fs::remove_file(file)?;
+    }
+    Ok(())
+}
+
+#[test]
 fn reject_unknown_targets_and_unowned_files() -> Result<()> {
     let (_tmp, app) = sandbox()?;
     for ids in [
@@ -94,6 +135,9 @@ fn bundled_install_upgrade_rollback_and_last_reference_cleanup() -> Result<()> {
     let status = app.change(&agents, Action::Install(None))?;
     let json = serde_json::to_value(status)?;
     assert_eq!(json["agents"][0]["state"], "managed");
+    for agent in json["agents"].as_array().unwrap() {
+        assert_eq!(agent["detected"], false);
+    }
     let data = app.store.inventory()?;
     assert_eq!(data.runtimes.len(), 1);
     let python = &data.active["codex"].python;
@@ -107,7 +151,11 @@ fn bundled_install_upgrade_rollback_and_last_reference_cleanup() -> Result<()> {
     app.change(&agents[1..], Action::Uninstall)?;
     assert!(python.is_file());
     assert_eq!(app.store.inventory()?.active.len(), 1);
-    app.change(&agents[..1], Action::Uninstall)?;
+    let status = serde_json::to_value(app.change(&agents[..1], Action::Uninstall)?)?;
+    for agent in status["agents"].as_array().unwrap() {
+        assert_eq!(agent["state"], "available");
+        assert_eq!(agent["detected"], false);
+    }
     assert!(!python.exists());
     assert_eq!(fs::read_to_string(history.join("private"))?, "untouched");
     assert!(app.store.inventory()?.active.is_empty());
@@ -202,5 +250,47 @@ fn codex_discovery_across_projects() -> Result<()> {
         .status()?;
     assert!(result.success());
     app.change(&ids, Action::Uninstall)?;
+    Ok(())
+}
+
+#[cfg(has_payload)]
+#[test]
+fn missing_package_is_structured_and_keeps_the_last_good_copy() -> Result<()> {
+    let (_tmp, app) = sandbox()?;
+    let ids = ["codex".to_owned()];
+    app.change(&ids, Action::Install(None))?;
+    let before = app.store.inventory()?.active["codex"].python.clone();
+    let package = app.package.as_ref().unwrap();
+    let external = app.store.home.join("Incomplete Python");
+    unpack(package.python, &external, package.meta.python_bytes)?;
+    let python = external.join(&package.meta.python);
+    let site = if cfg!(windows) {
+        "Lib/site-packages"
+    } else {
+        "lib/python3.11/site-packages"
+    };
+    let missing = fs::read_dir(external.join(site))?
+        .filter_map(Result::ok)
+        .map(|item| item.path())
+        .find(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_lowercase()
+                .starts_with("pyyaml-")
+        })
+        .expect("expected the bundled PyYAML metadata");
+    fs::rename(&missing, external.join("held-out"))?;
+    let err = app
+        .change(&ids, Action::Install(Some(python)))
+        .err()
+        .expect("missing dependency");
+    let failure = super::command_error(err);
+    assert_eq!(failure["kind"], "python");
+    assert_eq!(failure["packages"], serde_json::json!(["PyYAML==6.0.5"]));
+    assert!(failure["detail"].as_str().unwrap().contains("PyYAML"));
+    assert_eq!(app.store.inventory()?.active["codex"].python, before);
+    assert!(!missing.exists());
+    app.diagnose("codex")?;
     Ok(())
 }

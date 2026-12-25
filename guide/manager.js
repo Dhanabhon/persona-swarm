@@ -5,9 +5,9 @@ function managerGuide(lang) {
       "Manager เป็นแอปสำหรับผู้ที่อยากติดตั้งสกิลโดยไม่ต้องพิมพ์คำสั่ง เลือกใช้ Python ที่มาพร้อมแอปหรือชุดที่เตรียมไว้เองได้",
       "Manager is an optional desktop installer. Choose the Python included with the app or use an environment you already maintain."
     )],
-    ["note", t("v0.8.0 อยู่ระหว่างพัฒนา", "v0.8.0 is in development"), t(
-      "ยังไม่มีตัวติดตั้ง Manager ให้ดาวน์โหลด ตอนนี้ติดตั้ง Persona Swarm ด้วย npx หรือเลือกวิธีอื่นด้านล่างได้ หากติดตั้งไว้แล้ว ใช้ชุดเดิมต่อได้เลย",
-      "There is no published Manager installer yet. To use Persona Swarm today, install with npx or use the manual route below. You can keep an existing setup."
+    ["note", t("v0.8.0-dev.2 อยู่ระหว่างพัฒนา", "v0.8.0-dev.2 is in development"), t(
+      "Manager รุ่นนี้ใช้สำหรับทดสอบ ยังไม่มีตัวติดตั้งรุ่นเผยแพร่ หากต้องการใช้ Persona Swarm ตอนนี้ ให้ติดตั้งด้วย npx หรือเลือกวิธีอื่นด้านล่าง",
+      "This Manager build is for testing. There is no public release yet. To use Persona Swarm today, install with npx or use the manual route below."
     )],
     ["link", t("ติดตั้งสกิลแบบ Global ด้วย npx", "Install the skill globally with npx"), "#install"],
     ["link", t("ติดตั้งในโปรเจกต์เดียว", "Install for one project"), "#install/3"],
@@ -19,8 +19,8 @@ function managerGuide(lang) {
     )],
     ["facts", [
       [t("สกิลที่ติดตั้งไว้แล้ว", "Existing skill"), t(
-        "ลองส่ง `$persona-swarm doctor` ในโปรเจกต์ก่อน หาก Python และแพ็กเกจพร้อมแล้ว ให้ใช้ชุดเดิมได้ ข้ามการติดตั้ง Manager ได้เลย",
-        "Try `$persona-swarm doctor` in your project first. Reuse a working environment. You can skip Manager."
+        "เปิดเซสชันใหม่ในโฟลเดอร์โปรเจกต์ ส่ง `$persona-swarm doctor` ใน Codex หรือ `/persona-swarm doctor` ใน Claude Code และ Cursor ถ้าพร้อมใช้งาน ให้ใช้ชุดเดิมต่อได้เลย",
+        "Open a fresh session in your project. Send `$persona-swarm doctor` in Codex or `/persona-swarm doctor` in Claude Code or Cursor. If the checks pass, keep your setup and skip Manager."
       )],
       [t("Python ที่ให้มาด้วย", "Bundled Python"), t(
         "ตัวเลือกเริ่มต้นใน Manager เก็บ Python และไลบรารีแยกไว้สำหรับบัญชีนี้ ใช้ร่วมกันหลายโปรเจกต์โดยคง Python ของระบบและ `PATH` ไว้ตามเดิม",
@@ -43,13 +43,19 @@ function managerGuide(lang) {
       ["Linux", "x64 · `.AppImage` / `.deb`"]
     ]],
     ["list", [
-      t("เปิดหน้า “ติดตั้ง” แล้วเลือก Agent ที่คุณใช้งาน สถานะ “ตรวจพบ” เป็นข้อมูลเบื้องต้นเท่านั้น คุณต้องมี Agent ที่พร้อมใช้งานอยู่แล้ว",
-        "Open Installation and select your agents. Detection is a hint. You still need a working AI agent."),
-      t("เลือก Python แล้วกด “ตรวจสอบก่อนติดตั้ง” ดูตำแหน่งไฟล์และขนาดก่อนยืนยัน หากพบสำเนาเดิมจากวิธีอื่นหรือไฟล์ที่แก้เอง ให้หยุดตรวจสอบก่อน",
-        "Choose Python and select Review installation. Check file locations and size before confirming. If a copy from another installer or edited files already exist, pause and inspect them."),
-      t("เมื่อติดตั้งแล้ว เปิดหน้า “ตรวจสอบระบบ” เลือก Agent และกด “เริ่มตรวจสอบ” จากนั้นเปิดเซสชันใหม่ในโฟลเดอร์ผลิตภัณฑ์",
-        "After installation, open Diagnostics, choose the agent and select Run diagnostics. Then open a new agent session in your product folder.")
+      t("เปิดหน้า “ติดตั้ง” แล้วเลือก Agent ที่ต้องการด้วยตนเอง Manager ไม่เลือกไว้ล่วงหน้า แม้ตรวจไม่พบการตั้งค่าในเครื่อง คุณยังเลือก Agent ที่ใช้งานอยู่ได้",
+        "Open Installation and select your agents. Manager leaves all boxes unchecked. Local settings provide a hint. You can select an agent even if Manager finds no settings."),
+      t("เลือก Python แล้วกด “ตรวจสอบก่อนติดตั้ง” ตรวจตำแหน่งไฟล์และขนาดก่อนยืนยัน",
+        "Choose Python and select Review installation. Check file locations and size before confirming."),
+      t("หาก Python ที่มีอยู่ขาดแพ็กเกจ ให้ดูรายการที่ขาดแล้วเลือก “Python ที่ให้มาด้วย” เพื่อลองใหม่ Manager จะไม่ติดตั้งแพ็กเกจเพิ่มใน Python ของคุณ",
+        "If your Python lacks packages, review the list and retry with Bundled Python. Manager leaves your own Python environment unchanged."),
+      t("หน้า “ตรวจสอบระบบ” ตรวจเฉพาะสำเนาที่ Manager ดูแล เลือก Agent แล้วกด “เริ่มตรวจสอบ” จากนั้นเปิดเซสชันใหม่ในโฟลเดอร์ผลิตภัณฑ์",
+        "Diagnostics checks only skills installed through Manager. Choose the agent and select Run diagnostics. Then open a new agent session in your product folder.")
     ]],
+    ["note", t("เลือก Agent ไม่ได้เพราะมีสำเนาเดิม", "Existing copy blocking selection?"), t(
+      "Manager ป้องกันการเขียนทับสำเนาเดิม ลิงก์ และไฟล์ที่แก้เอง หากต้องการเปลี่ยนจาก npx หรือการติดตั้งเอง ให้สำรองไฟล์และตรวจว่า Agent ใดใช้ไฟล์ร่วมกัน จากนั้นใช้วิธีเดิมนำออกเฉพาะสำเนาที่จะเปลี่ยน อย่าลบปลายทางของลิงก์ที่ใช้ร่วมกัน เมื่อพาธว่างแล้วให้กด “ตรวจอีกครั้ง” และเลือก Agent เอง",
+      "Manager protects existing copies, links and local edits. To switch from npx or a manual setup, back up your files and check which agents share them. Use the original installation method to remove only the copy you want to replace. Keep shared link targets intact. Once the path is free, select Refresh and choose your agent."
+    )],
     ["p", t(
       "Manager ติดตั้งสกิลแยกตาม Agent สำหรับบัญชีปัจจุบันเท่านั้น ตรวจว่าพาธตรงกับรายการด้านล่าง โดย `~` คือโฟลเดอร์หลักของบัญชีคุณ",
       "Manager installs a separate skill copy for each selected agent under your account. Check these paths before confirming. The `~` stands for your home folder."

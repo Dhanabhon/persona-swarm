@@ -89,7 +89,15 @@ def test_bilingual_guide_offline(tmp_path):
                     expect(heading).to_have_text("Persona Swarm Manager")
                     status = "อยู่ระหว่างพัฒนา" if lang == "th" else "in development"
                     expect(page.locator(".notice").first).to_contain_text(status)
-                    for term in ("v0.8.0", "macOS", "Windows", "Linux", "manager-runtime.json"):
+                    for term in (
+                        "v0.8.0-dev.2",
+                        "macOS",
+                        "Windows",
+                        "Linux",
+                        "manager-runtime.json",
+                        "$persona-swarm doctor",
+                        "ไม่เลือกไว้ล่วงหน้า" if lang == "th" else "unchecked",
+                    ):
                         expect(page.locator("article")).to_contain_text(term)
                     for agent in ("agents", "claude", "cursor"):
                         expect(page.locator("article")).to_contain_text(

@@ -5,13 +5,23 @@ mod payload;
 mod store;
 
 use manager::{Action, Manager, Status};
+use serde_json::{json, Value};
 use std::path::PathBuf;
+
+fn command_error(err: anyhow::Error) -> Value {
+    let detail = format!("{err:#}");
+    if let Some(manager::PythonCheck(packages)) = err.downcast_ref() {
+        json!({ "kind": "python", "packages": packages, "detail": detail })
+    } else {
+        Value::String(detail)
+    }
+}
 
 // No webview-supplied agent directories, shell commands or arbitrary URLs.
 // Blocking verification, filesystem and Python work runs outside the UI thread.
 async fn execute<T: Send + 'static>(
     op: impl FnOnce(Manager<'static>) -> anyhow::Result<T> + Send + 'static,
-) -> Result<T, String> {
+) -> Result<T, Value> {
     tauri::async_runtime::spawn_blocking(move || {
         let manager = Manager {
             store: store::Store::current()?,
@@ -21,31 +31,31 @@ async fn execute<T: Send + 'static>(
     })
     .await
     .map_err(|err| err.to_string())?
-    .map_err(|err| format!("{err:#}"))
+    .map_err(command_error)
 }
 
 #[tauri::command]
-async fn status() -> Result<Status, String> {
+async fn status() -> Result<Status, Value> {
     execute(|app| app.status()).await
 }
 
 #[tauri::command]
-async fn install(agents: Vec<String>, python: Option<PathBuf>) -> Result<Status, String> {
+async fn install(agents: Vec<String>, python: Option<PathBuf>) -> Result<Status, Value> {
     execute(move |app| app.change(&agents, Action::Install(python))).await
 }
 
 #[tauri::command]
-async fn uninstall(agents: Vec<String>) -> Result<Status, String> {
+async fn uninstall(agents: Vec<String>) -> Result<Status, Value> {
     execute(move |app| app.change(&agents, Action::Uninstall)).await
 }
 
 #[tauri::command]
-async fn rollback(agents: Vec<String>) -> Result<Status, String> {
+async fn rollback(agents: Vec<String>) -> Result<Status, Value> {
     execute(move |app| app.change(&agents, Action::Rollback)).await
 }
 
 #[tauri::command]
-async fn diagnose(agent: String) -> Result<String, String> {
+async fn diagnose(agent: String) -> Result<String, Value> {
     execute(move |app| app.diagnose(&agent)).await
 }
 

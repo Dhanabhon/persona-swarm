@@ -1,5 +1,5 @@
-use crate::payload::{fingerprint, unpack, Payload, TARGET, VERSION};
-use crate::store::{Changes, CopyInfo, Inventory, Store, AGENTS};
+use crate::payload::{fingerprint, is_link, unpack, Payload, TARGET, VERSION};
+use crate::store::{check_directory, Changes, CopyInfo, Inventory, Store, AGENTS};
 use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -46,6 +46,29 @@ pub struct Manager<'a> {
     pub package: Option<Payload<'a>>,
 }
 
+// A hint only. Manager creates the skill directories itself, so check metadata
+// for host-specific files without reading configuration or running an agent.
+fn has_agent_files(home: &Path, id: &str) -> bool {
+    let markers: &[&str] = match id {
+        "codex" => &[".codex/config.toml", ".codex/version.json"],
+        "claude-code" => &[".claude.json", ".claude/settings.json"],
+        "cursor" => &[
+            ".cursor/cli-config.json",
+            ".cursor/argv.json",
+            ".cursor/mcp.json",
+        ],
+        _ => return false,
+    };
+    markers.iter().any(|marker| {
+        let path = home.join(marker);
+        path.parent()
+            .is_some_and(|dir| check_directory(dir).is_ok())
+            && path
+                .symlink_metadata()
+                .is_ok_and(|meta| meta.is_file() && !is_link(&meta))
+    })
+}
+
 impl Manager<'_> {
     pub fn status(&self) -> Result<Status> {
         let data = self.store.inventory()?;
@@ -75,11 +98,7 @@ impl Manager<'_> {
                 id,
                 name,
                 path: self.store.home.join(dir).join("skills/persona-swarm"),
-                detected: self
-                    .store
-                    .home
-                    .join(if id == "codex" { ".codex" } else { dir })
-                    .is_dir(),
+                detected: has_agent_files(&self.store.home, id),
                 state,
                 version: current.map(|c| c.version.clone()),
                 python: current.map(|c| c.python.clone()),
@@ -278,7 +297,35 @@ impl Manager<'_> {
     }
 }
 
+// Carry package pins separately so the UI never needs to parse English diagnostic text.
+#[derive(Debug, Default)]
+pub(crate) struct PythonCheck(pub Vec<String>);
+
+impl std::fmt::Display for PythonCheck {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Python checks failed")
+    }
+}
+
 fn doctor(python: &Path, skill: &Path, id: &str) -> Result<String> {
+    let (success, value) = python_report(python, skill, id).context(PythonCheck::default())?;
+    if !success || value["ok"] != true {
+        // Read pins from this copy, including when restoring an older skill.
+        let pins = std::fs::read_to_string(skill.join("requirements.txt")).unwrap_or_default();
+        let packages = pins
+            .lines()
+            .filter_map(|pin| {
+                let (name, expected) = pin.split_once("==")?;
+                let actual = value["packages"].get(name)?;
+                (actual.as_str() != Some(expected)).then(|| pin.to_owned())
+            })
+            .collect();
+        return Err(anyhow::anyhow!("{}", value["issues"])).context(PythonCheck(packages));
+    }
+    Ok(serde_json::to_string_pretty(&value)?)
+}
+
+fn python_report(python: &Path, skill: &Path, id: &str) -> Result<(bool, serde_json::Value)> {
     let name = python
         .file_stem()
         .and_then(|s| s.to_str())
@@ -330,10 +377,5 @@ fn doctor(python: &Path, skill: &Path, id: &str) -> Result<String> {
     output.take(65536).read_to_string(&mut text)?;
     let value: serde_json::Value =
         serde_json::from_str(&text).context("Invalid Python diagnostic response")?;
-    ensure!(
-        code.success() && value["ok"] == true,
-        "Python checks failed: {}",
-        value["issues"]
-    );
-    Ok(serde_json::to_string_pretty(&value)?)
+    Ok((code.success(), value))
 }

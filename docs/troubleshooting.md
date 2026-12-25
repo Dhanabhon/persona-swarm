@@ -30,10 +30,12 @@ The [desktop installer](installation.md#optional-persona-swarm-manager) is in de
 
 | Symptom | What to check |
 |---|---|
-| Existing or modified copy | Inspect the path. Keep a working copy, or back up changes and use the original installation method to manage it. Avoid overwriting or deleting unknown files. |
-| Existing Python fails validation | Supply a trusted absolute path to Python 3.11+ with the pinned packages already installed. Omit shell quotes and flags. A complete development package also offers Bundled Python. |
+| Existing copy or link | In a fresh Codex session, send `$persona-swarm doctor`. Keep a working setup. To [switch to Manager](installation.md#optional-persona-swarm-manager), back up first and use the original installation method. Leave shared link targets intact. |
+| Modified copy | Back up your edits before investigating. Manager blocks replacement and removal. If you can safely restore the original files, select **Refresh** afterward. |
+| Existing Python fails validation | Use a trusted absolute path to Python 3.11+ without quotes or flags. Check the list of missing packages in your selected language. Retry with **Bundled Python** or prepare the [required versions](../skills/persona-swarm/requirements.txt) separately in your own environment. |
+| Diagnostics lists no skills | Diagnostics covers only unmodified installations managed by this app. Use the agent's doctor command for an existing npx or manual installation. |
 | Diagnostics passes but the agent fails | Open a fresh agent session. Compare doctor paths with the selected installation. A project copy or explicit interpreter may take precedence. Only trust `manager-runtime.json` from a known Manager installation under your account. |
-| Agent absent or detected incorrectly | Verify the actual agent installation and check its worker tools in a live session. Manager's local checks start no review. |
+| No agent selected | Choose each target yourself. Local configuration files provide hints. A missing hint does not block selection. Verify the agent and worker tools in a live session. |
 | Need to undo an installation | Review **Manage skills**. Restore requires a previous backup. Remove applies to unmodified managed installations and their backups. Preserve the project's `.persona-swarm/` directory. |
 
 Consult [the operator protocol](../skills/persona-swarm/references/orchestration.md) for return transport, retries and review. Never include personal data, full transcripts or secrets when reporting a problem.
