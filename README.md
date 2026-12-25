@@ -9,6 +9,8 @@ Persona Swarm uses AI persona simulation for UX testing and product validation. 
 
 In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day trial. A buyer might ask, "When will I be charged?" Someone who already uses the app might ask, "If I lose my phone, can I get my journal back?"
 
+**[English user guide](https://dhanabhon.github.io/persona-swarm/?lang=en) · [คู่มือภาษาไทย](https://dhanabhon.github.io/persona-swarm/?lang=th)**
+
 [View on skills.sh](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm) · [Install with npx](#install-with-npx) · [Example output](#example-output) · [Run a review](#first-evaluation)
 
 [Case studies](#case-studies) · [Roadmap to v1.0.0](ROADMAP.md) · [Proposed release criteria](ROADMAP.md#v100-readiness-criteria)

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="คู่มือ Persona Swarm ภาษาไทยและอังกฤษ • Install Persona Swarm, plan a review, interpret findings and retest changes.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Persona Swarm Docs</title>
+  <link rel="icon" href="robot.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="start.js"></script>
+  <script defer src="validation.js"></script>
+  <script defer src="reference.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">ข้ามไปยังเนื้อหา</a>
+  <header>
+    <div class="top">
+      <button type="button" id="menu" aria-controls="drawer" aria-haspopup="dialog"></button>
+      <a class="brand" href="#overview"><img src="robot.svg" alt="" width="38" height="38"><strong>Persona <span>Swarm</span></strong><span class="docs">Docs</span></a>
+      <button type="button" id="search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"></button>
+      <div class="tools">
+        <div class="languages" role="group" aria-label="Language / ภาษา">
+          <button type="button" data-lang="th" lang="th" aria-label="ภาษาไทย">TH</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <a class="github" href="https://github.com/Dhanabhon/persona-swarm" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.2c-3.23.71-3.9-1.36-3.9-1.36-.53-1.35-1.3-1.7-1.3-1.7-1.05-.73.09-.71.09-.71 1.16.08 1.78 1.19 1.78 1.19 1.03 1.78 2.71 1.27 3.37.97.1-.76.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.75 0-1.27.45-2.31 1.19-3.12-.12-.29-.51-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11 11 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.79.12 3.08a4.5 4.5 0 0 1 1.2 3.12c0 4.47-2.73 5.44-5.33 5.73.42.36.79 1.07.79 2.16v3.24c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside><nav></nav></aside>
+    <main tabindex="-1" id="content">
+      <noscript>
+        <p>เปิด JavaScript เพื่อใช้คู่มือสองภาษาและค้นหาคำสั่ง</p>
+        <p>Turn on JavaScript to use the bilingual guide and search, or <a href="https://github.com/Dhanabhon/persona-swarm/blob/main/docs/getting-started.md">read the setup guide on GitHub</a>.</p>
+      </noscript>
+    </main>
+  </div>
+  <dialog id="drawer">
+    <div class="drawer-top"><strong>Persona Swarm</strong><button type="button" data-close></button></div>
+  </dialog>
+  <dialog id="finder" aria-labelledby="finder-title">
+    <div class="search-row">
+      <label for="query" id="finder-title"></label>
+      <input id="query" type="search" autocomplete="off" spellcheck="false" autofocus>
+      <button type="button" data-close></button>
+    </div>
+    <div id="results"></div>
+  </dialog>
+  <div class="toast" role="status"></div>
+</body>
+</html>
