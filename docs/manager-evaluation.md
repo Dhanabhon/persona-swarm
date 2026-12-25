@@ -27,12 +27,16 @@ Use a clean snapshot per trial. Include both a ready machine and a machine missi
 
 For each format, run a clean install in Thai and English. Include Thai characters and spaces in paths, an existing project, a fresh project and a conflicting manual skill. Check Codex, Claude Code and Cursor separately where available. Record unavailable host/OS combinations as **unverified**. A successful build or a local configuration file cannot establish agent support.
 
-### Retest the 0.8.0-dev.3 preview
+### Retest the 0.8.0-dev.4 preview
 
-Repeat these checks through the packaged app in both languages. Record the observed result separately for each target. Keep the agent selection, dependency and existing installation checks from dev.2.
+Repeat these checks through the packaged app in both languages. Record the observed result separately for each target. Retain the earlier language, agent selection, dependency and installation checks.
 
 | Scenario | Pass condition |
 | --- | --- |
+| Bytecode and local edits | Copy the guide’s terminal commands in both languages. Check that managed files remain unchanged and Diagnostics, reinstall and removal work. Repeat with a recognized legacy cache in the skill or runtime. Verify that cache data is preserved separately. An unrelated file, invalid cache, source edit or link must remain protected. |
+| Shared interpreter | Install one agent with Bundled Python. For another agent try Existing Python via a path or link back to that runtime. Manager must refuse it. Select Bundled Python explicitly, then remove one agent at a time in either order. The remaining installation must still pass Diagnostics. Include an older aliased setup and verify that its interpreter survives while needed. |
+| Interpreter path | Choose an absolute path containing a `..` segment. Confirm rejection before any installation change. Retry with a valid external venv launcher. Confirm the selected launcher is retained. In a fresh session check the installed skill, interpreter and `manager.state` of `active`. |
+| Interrupted operation | In a disposable snapshot, interrupt installation, update, restore and removal at each move and inventory write. Reopen and check the resulting skill, runtime, backups, inventory and project bytes. Verify recovery is repeatable. With an unexpected destination or changed files, require safe refusal and preserved data. Distinguish simulated disk states from process termination or power loss. |
 | Immediate quit | Switch from EN to TH and quit immediately without adding a wait. On macOS use Command-Q. Confirm the process exits, then reopen the same build with the same account. TH must be active. Repeat from TH to EN. Record the requested and restored languages for each attempt. |
 | Rapid changes | Select TH → EN → TH quickly and quit immediately. Repeat with EN → TH → EN. Reopen after each sequence. The final selection must match both the interface and `language.json`. Check that project settings, report language and installation inventory stay unchanged. |
 | Earlier builds | With no native preference, open a profile with a valid dev.2 webview language. It should carry over. Choose the other language and relaunch. The saved native choice must take precedence over stale webview data. |
@@ -54,9 +58,15 @@ Repeat these checks through the packaged app in both languages. Record the obser
 | 7. Safety | Cancel the confirmation, then test changed files, links, invalid checksums, read-only folders, low disk, concurrent operations and an interrupted write. Preserve unowned bytes. Test a clean retry or documented recovery after interruption. |
 | 8. Lifecycle | Install one agent, add a second, update, check doctor, restore the previous copy and remove one agent at a time. Preserve shared runtimes until the last reference is gone. Preserve external interpreters, prior project data and unrelated skills. Test app removal separately. |
 | 9. Legacy paths | Repeat the CLI and manual installation checks and an existing project evaluation with Manager absent. Existing installations require no migration. |
-| 10. Real host | Follow the [native smoke test](../CONTRIBUTING.md#native-smoke-test) on a fictional product. Record discovery, isolation, actual worker count, completion and evidence. Never pass old answers to workers. A fixture or simulated IPC response cannot pass this check. |
+| 10. Real host | Use the [Manager-only setup below](#manager-only-host-check), then follow the worker and report checks in the [native smoke test](../CONTRIBUTING.md#native-smoke-test). Record discovery, isolation, actual worker count, completion and evidence. Never pass old answers to workers. A fixture or simulated IPC response cannot pass this check. |
 
 Record each attempt as pass, fail, blocked or unverified, with the step, reason and reproducible evidence. Require all applicable checks for a claimed target, zero unauthorized changes and zero parity differences. Review licenses, integrity, signing, macOS notarization and clean-device launch before public distribution. Do not infer success on one architecture from another.
+
+### Manager-only host check
+
+Install the skill once through Manager in a disposable account. For [Pocket Pages](../examples/mobile-app), copy only `A.md` and `B.md` into a fresh project root and `config.yaml`, `product.md` and `brand.md` into its ignored `.persona-swarm/` folder. Skip the demo’s `install.py --example` command because it adds a second, project-local skill. Keep operator notes and prior results away from workers.
+
+Start a fresh host session with no interpreter override. Verify that doctor identifies the expected account skill directory, selected Python and `manager.state` of `active`. Stop if the paths disagree. Run the two versions with three independent reviewers each (Buyer, Customer and Brand), using fresh contexts and matched profiles for B. Validate both results and compare reports. Record discovery separately from actual worker launches.
 
 ## Usability pilot
 

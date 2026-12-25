@@ -8,7 +8,7 @@ The skill tells your AI agent how to conduct a review. Your agent provides the m
 
 For [progressive disclosure](../skills/persona-swarm/references/progressive.md) in v0.7.2, use isolated workers that can receive multiple turns. Markdown and plain text need only the normal Python dependencies.
 
-Video evidence is optional. Timed text cues work with the normal Python dependencies. For clip processing, make trusted FFmpeg and FFprobe executables available on PATH and verify them with `python "$SKILL/scripts/swarm.py" doctor --project "$PROJECT" --video`. See the [capability table](../skills/persona-swarm/references/video.md).
+Video evidence is optional. Timed text cues work with the normal Python dependencies. For clip processing, make trusted FFmpeg and FFprobe executables available on PATH and verify them with `python -BEs -X utf8 "$SKILL/scripts/swarm.py" doctor --project "$PROJECT" --video`. See the [capability table](../skills/persona-swarm/references/video.md).
 
 ## 1. Choose a distribution
 
@@ -42,7 +42,7 @@ python install.py --project "/path/to/product" --runtime codex
 
 ### Optional Persona Swarm Manager
 
-**v0.8.0-dev.3 is a development preview.** There is no published Manager installer yet. The desktop app targets macOS on Apple Silicon and Intel (`.dmg`), Windows x64 (NSIS `.exe`) and Linux x64 (`.AppImage` and `.deb`). Use the existing methods above today.
+**v0.8.0-dev.4 is a development preview.** There is no published Manager installer yet. The desktop app targets macOS on Apple Silicon and Intel (`.dmg`), Windows x64 (NSIS `.exe`) and Linux x64 (`.AppImage` and `.deb`). Use the existing methods above today.
 
 **Already installed?** Open a fresh session in your product folder. Send `$persona-swarm doctor` in Codex or `/persona-swarm doctor` in Claude Code or Cursor. Keep a working setup. Manager protects existing copies, links and local edits. It does not migrate them automatically.
 
@@ -53,11 +53,11 @@ If you are testing a trusted development build, follow the [English](https://dha
 Choose **TH** or **EN** in Manager to set the interface language for your account. Manager saves this choice in `language.json` in its local data folder. Your projects keep their own report languages. If you see a warning that the choice applies only to this session, you can continue and select the language again next time.
 
 1. Select each agent explicitly. Manager checks for local configuration files as a hint and leaves the boxes unchecked. Targets are `~/.agents/skills/persona-swarm` for Codex, `~/.claude/skills/persona-swarm` for Claude Code and `~/.cursor/skills/persona-swarm` for Cursor.
-2. Choose **Bundled Python** to share an isolated copy of Python and its packages across projects, leaving system Python and `PATH` unchanged. Alternatively, **Existing Python** runs the executable you select to check compatibility. Use a trusted absolute path with the [required versions](../skills/persona-swarm/requirements.txt) already installed.
+2. Choose **Bundled Python** to share an isolated copy of Python and its packages across projects, leaving system Python and `PATH` unchanged. Alternatively, **Existing Python** runs the executable you select to check compatibility. Use a trusted absolute path with the [required versions](../skills/persona-swarm/requirements.txt) already installed. Use the launcher inside a virtual environment to keep that environment active. Omit `..`, quotes and arguments. If the path points to Manager’s runtime, including through a link, select **Bundled Python** instead.
 3. Review the paths and file sizes before confirming. If a dependency is missing, check the list and retry with **Bundled Python**. Manager never installs packages into your own Python.
 4. Run **Diagnostics** on the managed copy. Verify the active skill, Python and worker availability in a fresh agent session in your product folder.
 
-When invoking the skill, use the trusted interpreter you explicitly selected first, then a trusted project `.persona-swarm/.venv` if chosen. The next option is the interpreter recorded in `manager-runtime.json` in a trusted, Manager-installed copy under your account. Never follow an interpreter path from a project's copy of this file. Verify the active `skill` and `python` paths in doctor.
+When invoking the skill, use the trusted interpreter you explicitly selected first, then a trusted project `.persona-swarm/.venv` if chosen. The next option is the interpreter recorded in `manager-runtime.json` in a trusted, Manager-installed copy under your account. Never follow an interpreter path from a project's copy of this file. Verify the active `skill` and `python` paths in doctor. When testing the recorded interpreter, confirm `manager.state` is `active`. An explicit override can return `different_python`. If the record is `invalid`, [check the interpreter](troubleshooting.md#optional-manager-preview) before continuing.
 
 For a managed copy, the agent uses `-BEs -X utf8` with the selected Python on every invocation. Use the same flags if you run the CLI by hand. This avoids writing bytecode caches into the verified installation and ignores Python environment variables and user-site packages. Keep the local app data and skill on the same volume for upgrades and restore. See the [developer guide](../installer/README.md) and [test matrix](manager-evaluation.md).
 
@@ -71,18 +71,18 @@ Open a terminal in the product folder. The examples use the global Codex path. F
 
 ```sh
 SKILL="$HOME/.agents/skills/persona-swarm"
-python3.11 "$SKILL/scripts/setup_runtime.py" --project .
+python3.11 -BEs -X utf8 "$SKILL/scripts/setup_runtime.py" --project .
 source .persona-swarm/.venv/bin/activate
-python "$SKILL/scripts/doctor.py" --project .
+python -BEs -X utf8 "$SKILL/scripts/doctor.py" --project .
 ```
 
 ### Windows PowerShell
 
 ```powershell
 $Skill = "$HOME/.agents/skills/persona-swarm"
-py -3.11 "$Skill/scripts/setup_runtime.py" --project .
+py -3.11 -BEs -X utf8 "$Skill/scripts/setup_runtime.py" --project .
 .\.persona-swarm\.venv\Scripts\Activate.ps1
-python "$Skill/scripts/doctor.py" --project .
+python -BEs -X utf8 "$Skill/scripts/doctor.py" --project .
 ```
 
 If activation is unavailable, call `.persona-swarm/.venv/bin/python` or `.\.persona-swarm\.venv\Scripts\python.exe` directly. Keep that interpreter path for agent sessions opened from an IDE.
@@ -98,6 +98,8 @@ Open the project in the host and ask it to run Persona Swarm doctor. The host mu
 ## Updates and removal
 
 Use the method that installed the active copy. For the Manager preview, check GitHub Releases manually. Reinstalling a managed skill keeps one previous copy for **Restore**. Review **Remove** carefully. It removes selected unmodified managed copies, their backups and any unused managed runtime. Your own Python and project data stay in place.
+
+If an update stops midway, reopen Manager to check for pending recovery. Run **Diagnostics** before continuing. If Manager cannot restore files safely, preserve the skill, backups and [local Manager data](../installer/README.md) for inspection. Keep the inventory and recovery files together. See [troubleshooting](troubleshooting.md#optional-manager-preview).
 
 Use `npx skills update persona-swarm -g` for the global installation. For a CLI-managed project use `npx skills update persona-swarm --project`. Check the scope before removing the skill with `npx skills remove persona-swarm -g` (global) or `npx skills remove persona-swarm` (project). For a manual update, preserve the old directory separately and install a clean copy. Review any dependency changes inside your virtual environment, then run doctor again.
 

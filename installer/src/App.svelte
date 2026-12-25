@@ -22,6 +22,7 @@
   let { preference }: { preference: LanguagePreference } = $props();
   let language = $derived(preference.language);
   let languageWarning = $state(false);
+  let recoveryPaused = $state(false);
   let languageRevision = 0;
   let text = $derived(language === 'th' ? thai : english);
   let page = $state<View>('install');
@@ -49,9 +50,9 @@
   let hasExisting = $derived(protectedCopies.some(a => a.state === 'conflict'));
   let hasEdits = $derived(protectedCopies.some(a => a.state === 'modified'));
   let isWindows = $derived(info?.platform.toLowerCase().includes('windows'));
-  let absolute = $derived(isWindows ? /^[a-z]:[\\/]/i.test(executable.trim()) : executable.trim().startsWith('/'));
+  let validPath = $derived(!executable.trim().split(/[\\/]/).includes('..') && (isWindows ? /^[a-z]:[\\/]/i.test(executable.trim()) : executable.trim().startsWith('/')));
   let canInstall = $derived(ready && info?.payloadReady && chosen.every(usable) &&
-    (runtime === 'bundled' || absolute));
+    (runtime === 'bundled' || validPath));
   let fileSize = $derived(info ? formatBytes(info.skillBytes * chosen.length +
     (runtime === 'bundled' ? info.runtimeBytes : 0)) : '');
   let needsTrust = $derived(request === 'install' && runtime === 'existing');
@@ -85,7 +86,10 @@
   }
 
   function showError(reason: unknown) {
-    error = isPythonFailure(reason) ? reason : String(reason);
+    recoveryPaused = typeof reason === 'object' && reason !== null &&
+      'kind' in reason && reason.kind === 'recovery';
+    error = recoveryPaused && typeof reason === 'object' && reason && 'detail' in reason
+      ? String(reason.detail) : isPythonFailure(reason) ? reason : String(reason);
     content?.scrollTo(0, 0);
   }
 
@@ -282,6 +286,11 @@
         <RefreshCw size={16} class={job === 'status' ? 'animate-spin' : ''} />{text.rescan}
       </button>
     </div>
+    {#if info?.recovered}
+      <div class="notice positive" role="status" data-recovered>
+        <CircleCheck size={18} /><span>{text.recovered}</span>
+      </div>
+    {/if}
     {#if languageWarning}
       <div class="notice warning" data-language-warning role="alert">
         <CircleAlert size={18} /><span>{text.languageWarning}</span>
@@ -292,7 +301,7 @@
         <CircleAlert size={18} />
         <div class="min-w-0 flex-1">
           {#if typeof error === 'string'}
-            <strong>{text.error}</strong><pre>{error}</pre>
+            <strong>{recoveryPaused ? text.recoveryPaused : text.error}</strong><pre>{error}</pre>
           {:else}
             <strong>{error.packages.length ? text.missing : text.pythonFailure}</strong>
             {#if error.packages.length}
@@ -361,10 +370,10 @@
           <label class="path" {@attach reveal}>
             <span>{text.path}</span>
             <input type="text" autocomplete="off" spellcheck="false" bind:value={executable}
-              disabled={!!job} aria-invalid={!!executable && !absolute}
+              disabled={!!job} aria-invalid={!!executable && !validPath}
               placeholder={isWindows ? 'C:\\Python313\\python.exe' : '/path/to/.venv/bin/python'} />
           </label>
-          {#if executable && !absolute}<p class="sub invalid">{text.pathHint}</p>{/if}
+          {#if executable && !validPath}<p class="sub invalid">{text.pathHint}</p>{/if}
         {:else}
           <p class="sub flex items-start gap-2"><ShieldCheck size={17} />{text.bundledHint}</p>
         {/if}

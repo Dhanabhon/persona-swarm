@@ -1,5 +1,10 @@
-use crate::payload::{fingerprint, is_link, unpack, Payload, TARGET, VERSION};
-use crate::store::{check_directory, Changes, CopyInfo, Inventory, Store, AGENTS};
+mod python_path;
+
+use crate::payload::{
+    fingerprint, is_link, isolate_bytecode, matches_installation, unpack, Payload, TARGET, VERSION,
+};
+use crate::recovery::Changes;
+use crate::store::{check_directory, CopyInfo, Inventory, Store, AGENTS};
 use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,6 +31,7 @@ struct Agent {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
+    recovered: bool,
     version: &'static str,
     platform: &'static str,
     payload_ready: bool,
@@ -71,6 +77,16 @@ fn has_agent_files(home: &Path, id: &str) -> bool {
 
 impl Manager<'_> {
     pub fn status(&self) -> Result<Status> {
+        let guard = self
+            .store
+            .root
+            .is_dir()
+            .then(|| self.store.lock())
+            .transpose()?;
+        self.status_locked(guard.as_ref().is_some_and(|g| g.recovered))
+    }
+
+    fn status_locked(&self, recovered: bool) -> Result<Status> {
         let data = self.store.inventory()?;
         let mut agents = Vec::new();
         let mut runtime_ok = BTreeMap::new();
@@ -108,6 +124,7 @@ impl Manager<'_> {
         }
         let meta = self.package.as_ref().map(|p| &p.meta);
         Ok(Status {
+            recovered,
             version: VERSION,
             platform: TARGET,
             payload_ready: meta.is_some(),
@@ -126,16 +143,34 @@ impl Manager<'_> {
             "Select a managed installation"
         );
         let copy = &data.active[id];
-        self.check_runtime(&data, copy)?;
+        self.prepare_copy(&data, copy, &self.store.skill(id)?)?;
+        if copy.runtime.is_none() {
+            python_path::independent(&copy.python, &self.store, &data)
+                .context(PythonCheck::default())?;
+        }
         doctor(&copy.python, &self.store.skill(id)?, id)
     }
 
     fn check_runtime(&self, data: &Inventory, copy: &CopyInfo) -> Result<()> {
         if let Some(key) = &copy.runtime {
             ensure!(
-                fingerprint(&self.store.runtime(key)?)? == data.runtimes[key],
+                matches_installation(&self.store.runtime(key)?, &data.runtimes[key])?,
                 "Runtime was modified"
             );
+        }
+        Ok(())
+    }
+
+    // Status is read-only for bytecode. Before invoking Python or moving any
+    // managed copy, isolate caches under the lock and verify the exact bytes.
+    fn prepare_copy(&self, data: &Inventory, copy: &CopyInfo, path: &Path) -> Result<()> {
+        isolate_bytecode(path, &copy.hash, &self.store.root)?;
+        if let Some(key) = &copy.runtime {
+            isolate_bytecode(
+                &self.store.runtime(key)?,
+                &data.runtimes[key],
+                &self.store.root,
+            )?;
         }
         Ok(())
     }
@@ -147,7 +182,7 @@ impl Manager<'_> {
                 && ids.iter().collect::<BTreeSet<_>>().len() == ids.len(),
             "Choose one or more distinct agents"
         );
-        let _lock = self.store.lock()?;
+        let guard = self.store.lock()?;
         let mut data = self.store.inventory()?;
         for id in ids {
             let state = self
@@ -160,17 +195,17 @@ impl Manager<'_> {
             if matches!(action, Action::Rollback) {
                 ensure!(data.previous.contains_key(id), "No previous copy for {id}");
             }
-            for copy in [data.active.get(id), data.previous.get(id)]
-                .into_iter()
-                .flatten()
-            {
-                self.check_runtime(&data, copy)?;
+            if let Some(copy) = data.active.get(id) {
+                self.prepare_copy(&data, copy, &self.store.skill(id)?)?;
+            }
+            if let Some(copy) = data.previous.get(id) {
+                self.prepare_copy(&data, copy, &self.store.previous(id))?;
             }
         }
-        let mut changes = Changes::new(&self.store.root)?;
+        let mut changes = Changes::new(&self.store)?;
         let result = self.apply(ids, action, &mut data, &mut changes);
         changes.finish(result)?;
-        self.status()
+        self.status_locked(guard.recovered)
     }
 
     fn prepare_runtime(
@@ -183,7 +218,7 @@ impl Manager<'_> {
         let key = &meta.python_sha256;
         let installed = self.store.runtime(key)?;
         if let Some(hash) = data.runtimes.get(key) {
-            ensure!(&fingerprint(&installed)? == hash, "Runtime was modified");
+            isolate_bytecode(&installed, hash, &self.store.root)?;
         } else {
             let staged = changes.work("python");
             unpack(package.python, &staged, meta.python_bytes)?;
@@ -208,10 +243,7 @@ impl Manager<'_> {
                 .context("Installer payload is missing")?;
             package.validate()?;
             let (python, runtime) = if let Some(path) = selected {
-                ensure!(
-                    !path.starts_with(&self.store.root),
-                    "Choose an independently managed Python"
-                );
+                python_path::independent(path, &self.store, data).context(PythonCheck::default())?;
                 (path.clone(), None)
             } else {
                 let (path, key) = self.prepare_runtime(package, data, changes)?;
@@ -246,6 +278,10 @@ impl Manager<'_> {
             self.store.inspect(data, id)?;
             if matches!(action, Action::Rollback) {
                 let before = data.previous.remove(id).context("Backup missing")?;
+                if before.runtime.is_none() {
+                    python_path::independent(&before.python, &self.store, data)
+                        .context(PythonCheck::default())?;
+                }
                 doctor(&before.python, &previous, id)?;
                 let temporary = changes.work(id);
                 changes.relocate(&path, &temporary)?;
@@ -286,14 +322,14 @@ impl Manager<'_> {
                 continue;
             }
             let path = self.store.runtime(&key)?;
-            ensure!(
-                fingerprint(&path)? == data.runtimes[&key],
-                "Modified runtime preserved"
-            );
+            if python_path::referenced_by_alias(data, &path)? {
+                continue;
+            }
+            isolate_bytecode(&path, &data.runtimes[&key], &self.store.root)?;
             changes.relocate(&path, &changes.work(&format!("old-{key}")))?;
             data.runtimes.remove(&key);
         }
-        self.store.save(data)
+        changes.commit(data)
     }
 }
 
@@ -322,26 +358,19 @@ fn doctor(python: &Path, skill: &Path, id: &str) -> Result<String> {
             .collect();
         return Err(anyhow::anyhow!("{}", value["issues"])).context(PythonCheck(packages));
     }
+    // Staged copies and backups are outside the agent directories, so they
+    // report no account marker. An installed marker must agree with doctor.
+    if let Some(marker) = value.get("manager") {
+        ensure!(
+            marker["state"] == "active" && marker["agent"] == id,
+            "Python does not match the installed Manager record"
+        );
+    }
     Ok(serde_json::to_string_pretty(&value)?)
 }
 
 fn python_report(python: &Path, skill: &Path, id: &str) -> Result<(bool, serde_json::Value)> {
-    let name = python
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("")
-        .to_ascii_lowercase();
-    ensure!(
-        python.is_absolute() && python.is_file() && name.starts_with("python"),
-        "Choose an absolute path to a trusted Python executable"
-    );
-    #[cfg(windows)]
-    ensure!(
-        python
-            .extension()
-            .is_some_and(|s| s.eq_ignore_ascii_case("exe")),
-        "Select python.exe"
-    );
+    python_path::validate(python)?;
     let scratch = tempfile::tempdir()?;
     let mut output = tempfile::tempfile()?;
     let mut command = Command::new(python);

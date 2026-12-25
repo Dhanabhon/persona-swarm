@@ -3,6 +3,7 @@
 mod language;
 mod manager;
 mod payload;
+mod recovery;
 mod store;
 
 use language::{InitialLanguage, Language, Preferences};
@@ -12,6 +13,9 @@ use std::path::PathBuf;
 
 fn command_error(err: anyhow::Error) -> Value {
     let detail = format!("{err:#}");
+    if err.is::<recovery::RecoveryRequired>() {
+        return json!({"kind": "recovery", "detail": detail});
+    }
     if let Some(manager::PythonCheck(packages)) = err.downcast_ref() {
         json!({ "kind": "python", "packages": packages, "detail": detail })
     } else {

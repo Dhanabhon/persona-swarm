@@ -154,15 +154,15 @@ Use `$persona-swarm review-draft --run ID` after collection. This offline inspec
 | Does the cited observation support the claim? | [Inspect the statement and its source](skills/persona-swarm/references/consensus-analysis.md). Check flagged amounts, quotes and possible source swaps. Record decisions and leave uncertainty visible. |
 
 ```sh
-python "$CLI" review-draft --project "$PROJECT" --run "$RUN"
-python "$CLI" review-draft --project "$PROJECT" --run "$RUN" --preview-review < "$PROJECT/.persona-swarm/proposed.json"
+python -BEs -X utf8 "$CLI" review-draft --project "$PROJECT" --run "$RUN"
+python -BEs -X utf8 "$CLI" review-draft --project "$PROJECT" --run "$RUN" --preview-review < "$PROJECT/.persona-swarm/proposed.json"
 ```
 
 The second command previews a complete proposed review. Reviewers remain responsible for checking meaning. Only `finish` can finalize an open run. See the [configuration example](docs/configuration.md#signal-and-citation-review).
 
 ### Operator commands and migration
 
-The [prompt guide](#prompt-guide) covers evaluation modes. The Python interface uses `python "$SKILL/scripts/swarm.py" COMMAND --project PATH`. Use `COMMAND --help` for exact flags. The host alone can launch workers.
+The [prompt guide](#prompt-guide) covers evaluation modes. The Python interface uses `python -BEs -X utf8 "$SKILL/scripts/swarm.py" COMMAND --project PATH`. Use `COMMAND --help` for exact flags. The host alone can launch workers.
 
 | Purpose | Commands |
 | --- | --- |
@@ -254,16 +254,16 @@ npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 
 Open a fresh Codex session in your product folder and send **`$persona-swarm doctor`**. Python 3.11+ handles local validation, scoring and reports. The agent can run it for you. If the environment is ready, continue to [your first evaluation](#first-evaluation). Repeat the check when changing projects. A working environment can serve multiple projects.
 
-**Optional desktop installation · v0.8.0 development preview**
+**Optional desktop installation · v0.8.0-dev.4 preview**
 
-[Persona Swarm Manager](docs/installation.md#optional-persona-swarm-manager) offers an isolated Python or an existing trusted interpreter. It targets macOS, Windows and Linux. No public Manager download is available yet. See [development builds](installer/README.md) and [how we test installation](docs/manager-evaluation.md).
+[Persona Swarm Manager](docs/installation.md#optional-persona-swarm-manager) offers an isolated Python or an existing trusted interpreter. It targets macOS, Windows and Linux. No public Manager download is available yet. If testing Manager, use **Bundled Python** for the shared runtime. For manual commands against a managed skill, use the selected interpreter with `-BEs -X utf8` to prevent Python from writing bytecode into the installation. See [development builds](installer/README.md) and [how we test installation](docs/manager-evaluation.md).
 
 ### Optional project environment
 
 If you prefer an environment per product, run the following setup once in that product folder with Python 3.11 or newer. It creates `.persona-swarm/.venv` and installs the dependencies. Use the path printed by the installer if it differs from the example. See [installation options](docs/installation.md) for project-only installation and [other clients](#choose-your-client) for client-specific paths.
 
 ```sh
-python "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
+python -BEs -X utf8 "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
 ```
 
 Activate the environment, then run `doctor.py` to check the installation.
@@ -274,7 +274,7 @@ Activate the environment, then run `doctor.py` to check the installation.
 | PowerShell on Windows | `.\.persona-swarm\.venv\Scripts\Activate.ps1` |
 
 ```sh
-python "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --project .
+python -BEs -X utf8 "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --project .
 ```
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.

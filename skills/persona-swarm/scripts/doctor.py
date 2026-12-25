@@ -1,8 +1,13 @@
 """Diagnose a project without starting workers, installing packages or writing run data."""
 
+import sys
+
+# A direct CLI invocation must not add import caches to the managed skill.
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 import argparse
 import json
-import sys
 from importlib import metadata
 from pathlib import Path
 
@@ -115,6 +120,9 @@ def diagnose(
                 status = "needs_product" if "product.md" in missing else "configured"
         except (ImportError, ValueError, OSError, KeyError, TypeError) as error:
             issues.append(f"Check skill resources and project configuration. {error}")
+    manager = manager_runtime()
+    if manager and manager["state"] == "invalid":
+        issues.append("Invalid Manager runtime record. Check the installed copy in Manager.")
     if native == "unavailable":
         capacity = 0
     elif slots is not None and limit is not None:
@@ -123,7 +131,7 @@ def diagnose(
         capacity = None
     return {
         **({"video": capabilities(video_host)} if video or video_host else {}),
-        **({"manager": manager} if (manager := manager_runtime()) else {}),
+        **({"manager": manager} if manager else {}),
         "ok": not issues,
         "runtime": detect(runtime),
         "python": sys.executable,

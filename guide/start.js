@@ -76,11 +76,11 @@ function projectGuide(lang) {
       "For a separate environment, the existing setup uses Python 3.11 or newer with `pip` and `venv`. The script downloads packages into the project’s `.persona-swarm/.venv`. Repeat the doctor check afterward."
     )],
     ["setup", t("ตัวเลือกขั้นสูง · ตั้งค่าด้วย Terminal", "Advanced · Set up manually in a terminal"), [
-      ["macOS / Linux", `PS_SCRIPTS="${scripts}"\npython3.11 "$PS_SCRIPTS/setup_runtime.py" --project .\n.persona-swarm/.venv/bin/python "$PS_SCRIPTS/doctor.py" --project .`],
-      ["Windows PowerShell", `$PsScripts = "${scripts}"\npy -3.11 "$PsScripts/setup_runtime.py" --project .\n.\\.persona-swarm\\.venv\\Scripts\\python.exe "$PsScripts/doctor.py" --project .`]
+      ["macOS / Linux", `PS_SCRIPTS="${scripts}"\npython3.11 -BEs -X utf8 "$PS_SCRIPTS/setup_runtime.py" --project .\n.persona-swarm/.venv/bin/python -BEs -X utf8 "$PS_SCRIPTS/doctor.py" --project .`],
+      ["Windows PowerShell", `$PsScripts = "${scripts}"\npy -3.11 -BEs -X utf8 "$PsScripts/setup_runtime.py" --project .\n.\\.persona-swarm\\.venv\\Scripts\\python.exe -BEs -X utf8 "$PsScripts/doctor.py" --project .`]
     ], t(
-      "เลือกชุดคำสั่งตามระบบ รันในโฟลเดอร์หลักของโปรเจกต์ (`--project .`) ระบุพาธสกิลและเวอร์ชัน Python ที่ติดตั้ง หากมี `.persona-swarm/.venv` ที่พร้อมใช้แล้ว ให้ข้ามบรรทัด `setup_runtime.py`",
-      "Choose your system and run these commands from the product folder (`--project .`). Adjust your Python version and skill path. With a working `.persona-swarm/.venv`, skip the `setup_runtime.py` line."
+      "เลือกชุดคำสั่งตามระบบ รันในโฟลเดอร์หลักของโปรเจกต์ (`--project .`) ระบุพาธสกิลและเวอร์ชัน Python ที่ติดตั้ง หากมี `.persona-swarm/.venv` ที่พร้อมใช้แล้ว ให้ข้ามบรรทัด `setup_runtime.py` คง `-BEs -X utf8` ไว้เพื่อป้องกันการเขียนแคชในโฟลเดอร์สกิล",
+      "Choose your system and run these commands from the product folder (`--project .`). Adjust your Python version and skill path. With a working `.persona-swarm/.venv`, skip the `setup_runtime.py` line. Keep `-BEs -X utf8` to avoid writing caches into the skill folder."
     )],
     ["h2", t("ตั้งโจทย์ใน Codex", "Define the task in Codex")],
     ["p", t(

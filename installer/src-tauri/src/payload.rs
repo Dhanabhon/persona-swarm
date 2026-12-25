@@ -4,8 +4,11 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::fs::{self, File};
 use std::io::{self, Cursor, Read};
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 use walkdir::WalkDir;
+
+mod cache;
+pub use cache::{isolate_bytecode, matches_installation};
 
 fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write;
@@ -133,11 +136,16 @@ pub fn is_link(meta: &fs::Metadata) -> bool {
 
 // Cover names, byte lengths, empty folders and contents including the marker.
 pub fn fingerprint(root: &Path) -> Result<String> {
+    hash_tree(root, None)
+}
+
+fn hash_tree(root: &Path, mut caches: Option<&mut Vec<PathBuf>>) -> Result<String> {
     let mut digest = Sha256::new();
-    for entry in WalkDir::new(root)
+    let mut tree = WalkDir::new(root)
         .follow_root_links(false)
         .sort_by_file_name()
-    {
+        .into_iter();
+    while let Some(entry) = tree.next() {
         let entry = entry?;
         let path = entry.path();
         let meta = fs::symlink_metadata(path)?;
@@ -146,6 +154,17 @@ pub fn fingerprint(root: &Path) -> Result<String> {
             "Unsupported file or link at {}",
             path.display()
         );
+        if let Some(ref mut candidates) = caches {
+            if entry.depth() > 0
+                && meta.is_dir()
+                && entry.file_name() == "__pycache__"
+                && cache::generated(path)?
+            {
+                candidates.push(path.to_owned());
+                tree.skip_current_dir();
+                continue;
+            }
+        }
         let name = path
             .strip_prefix(root)?
             .to_str()

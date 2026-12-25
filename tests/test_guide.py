@@ -6,6 +6,25 @@ from conftest import REPO
 from playwright.sync_api import Error, expect, sync_playwright
 
 
+def test_account_commands_disable_bytecode():
+    for path in (
+        "README.md",
+        "docs/installation.md",
+        "docs/platforms/codex.md",
+        "docs/troubleshooting.md",
+    ):
+        lines = (REPO / path).read_text(encoding="utf8").splitlines()
+        commands = [
+            line
+            for line in lines
+            if line.startswith(("python ", "python3.11 ", "py -3.11 "))
+            and ('"$HOME/' in line or '"$SKILL/' in line or '"$CLI"' in line or '"$Skill/' in line)
+        ]
+        assert commands, path
+        for line in commands:
+            assert ' -BEs -X utf8 "' in line, (path, line)
+
+
 def test_bilingual_guide_offline(tmp_path):
     runpy.run_path(str(REPO / "tools/build_guide.py"))["build"](tmp_path)
     index = (tmp_path / "index.html").as_uri()
@@ -90,10 +109,17 @@ def test_bilingual_guide_offline(tmp_path):
                     status = "อยู่ระหว่างพัฒนา" if lang == "th" else "in development"
                     expect(page.locator(".notice").first).to_contain_text(status)
                     for term in (
-                        "v0.8.0-dev.3",
+                        "v0.8.0-dev.4",
                         "macOS",
                         "Windows",
                         "Linux",
+                        "manager.state",
+                        "bytecode-backups",
+                        "-BEs -X utf8",
+                        "pending.json",
+                        "inventory.json",
+                        "หากแอปปิดกลางคัน" if lang == "th" else "If an update was interrupted",
+                        "พาธหรือลิงก์" if lang == "th" else "path or link",
                         "manager-runtime.json",
                         "$persona-swarm doctor",
                         "ไม่เลือกไว้ล่วงหน้า" if lang == "th" else "unchecked",
@@ -136,6 +162,23 @@ def test_bilingual_guide_offline(tmp_path):
                     assert not any(
                         "skills add" in prompt or "install.py" in prompt for prompt in code
                     )
+                if route == "#help":
+                    expect(page.locator('h2[id="help/6"]')).to_contain_text("Manager")
+                    for term in ("pending.json", "inventory.json", "install-*", "previous"):
+                        expect(page.locator("article")).to_contain_text(term)
+                if route in ("#project", "#help"):
+                    lines = [
+                        line
+                        for snippet in code
+                        for line in snippet.splitlines()
+                        if any(
+                            script in line
+                            for script in ("setup_runtime.py", "doctor.py", "swarm.py")
+                        )
+                    ]
+                    assert len(lines) == {"#project": 4, "#help": 2}[route]
+                    for line in lines:
+                        assert " -BEs -X utf8 " in line, (lang, route, line)
                 if route == "#cases":
                     expect(page.locator(".picker a")).to_have_count(6)
                     expect(page.locator("dl")).to_have_count(6)

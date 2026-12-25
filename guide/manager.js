@@ -5,7 +5,7 @@ function managerGuide(lang) {
       "Manager เป็นแอปสำหรับผู้ที่อยากติดตั้งสกิลโดยไม่ต้องพิมพ์คำสั่ง เลือกใช้ Python ที่มาพร้อมแอปหรือชุดที่เตรียมไว้เองได้",
       "Manager is an optional desktop installer. Choose the Python included with the app or use an environment you already maintain."
     )],
-    ["note", t("v0.8.0-dev.3 อยู่ระหว่างพัฒนา", "v0.8.0-dev.3 is in development"), t(
+    ["note", t("v0.8.0-dev.4 อยู่ระหว่างพัฒนา", "v0.8.0-dev.4 is in development"), t(
       "Manager รุ่นนี้ใช้สำหรับทดสอบ ยังไม่มีตัวติดตั้งรุ่นเผยแพร่ หากต้องการใช้ Persona Swarm ตอนนี้ ให้ติดตั้งด้วย npx หรือเลือกวิธีอื่นด้านล่าง",
       "This Manager build is for testing. There is no public release yet. To use Persona Swarm today, install with npx or use the manual route below."
     )],
@@ -27,10 +27,14 @@ function managerGuide(lang) {
         "Manager’s default keeps Python and its libraries separate for your account. Projects can share this copy while system Python and `PATH` stay as they are."
       )],
       [t("Python ที่มีอยู่", "Existing Python"), t(
-        "เลือกเฉพาะ Python 3.11 ขึ้นไปที่คุณเชื่อถือและมีแพ็กเกจตรงรุ่นแล้ว Manager จะเรียกใช้ไฟล์นั้นเพื่อตรวจความเข้ากันได้ ระบุพาธเต็มของไฟล์โดยไม่ใส่เครื่องหมายคำพูดหรือตัวเลือกคำสั่ง",
-        "Choose a trusted Python 3.11 or newer with the required package versions already installed. Manager will run that executable to check compatibility. Enter its full path without quotes or arguments."
+        "เลือกเฉพาะ Python 3.11 ขึ้นไปที่คุณเชื่อถือและมีแพ็กเกจตรงรุ่นแล้ว Manager จะเรียกใช้ไฟล์นั้นเพื่อตรวจความเข้ากันได้ ระบุพาธเต็มของไฟล์โดยไม่ใส่ `..` เครื่องหมายคำพูด หรือตัวเลือกคำสั่ง",
+        "Choose a trusted Python 3.11 or newer with the required package versions already installed. Manager will run that executable to check compatibility. Enter its full path without `..`, quotes or arguments."
       )]
     ]],
+    ["p", t(
+      "ถ้าใช้สภาพแวดล้อมเสมือน ให้เลือกไฟล์ Python ในโฟลเดอร์ `bin` หรือ `Scripts` ของชุดนั้น หากพาธหรือลิงก์ชี้ไปยัง Python ที่ Manager ดูแล ให้เลือก “Python ที่ให้มาด้วย” เพื่อให้ Manager รู้ว่ายังมี Agent ใดใช้งานอยู่",
+      "For a virtual environment, choose the Python launcher in its `bin` or `Scripts` folder. If a path or link points to Manager’s own Python, choose Bundled Python so Manager can track which agents still need it."
+    )],
     ["link", t("ให้ Codex ตรวจความพร้อม หรือเตรียมสภาพแวดล้อมแยกเอง", "Check readiness in Codex or set up your own environment"), "#project/1"],
     ["h2", t("สำหรับผู้ทดสอบ Manager", "Testing a development build")],
     ["p", t(
@@ -76,8 +80,16 @@ function managerGuide(lang) {
       "Check the `skill` and `python` paths, especially if several copies exist. Use the interpreter you explicitly selected first, then a trusted project `.persona-swarm/.venv` if chosen. The next option is the path in `manager-runtime.json` from a trusted Manager installation under your account. Never run Python from a path supplied by a project's copy of this file."
     )],
     ["p", t(
+      "หากต้องการใช้ Python ที่เลือกไว้ใน Manager ให้ดูว่า `manager.state` เป็น `active` หากพบ `invalid` ให้ตรวจพาธและเลือก Python ใหม่ผ่าน Manager หากตั้งใจเลือก Python ชุดอื่น ผลอาจแสดง `different_python`",
+      "When using the Python you selected in Manager, look for `active` in `manager.state`. If it says `invalid`, check the path and reselect Python in Manager. An intentional override can show `different_python`."
+    )],
+    ["p", t(
       "การตรวจในเครื่องไม่เรียก AI และยังยืนยันไม่ได้ว่า Agent เปิดผู้ประเมินแยกกันได้ ให้ตรวจอีกครั้งในเซสชันจริงก่อนเริ่มประเมิน",
       "The local check starts no AI review. Confirm independent worker availability in the active agent session before evaluating."
+    )],
+    ["note", t("หากใช้ Terminal", "If you use a terminal"), t(
+      "ใช้ `-BEs -X utf8` หลังชื่อไฟล์ Python ทุกครั้งที่เรียกสคริปต์ในสกิลที่ Manager ดูแล เพื่อป้องกันการเขียนไฟล์แคช เมื่อพบแคชเดิมที่ตรวจสอบได้ Manager จะแยกเก็บไว้ใน `bytecode-backups` ก่อนตรวจระบบหรือย้ายสำเนา หากยังพบว่าไฟล์เปลี่ยน ให้สำรองและตรวจสิ่งที่แก้ไว้ก่อน",
+      "Keep `-BEs -X utf8` after the Python executable when running scripts in a managed copy. The flags prevent bytecode writes. Manager sets aside recognized old caches in `bytecode-backups` before diagnostics or file moves. If the skill still appears modified, back up and inspect your edits."
     )],
     ["note", t("ข้อมูลที่ใช้ประเมิน", "Your study data"), t(
       "เก็บโจทย์ หลักฐาน และผลประเมินใน `.persona-swarm/` ของแต่ละโปรเจกต์ ตรวจว่า Git ละเว้นข้อมูลเหล่านี้ ลบข้อมูลส่วนตัวและความลับก่อนส่งให้ AI การใช้ข้อมูลระหว่างประเมินขึ้นอยู่กับผู้ให้บริการ Agent ของคุณ",
@@ -90,6 +102,11 @@ function managerGuide(lang) {
       "กด “ดูรุ่นที่เผยแพร่” เพื่อดู GitHub Releases ด้วยตนเอง Manager ไม่ตรวจออนไลน์อัตโนมัติ การติดตั้งสกิลซ้ำผ่าน Manager จะเก็บสำเนาก่อนหน้าไว้หนึ่งรุ่น หากต้องการคืนค่า ให้เปิดหน้า “จัดการสกิล” แล้วเลือก “ย้อนกลับ” เมื่อมีสำเนาสำรอง",
       "Choose View releases to open GitHub Releases manually. Manager does not check online automatically. Reinstalling a managed skill keeps one previous copy. In Manage skills, select Restore when a backup is available."
     )],
+    ["note", t("หากแอปปิดกลางคัน", "If an update was interrupted"), t(
+      "เปิด Manager อีกครั้งเพื่อให้แอปตรวจและกู้คืนรายการที่ค้างอยู่ แล้วตรวจสอบระบบก่อนใช้งาน หากแอปไม่สามารถยืนยันได้ว่าไฟล์ใดปลอดภัย ให้หยุดและเก็บทั้งโฟลเดอร์สกิลและข้อมูลของ Manager ไว้ ตรวจสำเนาสำรองก่อนลองใหม่ เก็บ `pending.json`, `inventory.json` และไฟล์ที่ใช้กู้คืนไว้ให้ครบ",
+      "Reopen Manager so it can check and recover the pending operation. Run Diagnostics before continuing. If Manager cannot determine which files are safe to restore, stop and preserve both the skill folder and Manager’s data folder. Check backups before retrying. Keep `pending.json`, `inventory.json` and all recovery files intact."
+    )],
+    ["link", t("ตำแหน่งข้อมูล Manager และวิธีกู้คืน", "Find Manager data and recovery steps"), "#help/6"],
     ["p", t(
       "“ถอนการติดตั้ง” จะลบเฉพาะสำเนาที่เลือกซึ่ง Manager ดูแลและยังไม่ถูกแก้ไข รวมถึงสำเนาสำรองและ Python ของ Manager ที่ไม่มีการใช้งานแล้ว โดยเก็บ Python ของคุณและโฟลเดอร์ `.persona-swarm/` ของโปรเจกต์ไว้ ตรวจรายการก่อนยืนยัน หากติดตั้งสกิลผ่าน npx หรือคัดลอกเอง ให้จัดการด้วยวิธีเดิม",
       "Review the list before confirming Remove. This deletes the selected unmodified managed copies, their backups and any unused managed runtime. Your own Python and each project’s `.persona-swarm/` directory stay in place. For npx or manual installations, use the original installation method."

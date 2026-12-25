@@ -6,7 +6,7 @@ use std::fs;
 use std::io::{Cursor, Write};
 use tempfile::{tempdir, TempDir};
 
-fn sandbox() -> Result<(TempDir, Manager<'static>)> {
+pub(crate) fn sandbox() -> Result<(TempDir, Manager<'static>)> {
     let temp = tempdir()?;
     let home = temp.path().join("ทดสอบ Manager's home");
     fs::create_dir(&home)?;
@@ -113,7 +113,11 @@ fn undo_moves_when_commit_fails() -> Result<()> {
     let tmp = tempdir()?;
     let before = tmp.path().join("before");
     fs::create_dir(&before)?;
-    let mut moves = crate::store::Changes::new(tmp.path())?;
+    let store = Store {
+        home: tmp.path().into(),
+        root: tmp.path().into(),
+    };
+    let mut moves = crate::recovery::Changes::new(&store)?;
     moves.relocate(&before, &moves.work("archived"))?;
     assert!(moves.finish(Err(anyhow::anyhow!("write failed"))).is_err());
     assert!(before.is_dir());

@@ -1,9 +1,14 @@
 """Create a new project-local Python environment for the installed skill."""
 
+import sys
+
+# A direct CLI invocation must not add import caches to the managed skill.
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 import argparse
 import os
 import subprocess
-import sys
 import venv
 from pathlib import Path
 

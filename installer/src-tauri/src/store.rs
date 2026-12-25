@@ -1,13 +1,14 @@
 //! All destinations derive from fixed agent IDs. The private inventory, never a
 //! marker in a product folder, identifies copies owned by this application.
-use crate::payload::{fingerprint, is_link};
-use anyhow::{bail, ensure, Context, Result};
+use crate::payload::{is_link, matches_installation};
+use crate::recovery::{recover, RecoveryRequired};
+use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use tempfile::{NamedTempFile, TempDir};
+use tempfile::NamedTempFile;
 
 pub const AGENTS: [(&str, &str, &str); 3] = [
     ("codex", "Codex", ".agents"),
@@ -15,7 +16,7 @@ pub const AGENTS: [(&str, &str, &str); 3] = [
     ("cursor", "Cursor", ".cursor"),
 ];
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Eq, PartialEq, Serialize, Deserialize)]
 pub struct CopyInfo {
     pub version: String,
     pub python: PathBuf,
@@ -23,7 +24,7 @@ pub struct CopyInfo {
     pub hash: String,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Inventory {
     pub active: BTreeMap<String, CopyInfo>,
@@ -59,6 +60,11 @@ pub fn check_directory(path: &Path) -> Result<()> {
         path.display()
     );
     Ok(())
+}
+
+pub struct Guard {
+    _file: File,
+    pub recovered: bool,
 }
 
 impl Store {
@@ -97,7 +103,7 @@ impl Store {
         Ok(self.root.join("runtimes").join(key))
     }
 
-    pub fn lock(&self) -> Result<File> {
+    pub fn lock(&self) -> Result<Guard> {
         check_directory(&self.root)?;
         fs::create_dir_all(&self.root)?;
         let path = self.root.join("manager.lock");
@@ -109,7 +115,10 @@ impl Store {
             .open(path)?;
         lock.try_lock()
             .context("Another instance is updating Persona Swarm")?;
-        Ok(lock)
+        Ok(Guard {
+            _file: lock,
+            recovered: recover(self).context(RecoveryRequired)?,
+        })
     }
 
     pub fn inventory(&self) -> Result<Inventory> {
@@ -160,80 +169,17 @@ impl Store {
             return Ok("available");
         };
         ensure!(
-            fingerprint(&path)? == info.hash,
+            matches_installation(&path, &info.hash)?,
             "Changed installation preserved"
         );
         if let Some(prev) = data.previous.get(id) {
             ensure!(
-                fingerprint(&backup)? == prev.hash,
+                matches_installation(&backup, &prev.hash)?,
                 "Changed previous installation preserved"
             );
         } else {
             ensure!(!exists(&backup)?, "Existing backup preserved");
         }
         Ok("managed")
-    }
-}
-
-// Swap only verified directories. On any failed move or inventory write, reverse
-// successful moves. Preserve the staging directory if restoring a move fails.
-pub struct Changes {
-    pub staging: Option<TempDir>,
-    undo: Vec<(PathBuf, PathBuf)>,
-}
-
-impl Changes {
-    pub fn new(root: &Path) -> Result<Self> {
-        Ok(Self {
-            staging: Some(
-                tempfile::Builder::new()
-                    .prefix("install-")
-                    .tempdir_in(root)?,
-            ),
-            undo: Vec::new(),
-        })
-    }
-
-    pub fn work(&self, leaf: &str) -> PathBuf {
-        self.staging.as_ref().unwrap().path().join(leaf)
-    }
-
-    pub fn relocate(&mut self, from: &Path, to: &Path) -> Result<()> {
-        ensure!(
-            exists(from)? && !exists(to)?,
-            "Unable to swap {} and {}",
-            from.display(),
-            to.display()
-        );
-        fs::create_dir_all(to.parent().context("Invalid destination")?)?;
-        if let Err(err) = fs::rename(from, to) {
-            if err.kind() == ErrorKind::CrossesDevices {
-                bail!("Manager needs the skill and local app data on the same volume. Use the manual installation for separate volumes.");
-            }
-            return Err(err).with_context(|| {
-                format!(
-                    "Cannot move {} to {}. Check permissions and close active sessions",
-                    from.display(),
-                    to.display()
-                )
-            });
-        }
-        self.undo.push((to.to_owned(), from.to_owned()));
-        Ok(())
-    }
-
-    pub fn finish(mut self, result: Result<()>) -> Result<()> {
-        if result.is_err() {
-            for (from, to) in self.undo.iter().rev() {
-                if !matches!(exists(to), Ok(false)) || fs::rename(from, to).is_err() {
-                    let path = self.staging.take().unwrap().keep();
-                    bail!(
-                        "Restore incomplete. Recovery files preserved at {}",
-                        path.display()
-                    );
-                }
-            }
-        }
-        result
     }
 }

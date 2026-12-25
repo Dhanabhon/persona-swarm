@@ -129,11 +129,27 @@ def test_managed_diagnostic_is_account_scoped(tmp_path, folder, agent):
     assert manager_runtime(skill, tmp_path.parent) is None
     marker.write_text(json.dumps({**record, "python": str(tmp_path / "other python")}))
     assert manager_runtime(skill, tmp_path)["state"] == "different_python"
-    for invalid in ({"agent": "unknown"}, {"python": "python"}, {"bundled": "true"}):
+    for invalid in (
+        {"agent": "unknown"},
+        {"python": "python"},
+        {"python": str(tmp_path / "bin" / ".." / "python")},
+        {"bundled": "true"},
+    ):
         marker.write_text(json.dumps({**record, **invalid}))
         assert manager_runtime(skill, tmp_path) == {"state": "invalid"}
     marker.write_text("not JSON")
     assert manager_runtime(skill, tmp_path) == {"state": "invalid"}
+
+
+def test_invalid_manager_record_cannot_pass_doctor(project, monkeypatch):
+    monkeypatch.setattr("doctor.manager_runtime", lambda: {"state": "invalid"})
+    report = diagnose(project.root, native="available", slots=3)
+    assert not report["ok"] and not report["ready_for_native_dispatch"]
+    assert any("Invalid Manager runtime record" in issue for issue in report["issues"])
+
+    # Choosing another trusted interpreter remains a valid override.
+    monkeypatch.setattr("doctor.manager_runtime", lambda: {"state": "different_python"})
+    assert diagnose(project.root)["ok"]
 
 
 def test_managed_worker_commands_keep_selected_interpreter(project, tmp_path, monkeypatch):

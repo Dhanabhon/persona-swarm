@@ -4,7 +4,7 @@ The [Claude Code skills guide](https://code.claude.com/docs/en/skills) explains 
 
 ## Install once for your account
 
-Use `npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a claude-code` or keep a working installation. The optional [Manager preview](../installation.md#optional-persona-swarm-manager) targets `~/.claude/skills/persona-swarm`. Confirm discovery in a new session. Account installations need no second project copy.
+Use `npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a claude-code` or keep a working installation. The optional [Manager preview](../installation.md#optional-persona-swarm-manager) targets `~/.claude/skills/persona-swarm`. Confirm discovery in a new session. Account installations need no second project copy. When testing Manager, run `/persona-swarm doctor` and check the `skill` and `python` paths. Expect `manager.state` to be `active` when using the recorded interpreter.
 
 ## Install in the project
 

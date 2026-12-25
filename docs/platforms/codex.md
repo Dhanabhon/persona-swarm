@@ -22,18 +22,18 @@ Open a new Codex session in your product folder and send this prompt.
 $persona-swarm doctor
 ```
 
-Verify the `skill` and `python` paths. Python handles response validation, scoring and reports. Reuse a compatible, trusted environment across projects. If the check succeeds, [start your review](#use-the-skill).
+Verify the `skill` and `python` paths. When testing the interpreter installed through Manager, also check for `manager.state` of `active`. Python handles response validation, scoring and reports. Reuse a compatible, trusted environment across projects. If the check succeeds, [start your review](#use-the-skill).
 
 If Python or packages are missing, ask Codex to describe the required downloads and file changes and wait for permission before proceeding. For manual setup, use Python 3.11 or later in a terminal in the product folder. Run this command only when creating a separate project environment.
 
 ```sh
-python "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
+python -BEs -X utf8 "$HOME/.agents/skills/persona-swarm/scripts/setup_runtime.py" --project .
 ```
 
 [Activate the project environment](../installation.md#2-prepare-the-python-environment), then run the local checks.
 
 ```sh
-python "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --project . --runtime codex
+python -BEs -X utf8 "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --project . --runtime codex
 ```
 
 On a fresh project, expect `ok` to be true and `project_state` to be `needs_init`. The doctor leaves `native.tool` at `unknown` until the operator checks the live session. Resolve any reported issues before continuing.

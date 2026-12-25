@@ -8,7 +8,7 @@ DIST = Path(__file__).resolve().parents[1] / "dist"
 FIXTURE = """
 window.requests = [];
 window.snapshot = {
-  version: "0.8.0-dev.3", platform: "aarch64-apple-darwin", payloadReady: true,
+  version: "0.8.0-dev.4", platform: "aarch64-apple-darwin", payloadReady: true,
   runtimePath: "/Users/demo/Library/Application Support/Persona Swarm/runtimes",
   runtimeBytes: 95750000, skillBytes: 2400000,
   agents: [
@@ -39,6 +39,9 @@ window.__TAURI_INTERNALS__ = {
     window.requests.push({name, args});
     if (name === "open_link") return;
     if (name === "diagnose") return JSON.stringify({ok:true, python:"/example/python"});
+    if (name === "status" && window.recoveryPaused) {
+      throw {kind: "recovery", detail: "Check pending.json"};
+    }
     if (name === "status") return structuredClone(window.snapshot);
     if (!["install", "rollback", "uninstall"].includes(name)) throw Error(name);
     if (name === "install" && args.python === window.incompletePython) {
@@ -249,6 +252,9 @@ def smoke():
         expect(executable).to_have_attribute("aria-invalid", "true")
         expect(review).to_be_disabled()
         windows_path = r"C:\Users\demo\โครงการ A\venv\Scripts\python.exe"
+        executable.fill(r"C:\Users\demo\venv\..\Python\python.exe")
+        expect(executable).to_have_attribute("aria-invalid", "true")
+        expect(review).to_be_disabled()
         executable.fill(windows_path)
         expect(review).to_be_enabled()
         review.click()
@@ -259,6 +265,17 @@ def smoke():
         expect(page.locator("[role=alert]")).to_be_visible()
         agents.first.check()
         expect(review).to_be_disabled()
+        page.evaluate("window.recoveryPaused = true")
+        button("Refresh").click()
+        expect(page.get_by_role("alert")).to_contain_text("Recovery paused")
+        button("TH").click()
+        expect(page.get_by_role("alert")).to_contain_text("หยุดการกู้คืน")
+        page.evaluate("window.recoveryPaused = false; snapshot.recovered = true")
+        button("ลองอีกครั้ง").click()
+        notice = page.locator("[data-recovered]")
+        expect(notice).to_contain_text("กู้คืนการติดตั้ง")
+        button("EN").click()
+        expect(notice).to_contain_text("Manager recovered")
         assert not errors, errors
         browser.close()
 

@@ -17,6 +17,7 @@ export interface Agent {
 }
 
 export interface Status {
+  recovered: boolean;
   version: string;
   platform: string;
   payloadReady: boolean;

@@ -1,8 +1,13 @@
 """Persona Swarm local protocol. Only opt-in media processing runs local tools. No model clients."""
 
+import sys
+
+# A direct CLI invocation must not add import caches to the managed skill.
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 import argparse
 import json
-import sys
 
 import doctor
 from runtime_info import configure_streams
