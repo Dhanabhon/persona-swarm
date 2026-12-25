@@ -8,6 +8,9 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 | Symptom | What to check |
 |---|---|
+| The video command is missing | Verify the installed version. Upgrade to v0.7.1 or later for `video` and `doctor --video`. |
+| A clip has no usable route | Verify FFprobe and FFmpeg, check the worker host separately, and supply a reviewed timed transcript if needed. An explicit level fails when unavailable. See the [video protocol](../skills/persona-swarm/references/video.md). |
+| A video citation is rejected | Match a listed frame or transcript locator exactly. Check track boundaries for audio or native observations. Use the exact set of cited channels in `video_used`. |
 | Skill missing | Check the [client directory](compatibility.md), the scope and the presence of `persona-swarm/SKILL.md`. Enable the skill and open a fresh session. Check for duplicate global copies. |
 | Cannot create links | Use the Skills CLI with `--copy` or use the [manual installation](installation.md). Keep the entire skill directory together. |
 | `python` unavailable | Use `python3.11` on Unix or `py -3.11` on Windows. Install venv and pip support for that interpreter. |

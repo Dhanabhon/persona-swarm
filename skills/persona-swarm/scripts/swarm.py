@@ -1,4 +1,4 @@
-"""Persona Swarm local protocol. No Python subprocess calls or model clients."""
+"""Persona Swarm local protocol. Only opt-in media processing runs local tools. No model clients."""
 
 import argparse
 import json
@@ -17,6 +17,24 @@ def parser():
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--project", required=True, help="Existing target product directory")
         return command
+
+    from video_tools import HOSTS
+
+    clip = sub("video")
+    clip.add_argument("--file", help="Reviewed clip basename under .persona-swarm/evidence")
+    clip.add_argument("--transcript", help="Reviewed SRT or WebVTT basename under evidence")
+    clip.add_argument("--consent", action="store_true")
+    clip.add_argument("--reviewed", action="store_true")
+    clip.add_argument(
+        "--preview", action="store_true", help="Inspect input and select a route without saving"
+    )
+    clip.add_argument(
+        "--video-host",
+        choices=HOSTS,
+        default="transcript",
+        help="Operator-checked input capability",
+    )
+    clip.add_argument("--level", choices=("auto", *HOSTS), default="auto")
 
     def plan_flags(cmd):
         cmd.add_argument(
@@ -73,10 +91,11 @@ def parser():
             cmd.add_argument("--preset")
             cmd.add_argument("--scenario", dest="scenario_ids", action="append")
         cmd.add_argument("--language", choices=["th", "en"])
-        cmd.add_argument(
+        sources = cmd.add_mutually_exclusive_group(required=name == "retest")
+        sources.add_argument("--video", help="Reviewed bundle ID from the video command")
+        sources.add_argument(
             "--evidence",
             action="append",
-            required=name == "retest",
             help="Project-relative product file, repeat as needed",
         )
         cmd.add_argument("--bias", choices=["standard", "strict", "adversarial"])
@@ -233,6 +252,14 @@ def execute(command, project, **args):
     from storage import Project, parse, require
 
     p = Project(project)
+    if command == "video":
+        from video import prepare
+
+        require(p.home.is_dir(), "Run init first in the target project")
+        if args["preview"]:
+            return prepare(p, **args)
+        with p.lock():
+            return prepare(p, **args)
     if command == "validate-config":
         return config(p, args["preset"], args["language"], mode=args["mode"], agents=args["agents"])
     if command == "journey-review":

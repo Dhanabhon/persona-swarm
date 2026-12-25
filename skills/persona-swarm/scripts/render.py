@@ -13,7 +13,7 @@ from string import Template
 from audience_render import audience_view, profile_rows
 from behavior_render import behavior_view, trace_view
 from localize import localized
-from planning_render import business_view, planning_view
+from planning_render import business_view, planning_view, video_view
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets" / "templates"
 PRIORITIES = ("P0", "P1", "P2", "P3")
@@ -881,6 +881,7 @@ def dashboard(e, visuals=None):
     # Counts embedded in labels need grouping before they become plain text.
     grouped = "{:,}".format
     display = {
+        "video": {lang: video_view(e, translator(lang)) for lang in ("en", "th")},
         "planning": {lang: planning_view(e, translator(lang)) for lang in ("en", "th")},
         "business": {lang: business_view(e, translator(lang)) for lang in ("en", "th")},
         "behavior": {
@@ -1272,6 +1273,7 @@ def render(e):
         return "\n\n".join(parts)
 
     business = business_view(e, t)
+    video = video_view(e, t)
     planning = planning_view(e, t)
     files = {
         "REPORT.md": template(
@@ -1281,7 +1283,7 @@ def render(e):
             overview="\n\n".join(overview),
             coverage=coverage + "\n\n" + audit_md(e, t),
             limits=limitations,
-            planning=sections_md(planning),
+            planning=sections_md(video + planning),
             business=sections_md(business),
             profiles=t("Persona Profiles", "ข้อมูลผู้ประเมินจำลอง"),
             people="\n\n".join(profiles) or "N/A",
@@ -1328,7 +1330,8 @@ def render(e):
             + (f" · Anti-Bias {m['bias']}" if "bias" in m else "")
             + "\n\n"
             + levels
-            + brief_metrics(e, execution, t),
+            + brief_metrics(e, execution, t)
+            + ("\n\n" + md(video[0]["note"]) if video else ""),
             highlights="\n\n".join(md(section["note"]) for section in planning + business[:1]),
             first=first_label,
             priority=excerpt(priority, 260),

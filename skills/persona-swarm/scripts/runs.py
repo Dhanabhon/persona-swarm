@@ -11,6 +11,7 @@ import adaptive as waves
 import control
 import sessions
 import tokens
+import video as clips
 from analytics import compare, compatible
 from insights import saturation
 from integrity import (
@@ -82,6 +83,7 @@ def reserve(p):
 def inputs(p, evidence):
     sources = []
     for leaf in dict.fromkeys(evidence or []):
+        require(not clips.is_media(leaf), "Use video and --video for reviewed media")
         path = confined(p.root, leaf)
         parts = tuple(s.casefold() for s in Path(leaf).parts)
         private = ".persona-swarm" in parts
@@ -95,6 +97,12 @@ def inputs(p, evidence):
         )
         sources.append({"path": leaf, "sha256": digest(path.read_bytes())})
     return sources
+
+
+def unchanged(p, m):
+    if "video" in m:
+        return clips.load(p, clips.identifier(m["video"])) == m["video"]
+    return inputs(p, [x["path"] for x in m["inputs"]]) == m["inputs"]
 
 
 def plan(people, scenarios, th):
@@ -141,6 +149,7 @@ def begin(
     scenario_ids=None,
     product_version=None,
     evidence=None,
+    video=None,
     baseline=None,
     accept_single=False,
     agents=None,
@@ -175,9 +184,17 @@ def begin(
             "Select --computer-use or --execution browser for --autonomous",
         )
         require_direct = True
+    if video is not None:
+        require(
+            not evidence
+            and not direct_browser
+            and not target
+            and execution in (None, "auto", "evidence"),
+            "Use video alone as shared evidence without direct interaction",
+        )
     policy = control.plan(
         execution,
-        evidence,
+        evidence or video,
         target,
         stop_before,
         devices,
@@ -203,8 +220,9 @@ def begin(
         not direct_browser or (behavioral and kind != "single-agent"),
         "Direct browser requires --behavioral and independent workers",
     )
-    sources = inputs(p, evidence)
-    if behavioral:
+    clip = clips.load(p, video) if video is not None else None
+    sources = clips.inputs(clip) if clip else inputs(p, evidence)
+    if behavioral and not clip:
         for source in sources:
             name = source["path"]
             if name.lower().endswith(".png"):
@@ -223,9 +241,15 @@ def begin(
 
     fingerprint = digest(json.dumps([public, brand, sources], sort_keys=True))
     if command == "retest":
-        require(baseline and sources, "Retest requires --baseline ID and --evidence FILE")
+        require(
+            baseline and sources, "Retest requires --baseline ID and --evidence FILE or --video ID"
+        )
         old = load_run(p, baseline)
         prior = old["manifest"]
+        require(
+            clips.protocol(clip) == clips.protocol(prior.get("video")),
+            "Repeat the video protocol and available channels for matched retests",
+        )
         require(
             policy == prior.get("execution"),
             "Repeat the baseline execution policy for a matched retest",
@@ -372,7 +396,7 @@ def begin(
         "schema_version": 1,
         "created_at": now().isoformat(),
         "finished_at": None,
-        "version": "0.7.0",
+        "version": "0.7.1",
         "analysis_revision": 2,
         "bias": bias,
         "kind": kind,
@@ -397,6 +421,15 @@ def begin(
         ),
         "inputs": sources,
     }
+    if clip:
+        m["video"] = clip
+        if not method:
+            m["method"] = "หลักฐานวิดีโอร่วม" if th else "Shared video evidence"
+        limitations.append(
+            "ใช้หลักฐานร่วมจากแหล่งเดียว เวลาในคลิปไม่ใช่เวลาปฏิบัติงานของผู้ประเมิน"
+            if th
+            else "One shared video source. Clip timestamps do not measure worker task time."
+        )
     if behavioral:
         m["behavioral"] = True
     if policy:
@@ -436,7 +469,15 @@ def begin(
     initialize_schedule(m, people, ctx, size, approve_estimate or token_budget is not None)
     waves.refresh(m, people, [])
     if preview:
-        return tokens.preflight(m)
+        plan_preview = tokens.preflight(m)
+        if clip:
+            plan_preview["video"] = {
+                "level": clip["level"],
+                "channels": clips.channels(clip),
+                "fallback": clip["fallback"],
+                "media_bytes": size,
+            }
+        return plan_preview
     m["counts"] = counts(m)
     if not baseline and cfg["memory"]["enabled"] and cfg["memory"]["compare_previous_run"]:
         for rid in completed(p):
@@ -521,6 +562,7 @@ def running(p, rid):
     require("admission" in m, "Open legacy run. Finish it with its original Skill before upgrading")
     verify_schedule(m)
     control.verify(m)
+    clips.verify_manifest(m)
     update_waves(p, m, verify=True)
     if "snapshot_digest" in m:
         verify_snapshot(m, read(p.run(rid, "PERSONAS.json")), read(p.run(rid, "context.json")))
@@ -574,7 +616,7 @@ def checkpoint(
         require(
             m["fingerprint"]
             == digest(json.dumps([ctx["product"], ctx["brand"], m["inputs"]], sort_keys=True))
-            and inputs(p, [x["path"] for x in m["inputs"]]) == m["inputs"],
+            and unchanged(p, m),
             "Changed snapshot or evidence. Restore it before resuming",
         )
         require(diversity(list(people.values())) == m["diversity"], "Changed profile snapshot")
@@ -663,7 +705,7 @@ def transition(
         )
         ctx = read(p.run(rid, "context.json"))
         require(
-            inputs(p, [x["path"] for x in m["inputs"]]) == m["inputs"],
+            unchanged(p, m),
             "Evidence changed mid-run. Restore it or start a new run",
         )
         reserve_slot(m, a)
@@ -680,7 +722,7 @@ def transition(
             sessions.before_transition(a, action, not_started)
         if action == "submit":
             require(
-                inputs(p, [x["path"] for x in m["inputs"]]) == m["inputs"],
+                unchanged(p, m),
                 "Evidence changed while active. Record fail --final and start a new run",
             )
         result = None

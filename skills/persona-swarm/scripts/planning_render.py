@@ -498,3 +498,87 @@ def review_sections(e, t):
             )
         )
     return sections
+
+
+def video_view(e, t):
+    """Project the frozen inventory and worker citations without reading media."""
+    from video import channels, locator
+
+    plan = e["manifest"].get("video")
+    if not plan:
+        return []
+    labels = {
+        "frame": t("Sampled frames", "เฟรมตัวอย่าง"),
+        "transcript": t("Transcript", "คำบรรยาย"),
+        "native": t("Native video", "วิดีโอโดยตรง"),
+        "audio": t("Audio", "เสียง"),
+    }
+    routes = {**labels, "frames": labels["frame"], "audio": t("Frames and audio", "ภาพและเสียง")}
+    available = channels(plan)
+    agents = [a for a in e["agents"] if a["result"]]
+    cited = [{ch for task in a["result"]["tasks"] for ch in task["video_used"]} for a in agents]
+    n = len(agents)
+    missing = sum(not item for item in cited)
+    reason = {
+        None: "",
+        "missing-tools": t("Local media tools unavailable.", "ไม่มีเครื่องมือสื่อที่จำเป็นในเครื่อง"),
+        "no-clip": t("No clip provided.", "ไม่ได้แนบคลิป"),
+        "no-audio": t("No audio track found.", "ไม่พบแทร็กเสียง"),
+    }[plan["fallback"]]
+    duration = (
+        t("Last cue end", "คำบรรยายสุดท้ายจบ")
+        if plan["duration_source"] == "last-cue"
+        else t("Clip duration", "ความยาวคลิป")
+    )
+    note = " · ".join(
+        filter(
+            None,
+            [
+                t("One shared source", "หลักฐานร่วมหนึ่งแหล่ง"),
+                t("Host setting", "ช่องทางที่กำหนดให้โฮสต์") + " " + routes[plan["host"]],
+                t("Prepared", "เตรียมแล้ว") + " " + routes[plan["level"]],
+                reason,
+                f"{duration} {plan['duration_ms']:,} ms",
+                t(
+                    f"{n - missing}/{n} respondents cited evidence.",
+                    f"ผู้ส่งผลที่อ้างหลักฐาน {n - missing}/{n} ราย",
+                )
+                if n
+                else t("No responses.", "ยังไม่มีผู้ส่งผล"),
+                t("Timestamps do not measure task time.", "เวลาในคลิปไม่ใช่เวลาทำภารกิจ"),
+            ],
+        )
+    )
+    rows = [
+        [
+            label,
+            t("Available", "มี") if ch in available else "N/A",
+            f"{sum(ch in item for item in cited)}/{n}" if n and ch in available else "N/A",
+        ]
+        for ch, label in labels.items()
+    ]
+    return [
+        section(
+            t("Shared video evidence", "หลักฐานวิดีโอร่วม"),
+            note,
+            [
+                t("Channel", "ช่องทาง"),
+                t("Prepared", "เตรียมแล้ว"),
+                t("Respondents citing / returned", "ผู้อ้างอิง / ผู้ส่งผล"),
+            ],
+            rows,
+            True,
+        ),
+        section(
+            t("Evidence timeline", "ลำดับเวลาหลักฐาน"),
+            t(
+                "Offsets in milliseconds. Samples do not cover the gaps between frames.",
+                "เวลาเป็นมิลลิวินาที ภาพตัวอย่างไม่ครอบคลุมช่วงระหว่างเฟรม",
+            ),
+            [t("Channel", "ช่องทาง"), t("Locator", "ตำแหน่ง"), t("Asset", "ไฟล์")],
+            [
+                [labels[r["channel"]], locator(r), plan["assets"][r["asset"]]["name"]]
+                for r in plan["timeline"]
+            ],
+        ),
+    ]

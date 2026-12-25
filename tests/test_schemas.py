@@ -44,6 +44,7 @@ def test_all_resources_and_discovery(tmp_path):
         "retest",
         "compare",
         "report",
+        "video",
         "journey-review",
         "dashboard",
     ):
@@ -56,6 +57,7 @@ def test_all_resources_and_discovery(tmp_path):
         "planning",
         "business",
         "autonomous",
+        "video",
         "visualization",
         "consensus-analysis",
         "evaluation-criteria",
@@ -72,6 +74,7 @@ def test_all_resources_and_discovery(tmp_path):
         "worker",
         "scorecard",
         "session",
+        "video",
         "frame-review",
         "manifest",
         "evaluation",

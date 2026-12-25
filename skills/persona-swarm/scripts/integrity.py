@@ -8,6 +8,7 @@ import business
 import citations
 import control
 import tokens
+import video
 from analytics import analyze, eligible
 from insights import analyze_insights, check_aliases
 from profiles import diversity
@@ -36,6 +37,8 @@ def snapshot_digest(m, people, ctx):
     ]
     if "bias" in m:
         bound.append(m["bias"])
+    if "video" in m:
+        bound.append(["video", m["video"]])
     if "execution" in m:
         bound.append(["execution", m["execution"]])
     if m.get("behavioral") or m.get("direct_browser"):
@@ -90,6 +93,7 @@ def check_worker(m, a, role, worker):
     if "execution" in m:
         control.check_tasks(m, a, tasks.values())
     for sid, t in tasks.items():
+        video.check_task(m.get("video"), t)
         business.check(t, bool(m.get("business")) and role != "brand")
         require(
             ("journey" in t) == bool(m.get("behavioral")),
@@ -256,7 +260,7 @@ def derive(m, people, scenarios, agents, review):
         analysis["insights"] = analyze_insights(m, people, filtered, review)
     if m.get("business"):
         analysis["business"] = business.analyze(m, filtered, review)
-    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0"):
+    if m["version"] in ("0.5.0", "0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0", "0.7.1"):
         from audience import analyze_audience
 
         analysis["audience"] = analyze_audience(m, people, filtered)
@@ -267,6 +271,7 @@ def audit(e):
     validate("evaluation", e)
     m = e["manifest"]
     control.verify(m)
+    video.verify_manifest(m)
     check_review(m, e["review"])
     require(
         all(j["status"] == "complete" for j in m.get("review_jobs", [])),
@@ -339,7 +344,7 @@ def audit(e):
         from behavior import analyze_behavior
 
         require(
-            m["version"] in ("0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0")
+            m["version"] in ("0.6.0", "0.6.1", "0.6.2", "0.6.3", "0.7.0", "0.7.1")
             and e.get("behavior") == analyze_behavior(m, e["agents"]),
             "Behavioral summary differs from journeys",
         )

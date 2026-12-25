@@ -20,7 +20,7 @@ python -m ruff check .
 python -m ruff format --check .
 python -m pytest -q tests/test_schemas.py tests/test_cohorts.py tests/test_runtime.py
 python -m pytest -q tests/test_scoring.py tests/test_insights.py tests/test_planning07.py tests/test_business07.py tests/test_review07.py
-python -m pytest -q tests/test_behavior.py tests/test_control.py tests/test_sessions.py tests/test_visuals.py
+python -m pytest -q tests/test_behavior.py tests/test_control.py tests/test_sessions.py tests/test_visuals.py tests/test_video071.py
 python -m pytest -q tests/test_pipeline.py tests/test_reports.py tests/test_examples.py tests/test_insight_reports.py tests/test_scheduler.py tests/test_portability.py
 ```
 
@@ -29,6 +29,8 @@ Use `python -m pytest -q` to run all tests together. The [validation workflow](.
 Pushes and pull requests use `macos-26-intel` to avoid delays in the ARM64 queue. To test on Apple silicon, select **Run workflow** and choose `macos-26` or `macos-15`.
 
 Test cases live outside the distributable skill. Keep records in tests synthetic, label fixture runs, and never add user reports, external services or real credentials. A fixture exercises scheduling and data processing only.
+
+The validation workflow checks both media executables on each runner and installs missing tools before testing. For the full local video suite, make `ffmpeg` and `ffprobe` available on PATH, including the lavfi test sources and MPEG-4, VP9 and PCM encoders. Run `python -m pytest -q -rs tests/test_video071.py` and check for skipped media cases. These cases build short local test cards and a silent track. Transcript, privacy, reporting and missing-tool checks run without those binaries.
 
 ## Distribution checks
 

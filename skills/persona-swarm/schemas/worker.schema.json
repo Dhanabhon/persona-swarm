@@ -417,6 +417,18 @@
                 }
               }
             }
+          },
+          "video_used": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "transcript",
+                "frame",
+                "audio",
+                "native"
+              ]
+            }
           }
         }
       },

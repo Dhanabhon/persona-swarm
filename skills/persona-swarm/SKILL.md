@@ -27,6 +27,7 @@ cannot be inferred.
 | Command in Codex | Action |
 |---|---|
 | `$persona-swarm doctor` | Diagnose the current host, environment and project. Check for isolated worker tools without starting an evaluation. |
+| `$persona-swarm video` | Inspect or prepare reviewed, consented local video evidence. Read the [video protocol](references/video.md). Never start workers here. |
 | `$persona-swarm init` | Inspect the target read-only. Choose a preset, create missing files, validate configuration and identify incomplete briefs. Preserve existing work. |
 | `$persona-swarm generate` | Build or reuse the requested cohort. Inspect IDs, revisions, sources and distinct assumptions. Stop before evaluation. |
 | `$persona-swarm scenario-audit` | Inspect wording, constraints and assumptions before dispatch. Preview a design with `--design FILE`. |
@@ -104,6 +105,10 @@ Use `--require-direct` to block fallback. Otherwise disclose every substitution.
 ## Autonomous journeys (explicit only)
 
 Use `--autonomous` only when requested, with one goal and either `--execution browser` or `--computer-use`. Read the [session protocol](references/autonomous.md). Keep the target and starting conditions stable. Give each independent worker the goal, never an action sequence or prior results. Bind its prediction, challenge and fresh surface before interaction. Require confirmed cleanup before delivery, retry or slot reuse. Preserve voluntary exits, safety boundaries and tool failures separately. Report rare routes alongside counts and missing evidence.
+
+## Optional video evidence
+
+Only prepare a clip or timed transcript on explicit request. Follow the [video protocol](references/video.md) for consent, local tool detection, host checks and redaction. Use `doctor --video` for optional tool diagnostics. Pass the returned bundle ID to a normal evaluation with `--video ID` instead of `--evidence`. Preview cost first. Use one shared source and report the actual channels cited per task. A clip cannot establish a worker's clicks, task time or purchase. Never send media to another service or infer native viewing from file support. Keep quick as the default.
 
 ## Optional reviewed replay
 

@@ -7,6 +7,7 @@ from importlib import metadata
 from pathlib import Path
 
 from runtime_info import MARKERS, ROOT, configure_streams, detect, local_python
+from video_tools import HOSTS, capabilities
 
 
 def add_flags(parser):
@@ -26,6 +27,8 @@ def add_flags(parser):
         help="Operator observation, never grants product access",
     )
     parser.add_argument("--screen-slots", type=int, help="Currently isolated surfaces")
+    parser.add_argument("--video", action="store_true", help="Probe optional local media tools")
+    parser.add_argument("--video-host", choices=HOSTS, help="Operator-checked host capability")
     return parser
 
 
@@ -36,6 +39,8 @@ def diagnose(
     slots=None,
     screen_control="unknown",
     screen_slots=None,
+    video=False,
+    video_host=None,
 ):
     if screen_slots is not None and (screen_slots < 0 or screen_control != "available"):
         raise ValueError("Use --screen-slots with --screen-control available")
@@ -62,6 +67,11 @@ def diagnose(
         "scripts/swarm.py",
         "scripts/handoff.py",
         "scripts/control.py",
+        "scripts/video.py",
+        "scripts/video_tools.py",
+        "scripts/video_media.py",
+        "schemas/video.schema.json",
+        "references/video.md",
         "scripts/sessions.py",
         "schemas/session.schema.json",
         "schemas/execution.schema.json",
@@ -112,6 +122,7 @@ def diagnose(
     else:
         capacity = None
     return {
+        **({"video": capabilities(video_host)} if video or video_host else {}),
         "ok": not issues,
         "runtime": detect(runtime),
         "python": sys.executable,

@@ -39,7 +39,8 @@
           "0.6.1",
           "0.6.2",
           "0.6.3",
-          "0.7.0"
+          "0.7.0",
+          "0.7.1"
         ]
       }
     }
@@ -225,7 +226,8 @@
         "0.6.1",
         "0.6.2",
         "0.6.3",
-        "0.7.0"
+        "0.7.0",
+        "0.7.1"
       ]
     },
     "kind": {
@@ -652,6 +654,9 @@
     },
     "analysis_revision": {
       "const": 2
+    },
+    "video": {
+      "$ref": "video.schema.json"
     }
   },
   "allOf": [
@@ -659,7 +664,10 @@
       "if": {
         "properties": {
           "version": {
-            "const": "0.7.0"
+            "enum": [
+              "0.7.0",
+              "0.7.1"
+            ]
           }
         }
       },
@@ -694,6 +702,25 @@
                 "business"
               ]
             }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "video"
+        ]
+      },
+      "then": {
+        "properties": {
+          "version": {
+            "const": "0.7.1"
+          }
+        },
+        "not": {
+          "required": [
+            "direct_browser"
           ]
         }
       }

@@ -45,3 +45,5 @@ Only dimensions with a valid delta appear. A gap indicates unavailable or
 unmatched evidence. A measured zero appears at the center. Without any
 matched axis, use the written limitations and finding history alone.
 Keep `BEFORE-AFTER.svg` next to `COMPARISON.md` when sharing an offline export.
+
+For [video evidence](video.md), keep the preparation route and available channels fixed. Record the actual citations for each matched task. If someone only reads captions on the second run after citing frames on the first, withhold score differences. Do not treat moving an event to a new timestamp as a verified fix.

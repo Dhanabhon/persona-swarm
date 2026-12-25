@@ -1,5 +1,13 @@
 # Persona Swarm acceptance record
 
+## 0.7.1 · Local verification
+
+The macOS Python 3.11 suite passed 427 tests, including 41 video cases. Ruff lint and formatting passed. The offline installer check compared Skill contents and ran doctor, init and profile generation in disposable projects for ten client IDs. The [release notes](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.1) link to the separate hosted checks. The compatibility check validated, regenerated and reviewed finalized synthetic reports from v0.4.0, v0.5.0, v0.6.0, v0.6.1, v0.6.2, the v0.6.3 milestone and v0.7.0 without changing evaluation JSON.
+
+Local FFmpeg and FFprobe processed synthetic MP4, WebM and MOV inputs. Tests verified uneven frame timestamps, a silent PCM track, native clip copy integrity, missing-tool fallback and explicit-level failures. Additional cases covered consent, private inputs, tampering, mismatched citations, unsupported task timing, retest comparability and regeneration after media removal. Offline Chromium checked English and Thai tables, keyboard expansion and page width at 320 and 1,280 pixels.
+
+A separate smoke test used short, silent Pocket Pages recordings and matching timed text prepared from the public example. Three isolated native workers assessed A. Three fresh workers with matched Buyer, Customer and Brand profiles assessed B. All six returned on their first assignment attempt and cited both sampled frames and transcript cues. Both records passed validation and the matched comparison ran. A separate host check returned all three expected stills for B at seconds zero, one and two. This verifies sampled visual evidence. Continuous model playback, listening comprehension and human behavior remain unverified.
+
 ## 0.7.0 · Local verification
 
 The local suite passed 386 tests with the four-worker CI command on macOS and Python 3.11. Ruff lint and formatting checks passed. Synthetic Pocket Pages records covered all evaluation modes and bias levels, exact threshold boundaries, explicit approval, combined experiment budgets, retries, missing usage, five separately reserved reviewers, active reservations and recovery. A changed cap without an explicit resume failed validation. The documented mode estimates are recomputed from the fixture during testing.

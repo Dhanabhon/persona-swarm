@@ -1,5 +1,9 @@
 # Configuration and local data
 
+## Optional video bundles in v0.7.1
+
+Video is selected per run. No preset enables it. `video` reads reviewed basenames inside `.persona-swarm/evidence/` and writes a content-addressed directory there. A [video manifest](../skills/persona-swarm/schemas/video.schema.json) binds source hashes, consent, tool route, prepared channels, asset hashes and times in milliseconds. Keep files private, including copies in native bundles. Record the retention period before importing, verify the evidence directory is ignored, and remove media when no longer authorized. Existing runs need the bundle until finalization. Final reports regenerate from the frozen run without media. Reports may contain worker quotations and remain private.
+
 ## Resolution
 
 The helper merges defaults, one selected preset, project overrides in `.persona-swarm/config.yaml`, then explicit run flags. Nested mappings merge. Lists replace earlier lists. A project file may be sparse. Use `validate_config.py --project PATH` to inspect the fully resolved and validated configuration. The [configuration schema](../skills/persona-swarm/schemas/config.schema.json) describes that resolved object.

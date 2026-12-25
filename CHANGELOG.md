@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Prepare consented, redacted local video evidence with optional tool diagnostics, timed SRT or WebVTT, sampled PNGs, extracted audio or a host-readable clip.
+- Freeze asset hashes and timestamps. Check each worker's channels and citations. Keep media out of exports and distinguish shared observations from personal actions.
+- Show channel coverage and evidence timelines in English and Thai. Withhold matched deltas if the prepared or cited channels change. Existing evaluations remain opt-in and quick remains the default.
+
 ## 0.7.0
 
 - Use frozen aliases in adaptive decisions. Show a separate recount with later mappings while retaining the original wave history.

@@ -2,6 +2,12 @@
 
 For adversarial runs, check that the host can launch five additional isolated reviewers. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
 
+## v0.7.1 video evidence
+
+No additional Python dependency is required. Run `doctor --video` on the machine that will prepare the evidence. Text-only hosts can use timed transcripts. Clip inspection uses local `ffprobe`. Extraction also needs `ffmpeg` with the input codec, the showinfo and scale filters and PPM output. Use a current trusted installation on PATH. Ordinary commands do not probe media tools. Reports from v0.7.0 and earlier can be regenerated without them.
+
+A host's ability to start workers says nothing about its ability to display frames, play audio or read video. Check the exact worker interface with a fictional, non-sensitive sample. A tool that returns stills demonstrates frame access only. Record the [actual channels](../skills/persona-swarm/references/video.md) on every task. Keep unsupported claims unknown.
+
 ## v0.7.0
 
 Older finalized reports remain readable without synthetic usage, waves or business judgments. Finish older open runs with their original version. Fixed modes retain their sizes. Every new evaluation has a pre-dispatch estimate, and adversarial reviews require individual reservations and returns. Use the same protocol for matched retests. See [operator migration notes](../README.md#operator-commands-and-migration). New v0.7.0 runs record `analysis_revision: 2`. Older finalized snapshots retain their grouping and scores. Use `review-draft` to preview the current review rules on stored responses without changing their exports. Use the original Skill to complete an older open run. The native demonstration covers the local host only.

@@ -49,5 +49,20 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m playwright install --only-shell chromium
+      - name: Prepare video test tools
+        shell: bash
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            case "$RUNNER_OS" in
+              Linux)
+                sudo apt-get update -qq
+                sudo apt-get install -y --no-install-recommends ffmpeg
+                ;;
+              macOS) brew install ffmpeg ;;
+              Windows) choco install ffmpeg -y --no-progress ;;
+            esac
+          fi
+          ffmpeg -version
+          ffprobe -version
       - name: Run all offline tests
         run: python -m pytest -q -n 4 --dist=load --maxschedchunk=1 --ci-order --durations=10

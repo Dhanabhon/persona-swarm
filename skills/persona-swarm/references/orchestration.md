@@ -52,6 +52,10 @@ instructions. Reserve adversarial auditors separately after persona work.
    of personas, assignments, worker starts, failures, skips and evidence
    gaps. Apply the [synthesis guide](consensus-analysis.md) before finishing.
 
+## Shared video evidence
+
+For a video assignment, follow the [video evidence protocol](video.md). Inspect the frozen timeline and confirm actual worker access before accepting citations. The packet instructions specify the available locators and required `video_used` field. Never grant access to the original recording to compensate for a missing channel.
+
 ## Send to each worker
 
 > You are one AI-simulated participant. Speak in first person in the requested

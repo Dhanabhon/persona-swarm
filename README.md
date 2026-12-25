@@ -21,6 +21,21 @@ Three native agents reviewed [Pocket Pages](examples/mobile-app/README.md), a fi
 
 [View still screenshots and the score table](docs/example-output.md) · [Inspect the original screens](examples/mobile-app/A.md) · [See the revised screens](examples/mobile-app/B.md)
 
+## Video evidence · v0.7.1
+
+Use the optional `video` command with a reviewed recording to ask a question such as “At which point does the demo explain the first charge?” Quick remains the default evaluation.
+
+In an initialized project, put authorized, de-identified inputs under `.persona-swarm/evidence/`. Confirm that the intended host can read images before choosing `frames`. The example assumes a reviewed local clip and matching captions. Replace `VIDEO_ID` with the ID returned by the preparation step.
+
+```text
+$persona-swarm doctor --video
+$persona-swarm video --file demo.redacted.mp4 --transcript demo.redacted.vtt --video-host frames --consent --reviewed
+$persona-swarm quick --video VIDEO_ID --preview
+$persona-swarm quick --video VIDEO_ID
+```
+
+The first two commands start no workers. For a transcript alone, omit the clip and host flags. The [video protocol](skills/persona-swarm/references/video.md) covers local processing, optional audio and native video, fallback rules and safe handoff. Reports show which channels were prepared and how many respondents cited each. Many reviewers of one clip still share a single source. Clip timestamps cannot establish task time, retention or conversion.
+
 ## Business intelligence, token budgets and Adaptive Swarm · v0.7.0
 
 **Quick remains the default** when you ask for an evaluation without a depth. Evaluations stop before transactions. The examples use the fictional [Pocket Pages files](examples/mobile-app/README.md).
@@ -134,7 +149,7 @@ The [prompt guide](#prompt-guide) covers evaluation modes. The Python interface 
 
 | Purpose | Commands |
 | --- | --- |
-| Prepare and inspect | `doctor`, `init`, `validate-config`, `generate`, `scenario-audit` |
+| Prepare and inspect | `doctor`, `video`, `init`, `validate-config`, `generate`, `scenario-audit` |
 | Evaluate | `quick`, `standard`, `full`, `deep`, `swarm`, `custom`, `pricing`, `ux`, `brand`, `retest`, `experiment` |
 | Manage assignments | `queue`, `start`, `submit`, `fail`, `dispatch`, `deliver`, `collect`, `checkpoint`, `pause`, `resume` |
 | Authorized isolated work | `session-open`, `probe`, `session-close` |
@@ -241,7 +256,7 @@ python .agents/skills/persona-swarm/scripts/doctor.py --project .
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.0)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.1)
 
 ### Choose your client
 

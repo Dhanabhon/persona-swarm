@@ -6,6 +6,7 @@ from fractions import Fraction
 from statistics import fmean
 
 from signal_rules import Rules
+from video import protocol as video_protocol
 
 DIMENSIONS = (
     "first_impression",
@@ -267,6 +268,7 @@ def _basis(e):
     m = e["manifest"]
     product = m["config"]["product"]
     return {
+        "video": video_protocol(m.get("video")),
         "product": (product["name"], product["type"]),
         "protocol": (
             m.get("business", False),
@@ -433,6 +435,7 @@ def compare(old, new, history=()):
     a, b = old["manifest"], new["manifest"]
     t = _translator(b)
     names = {
+        "video": t("Video route or available channels", "วิธีอ่านวิดีโอหรือช่องทางที่มี"),
         "product": t("Product", "ผลิตภัณฑ์"),
         "protocol": t(
             "Method, business or adaptive protocol", "วิธีประเมิน การวิเคราะห์ธุรกิจหรือการปรับขนาดกลุ่ม"
@@ -458,6 +461,17 @@ def compare(old, new, history=()):
             differences.append(
                 t("Actual tools or execution coverage changed.", "เครื่องมือหรือวิธีที่ใช้จริงเปลี่ยนไป")
             )
+
+    if a.get("video") and b.get("video"):
+
+        def citations_by_task(e):
+            return {
+                (agent["persona_id"], task["scenario_id"]): sorted(task["video_used"])
+                for agent, task in _rows(e["agents"])
+            }
+
+        if citations_by_task(old) != citations_by_task(new):
+            differences.append(t("Cited video channels changed.", "ช่องทางของวิดีโอที่อ้างอิงเปลี่ยนไป"))
 
     def contributors(e):
         return {
