@@ -120,6 +120,7 @@ def test_bilingual_guide_offline(tmp_path):
                         "inventory.json",
                         "หากแอปปิดกลางคัน" if lang == "th" else "If an update was interrupted",
                         "พาธหรือลิงก์" if lang == "th" else "path or link",
+                        "สร้าง venv" if lang == "th" else "create the venv",
                         "manager-runtime.json",
                         "$persona-swarm doctor",
                         "ไม่เลือกไว้ล่วงหน้า" if lang == "th" else "unchecked",

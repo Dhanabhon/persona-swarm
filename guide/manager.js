@@ -32,8 +32,8 @@ function managerGuide(lang) {
       )]
     ]],
     ["p", t(
-      "ถ้าใช้สภาพแวดล้อมเสมือน ให้เลือกไฟล์ Python ในโฟลเดอร์ `bin` หรือ `Scripts` ของชุดนั้น หากพาธหรือลิงก์ชี้ไปยัง Python ที่ Manager ดูแล ให้เลือก “Python ที่ให้มาด้วย” เพื่อให้ Manager รู้ว่ายังมี Agent ใดใช้งานอยู่",
-      "For a virtual environment, choose the Python launcher in its `bin` or `Scripts` folder. If a path or link points to Manager’s own Python, choose Bundled Python so Manager can track which agents still need it."
+      "ถ้าใช้สภาพแวดล้อมเสมือน ให้เลือกไฟล์ Python ในโฟลเดอร์ `bin` หรือ `Scripts` ของชุดนั้น หากพาธหรือลิงก์ชี้ไปยัง Python ที่ Manager ดูแล หรือคุณใช้ Python ชุดนั้นสร้าง venv ให้เลือก “Python ที่ให้มาด้วย” เพื่อให้ Manager รู้ว่ายังมี Agent ใดใช้งานอยู่",
+      "For a virtual environment, choose the Python launcher in its `bin` or `Scripts` folder. If a path or link points to Manager’s own Python, or you used it to create the venv, choose Bundled Python so Manager can track which agents still need it."
     )],
     ["link", t("ให้ Codex ตรวจความพร้อม หรือเตรียมสภาพแวดล้อมแยกเอง", "Check readiness in Codex or set up your own environment"), "#project/1"],
     ["h2", t("สำหรับผู้ทดสอบ Manager", "Testing a development build")],

@@ -134,7 +134,17 @@ impl Journal {
         Ok(())
     }
 
+    fn begin_rollback(&mut self, store: &Store) -> Result<()> {
+        // A reinstall can have identical before/after inventories. Persist the
+        // decision to undo before the first reverse move or log truncation.
+        if self.after.take().is_some() {
+            self.write(store)?;
+        }
+        Ok(())
+    }
+
     fn rollback(&mut self, store: &Store) -> Result<()> {
+        self.begin_rollback(store)?;
         while let Some(m) = self.moves.last() {
             // The process may have stopped between recording and renaming,
             // or between undoing this exact move and shortening the log.
@@ -171,32 +181,47 @@ pub fn recover(store: &Store) -> Result<bool> {
     let inventory = store.inventory()?;
     journal.validate(store)?;
     let committed = journal.after.as_ref() == Some(&inventory);
-    journal.preflight(committed)?;
-    let cleanup: Vec<_> = journal
-        .moves
-        .iter()
-        .filter_map(|m| {
-            let file = if committed { &m.to } else { &m.from };
-            (file.parent() == Some(journal.stage.as_path())).then(|| (file.clone(), m.hash.clone()))
-        })
-        .collect();
-    if !committed {
-        ensure!(
-            inventory == journal.before,
-            "Inventory changed during recovery"
-        );
-        journal.rollback(store)?;
-    }
-    fs::remove_file(&path)?;
-    sync_parent(&path)?;
-    // Remove only verified transaction leftovers, leaving unknown files intact.
-    for (dir, hash) in cleanup {
-        if dir.is_dir() && fingerprint(&dir).is_ok_and(|actual| actual == hash) {
-            let _ = fs::remove_dir_all(dir);
-        }
-    }
-    let _ = fs::remove_dir(journal.stage);
+    journal.finish(store, committed)?;
     Ok(true)
+}
+
+fn remove_verified(dir: &Path, hash: &str) {
+    if dir.is_dir() && fingerprint(dir).is_ok_and(|actual| actual == hash) {
+        let _ = fs::remove_dir_all(dir);
+    }
+}
+
+impl Journal {
+    // Use the same checks during ordinary completion and on the next launch.
+    fn finish(&mut self, store: &Store, committed: bool) -> Result<()> {
+        self.preflight(committed)?;
+        let cleanup: Vec<_> = self
+            .moves
+            .iter()
+            .filter_map(|m| {
+                let file = if committed { &m.to } else { &m.from };
+                (file.parent() == Some(self.stage.as_path()))
+                    .then(|| (file.clone(), m.hash.clone()))
+            })
+            .collect();
+        if !committed {
+            ensure!(
+                store.inventory()? == self.before,
+                "Inventory changed during recovery"
+            );
+            self.rollback(store)?;
+        }
+        let path = store.root.join(PENDING);
+        sync_parent(&path)?;
+        fs::remove_file(&path)?;
+        sync_parent(&path)?;
+        // Unknown or changed files stay on disk, even after a successful commit.
+        for (dir, hash) in cleanup {
+            remove_verified(&dir, &hash);
+        }
+        let _ = fs::remove_dir(&self.stage);
+        Ok(())
+    }
 }
 
 // dev.3 had no journal. Restore only an exact, unclaimed backup of the
@@ -227,6 +252,7 @@ fn recover_legacy(store: &Store) -> Result<bool> {
 pub struct Changes<'a> {
     store: &'a Store,
     journal: Journal,
+    prepared: BTreeMap<PathBuf, String>,
 }
 
 impl<'a> Changes<'a> {
@@ -244,6 +270,7 @@ impl<'a> Changes<'a> {
             .keep();
         Ok(Self {
             store,
+            prepared: BTreeMap::new(),
             journal: Journal {
                 stage,
                 before,
@@ -256,7 +283,19 @@ impl<'a> Changes<'a> {
     pub fn work(&self, leaf: &str) -> PathBuf {
         self.journal.stage.join(leaf)
     }
+    pub fn prepared_skill(&mut self, id: &str) -> Result<String> {
+        let path = self.work(id);
+        let hash = fingerprint(&path)?;
+        self.prepared.insert(path, hash.clone());
+        Ok(hash)
+    }
+
+    #[cfg(test)]
     pub fn relocate(&mut self, from: &Path, to: &Path) -> Result<()> {
+        self.relocate_checked(from, to, &fingerprint(from)?)
+    }
+
+    pub fn relocate_checked(&mut self, from: &Path, to: &Path, expected: &str) -> Result<()> {
         ensure!(
             exists(from)? && from.is_dir() && !exists(to)?,
             "Unable to swap {} and {}",
@@ -264,10 +303,15 @@ impl<'a> Changes<'a> {
             to.display()
         );
         fs::create_dir_all(to.parent().context("Invalid destination")?)?;
+        ensure!(
+            fingerprint(from)? == expected,
+            "Installation changed before moving {}",
+            from.display()
+        );
         self.journal.moves.push(Movement {
             from: from.into(),
             to: to.into(),
-            hash: fingerprint(from)?,
+            hash: expected.to_owned(),
         });
         self.journal.write(self.store)?;
         if let Err(err) = fs::rename(from, to) {
@@ -287,24 +331,23 @@ impl<'a> Changes<'a> {
     }
 
     pub fn commit(&mut self, data: &Inventory) -> Result<()> {
+        self.journal.preflight(true)?;
         self.journal.after = Some(data.clone());
         self.journal.write(self.store)?;
         self.store.save(data)
     }
 
     pub fn finish(mut self, result: Result<()>) -> Result<()> {
-        let path = self.store.root.join(PENDING);
-        if exists(&path)? {
-            if result.is_err() {
-                self.journal
-                    .rollback(self.store)
-                    .context(RecoveryRequired)?;
-            }
-            sync_parent(&path)?;
-            fs::remove_file(&path)?;
-            sync_parent(&path)?;
+        if exists(&self.store.root.join(PENDING))? {
+            self.journal
+                .finish(self.store, result.is_ok())
+                .context(RecoveryRequired)?;
         }
-        fs::remove_dir_all(&self.journal.stage)?;
+        // A diagnostic may fail before the first rename.
+        for (path, hash) in &self.prepared {
+            remove_verified(path, hash);
+        }
+        let _ = fs::remove_dir(&self.journal.stage);
         result
     }
 }

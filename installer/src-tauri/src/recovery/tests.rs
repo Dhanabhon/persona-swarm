@@ -44,6 +44,11 @@ fn interrupt(store: &Store, phase: &str) -> Result<()> {
     } else {
         initial(store, matches!(phase, "rollback" | "uninstall"))?
     };
+    if phase == "undo-reinstall" {
+        data.previous
+            .insert("codex".into(), copy(store, &backup, "one")?);
+        store.save(&data)?;
+    }
     let mut changes = Changes::new(store)?;
     let new = changes.work("codex");
     match phase {
@@ -59,6 +64,20 @@ fn interrupt(store: &Store, phase: &str) -> Result<()> {
         "uninstall" => {
             changes.relocate(&backup, &changes.work("older-codex"))?;
             changes.relocate(&live, &changes.work("old-codex"))?;
+        }
+        "undo-reinstall" => {
+            // Failure to persist an unchanged inventory, followed by an exit
+            // after undoing just the final rename of the reinstall.
+            copy(store, &new, "one")?;
+            changes.relocate(&backup, &changes.work("older-codex"))?;
+            changes.relocate(&live, &backup)?;
+            changes.relocate(&new, &live)?;
+            changes.journal.after = Some(data.clone());
+            changes.journal.write(store)?;
+            changes.journal.begin_rollback(store)?;
+            fs::rename(&live, &new)?;
+            changes.journal.moves.pop();
+            changes.journal.write(store)?;
         }
         "update" | "committed" => {
             let next = copy(store, &new, "two")?;
@@ -87,7 +106,14 @@ fn recover_after_process_exit() -> Result<()> {
         );
         return interrupt(&fixture(&home), &mode);
     }
-    for phase in ["install", "update", "rollback", "uninstall", "committed"] {
+    for phase in [
+        "install",
+        "update",
+        "rollback",
+        "uninstall",
+        "committed",
+        "undo-reinstall",
+    ] {
         let tmp = tempfile::tempdir()?;
         let home = tmp.path().join("ทดสอบ Recovery");
         fs::create_dir(&home)?;
@@ -129,7 +155,7 @@ fn recover_after_process_exit() -> Result<()> {
                 data.previous.get("codex").map(|c| c.version.as_str()),
                 match phase {
                     "rollback" | "uninstall" => Some("previous"),
-                    "committed" => Some("one"),
+                    "committed" | "undo-reinstall" => Some("one"),
                     _ => None,
                 }
             );
@@ -223,5 +249,69 @@ fn changed_backup_never_displaces_new_copy_during_recovery() -> Result<()> {
     assert_eq!(fs::read_to_string(live.join("SKILL.md"))?, "two");
     assert_eq!(fs::read_to_string(backup.join("note.txt"))?, "keep");
     assert!(store.root.join(PENDING).exists());
+    Ok(())
+}
+#[test]
+fn preserve_edits_before_during_and_after_removal() -> Result<()> {
+    for phase in ["before", "during", "after", "unrelated"] {
+        let tmp = tempfile::tempdir()?;
+        let store = fixture(tmp.path());
+        let _guard = store.lock()?;
+        let data = initial(&store, false)?;
+        let live = store.skill("codex")?;
+        let mut changes = Changes::new(&store)?;
+        let old = changes.work("old-codex");
+        let hash = &data.active["codex"].hash;
+        if phase == "before" {
+            fs::write(live.join("note"), "keep")?;
+            let result = changes.relocate_checked(&live, &old, hash);
+            assert!(changes.finish(result).is_err());
+            assert_eq!(fs::read_to_string(live.join("note"))?, "keep");
+            continue;
+        }
+        changes.relocate_checked(&live, &old, hash)?;
+        let unrelated = phase == "unrelated";
+        let note = if unrelated {
+            changes.work("note")
+        } else {
+            old.join("note")
+        };
+        if phase == "during" {
+            fs::write(&note, "keep")?;
+        }
+        let result = changes.commit(&Inventory::default());
+        assert_eq!(result.is_ok(), phase != "during");
+        if phase != "during" {
+            fs::write(&note, "keep")?;
+        }
+        assert_eq!(changes.finish(result).is_ok(), unrelated);
+        assert_eq!(fs::read_to_string(note)?, "keep");
+        assert_eq!(store.root.join(PENDING).exists(), !unrelated);
+        assert_eq!(old.exists(), !unrelated);
+    }
+    Ok(())
+}
+
+#[test]
+fn failed_update_preflights_all_directories_before_undo() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let store = fixture(tmp.path());
+    let _guard = store.lock()?;
+    initial(&store, false)?;
+    let live = store.skill("codex")?;
+    let backup = store.previous("codex");
+    let mut changes = Changes::new(&store)?;
+    let fresh = changes.work("codex");
+    copy(&store, &fresh, "two")?;
+    changes.relocate(&live, &backup)?;
+    changes.relocate(&fresh, &live)?;
+    fs::write(backup.join("note"), "keep")?;
+    let err = changes
+        .finish(Err(anyhow::anyhow!("mock save failure")))
+        .unwrap_err();
+    assert!(err.is::<RecoveryRequired>());
+    assert_eq!(fs::read_to_string(live.join("SKILL.md"))?, "two");
+    assert_eq!(fs::read_to_string(backup.join("note"))?, "keep");
+    assert!(store.root.join(PENDING).is_file());
     Ok(())
 }

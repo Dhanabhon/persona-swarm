@@ -223,7 +223,7 @@ impl Manager<'_> {
             let staged = changes.work("python");
             unpack(package.python, &staged, meta.python_bytes)?;
             data.runtimes.insert(key.clone(), fingerprint(&staged)?);
-            changes.relocate(&staged, &installed)?;
+            changes.relocate_checked(&staged, &installed, &data.runtimes[key])?;
         }
         Ok((installed.join(&meta.python), key.clone()))
     }
@@ -259,6 +259,7 @@ impl Manager<'_> {
                     File::create_new(path.join("manager-runtime.json"))?,
                     &marker,
                 )?;
+                let hash = changes.prepared_skill(id)?;
                 doctor(&python, &path, id)?;
                 prepared.insert(
                     id,
@@ -266,7 +267,7 @@ impl Manager<'_> {
                         python: python.clone(),
                         runtime: runtime.clone(),
                         version: VERSION.into(),
-                        hash: fingerprint(&path)?,
+                        hash,
                     },
                 );
             }
@@ -284,9 +285,10 @@ impl Manager<'_> {
                 }
                 doctor(&before.python, &previous, id)?;
                 let temporary = changes.work(id);
-                changes.relocate(&path, &temporary)?;
-                changes.relocate(&previous, &path)?;
-                changes.relocate(&temporary, &previous)?;
+                let current = &data.active[id].hash;
+                changes.relocate_checked(&path, &temporary, current)?;
+                changes.relocate_checked(&previous, &path, &before.hash)?;
+                changes.relocate_checked(&temporary, &previous, current)?;
                 let old = data
                     .active
                     .insert(id.clone(), before)
@@ -294,19 +296,27 @@ impl Manager<'_> {
                 data.previous.insert(id.clone(), old);
                 continue;
             }
-            if data.previous.remove(id).is_some() {
-                changes.relocate(&previous, &changes.work(&format!("older-{id}")))?;
+            if let Some(older) = data.previous.remove(id) {
+                changes.relocate_checked(
+                    &previous,
+                    &changes.work(&format!("older-{id}")),
+                    &older.hash,
+                )?;
             }
             if let Some(old) = data.active.remove(id) {
                 if matches!(action, Action::Uninstall) {
-                    changes.relocate(&path, &changes.work(&format!("old-{id}")))?;
+                    changes.relocate_checked(
+                        &path,
+                        &changes.work(&format!("old-{id}")),
+                        &old.hash,
+                    )?;
                 } else {
-                    changes.relocate(&path, &previous)?;
+                    changes.relocate_checked(&path, &previous, &old.hash)?;
                     data.previous.insert(id.clone(), old);
                 }
             }
             if let Some(new) = prepared.remove(id) {
-                changes.relocate(&changes.work(id), &path)?;
+                changes.relocate_checked(&changes.work(id), &path, &new.hash)?;
                 data.active.insert(id.clone(), new);
             }
         }
@@ -326,7 +336,11 @@ impl Manager<'_> {
                 continue;
             }
             isolate_bytecode(&path, &data.runtimes[&key], &self.store.root)?;
-            changes.relocate(&path, &changes.work(&format!("old-{key}")))?;
+            changes.relocate_checked(
+                &path,
+                &changes.work(&format!("old-{key}")),
+                &data.runtimes[&key],
+            )?;
             data.runtimes.remove(&key);
         }
         changes.commit(data)

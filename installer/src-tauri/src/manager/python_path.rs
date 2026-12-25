@@ -40,10 +40,45 @@ fn points_into(path: &Path, root: &Path) -> Result<bool> {
     let depth = directory.components().count();
     if let Some(parent) = resolved
         .ancestors()
-        .skip(1)
         .find(|p| p.components().count() == depth)
     {
         return Ok(is_same_file(parent, directory)?);
+    }
+    Ok(false)
+}
+
+// A copied venv launcher can be independent at the file level but still
+// load the base runtime. Check both CPython config locations without invoking
+// the interpreter (in particular during removal of an unrelated agent).
+fn venv_uses(path: &Path, root: &Path) -> Result<bool> {
+    use std::io::Read;
+    for dir in path.ancestors().skip(1).take(2) {
+        let cfg = dir.join("pyvenv.cfg");
+        if !cfg.try_exists()? {
+            continue;
+        }
+        ensure!(cfg.is_file(), "Expected a regular pyvenv.cfg");
+        let mut text = String::new();
+        std::fs::File::open(cfg)?
+            .take(65537)
+            .read_to_string(&mut text)?;
+        ensure!(text.len() <= 65536, "Oversized pyvenv.cfg");
+        for line in text.lines() {
+            let Some((key, value)) = line.split_once('=') else {
+                continue;
+            };
+            if !matches!(
+                key.trim().to_ascii_lowercase().as_str(),
+                "home" | "executable" | "base-executable"
+            ) {
+                continue;
+            }
+            let base = Path::new(value.trim());
+            if base.is_absolute() && base.try_exists()? && points_into(base, root)? {
+                return Ok(true);
+            }
+        }
+        break;
     }
     Ok(false)
 }
@@ -56,7 +91,9 @@ fn same_interpreter(path: &Path, runtime: &Path) -> Result<bool> {
 pub(super) fn independent(path: &Path, store: &Store, data: &Inventory) -> Result<()> {
     validate(path)?;
     ensure!(
-        !path.starts_with(&store.root) && !points_into(path, &store.root)?,
+        !path.starts_with(&store.root)
+            && !points_into(path, &store.root)?
+            && !venv_uses(path, &store.root)?,
         "Choose Python outside the Manager data directory or use bundled Python"
     );
     for key in data.runtimes.keys() {
@@ -75,7 +112,9 @@ pub(super) fn referenced_by_alias(data: &Inventory, runtime: &Path) -> Result<bo
     for copy in data.active.values().chain(data.previous.values()) {
         if copy.runtime.is_none()
             && copy.python.try_exists()?
-            && (points_into(&copy.python, runtime)? || same_interpreter(&copy.python, runtime)?)
+            && (points_into(&copy.python, runtime)?
+                || same_interpreter(&copy.python, runtime)?
+                || venv_uses(&copy.python, runtime)?)
         {
             return Ok(true);
         }
@@ -120,6 +159,55 @@ mod tests {
             assert!(points_into(&alias, &store.root)?);
             assert!(independent(&alias, &store, &data).is_err());
         }
+        Ok(())
+    }
+
+    #[test]
+    fn copied_venv_launchers_retain_their_base_for_active_and_backup_copies() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let store = Store {
+            home: tmp.path().into(),
+            root: tmp.path().join("Manager"),
+        };
+        let key = "1".repeat(64);
+        let runtime = store.runtime(&key)?;
+        let managed = runtime.join(MANAGED_EXE);
+        let base = managed.parent().unwrap();
+        fs::create_dir_all(base)?;
+        fs::write(&managed, b"managed")?;
+        let mut data = Inventory::default();
+        data.runtimes.insert(key, "fixture".into());
+        let venv = tmp.path().join("My Project");
+        let python = venv.join(if cfg!(windows) {
+            "Scripts/python.exe"
+        } else {
+            "bin/python3"
+        });
+        fs::create_dir_all(python.parent().unwrap())?;
+        fs::copy(&managed, &python)?;
+        assert!(!is_same_file(&python, &managed)?);
+        let config = venv.join("pyvenv.cfg");
+        fs::write(&config, format!("home = {}\r\n", base.display()))?;
+        assert!(independent(&python, &store, &data).is_err());
+        let copy = crate::store::CopyInfo {
+            python: python.clone(),
+            runtime: None,
+            hash: "fixture".into(),
+            version: "dev.3".into(),
+        };
+        data.active.insert("codex".into(), copy);
+        assert!(referenced_by_alias(&data, &runtime)?);
+        let copy = data.active.remove("codex").unwrap();
+        data.previous.insert("codex".into(), copy);
+        assert!(referenced_by_alias(&data, &runtime)?);
+        fs::write(&config, format!("executable = {}\n", managed.display()))?;
+        assert!(independent(&python, &store, &data).is_err());
+        assert!(referenced_by_alias(&data, &runtime)?);
+        let external = tmp.path().join("Independent Python");
+        fs::create_dir(&external)?;
+        fs::write(&config, format!("home = {}\n", external.display()))?;
+        independent(&python, &store, &data)?;
+        assert!(!referenced_by_alias(&data, &runtime)?);
         Ok(())
     }
 
