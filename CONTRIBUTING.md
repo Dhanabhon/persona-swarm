@@ -30,7 +30,7 @@ Pushes and pull requests use `macos-26-intel` to avoid delays in the ARM64 queue
 
 Test cases live outside the distributable skill. Keep records in tests synthetic, label fixture runs, and never add user reports, external services or real credentials. A fixture exercises scheduling and data processing only.
 
-The validation workflow checks both media executables on each runner and installs missing tools before testing. For the full local video suite, make `ffmpeg` and `ffprobe` available on PATH, including the lavfi test sources and MPEG-4, VP9 and PCM encoders. Run `python -m pytest -q -rs tests/test_video071.py` and check for skipped media cases. These cases build short local test cards and a silent track. Transcript, privacy, reporting and missing-tool checks run without those binaries.
+The validation workflow checks both media executables on each runner and installs missing tools before testing. On Intel macOS runners, the workflow verifies SHA-256 hashes before unpacking the pinned FFmpeg and FFprobe binaries in the temporary runner directory. They are used only with synthetic test inputs and stay outside the distributed Skill. For the full local video suite, make `ffmpeg` and `ffprobe` available on PATH, including the lavfi test sources and MPEG-4, VP9 and PCM encoders. Run `python -m pytest -q -rs tests/test_video071.py` and check for skipped media cases. These cases build short local test cards and a silent track. Transcript, privacy, reporting and missing-tool checks run without those binaries.
 
 ## Distribution checks
 
