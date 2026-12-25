@@ -139,6 +139,12 @@ def test_bilingual_guide_offline(tmp_path):
                 page.evaluate("document.fonts.ready")
                 for size in (desktop, mobile):
                     page.set_viewport_size(size)
+                    if route == "#manager":
+                        title_size = "28px" if size == mobile else "32px"
+                        expect(heading).to_have_css("font-size", title_size)
+                        expect(page.locator("article")).to_have_css("font-size", "16px")
+                        expect(current).to_have_css("font-size", "15px")
+                        expect(page.locator("pre code").first).to_have_css("font-size", "14px")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
                         lang,
                         route,
