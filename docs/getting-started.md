@@ -1,6 +1,6 @@
 # From a product brief to a retest
 
-Already installed? Open the product folder in Codex and send `$persona-swarm doctor`. If Python and the skill are ready, skip to [prepare the decision](#prepare-the-decision) even if the project still needs initialization. You can use the same installation for other products. The [installation guide](installation.md) covers global npx, the optional Manager preview, Windows and manual installations.
+Already installed? Open the product folder in Codex and send `$persona-swarm doctor`. If Python and the skill are ready, skip to [prepare the decision](#prepare-the-decision) even if the project still needs initialization. You can use the same installation for other products. The [installation guide](installation.md) covers global npx, the optional Manager desktop app, Windows and manual installations.
 
 For a private review after collection, run `$persona-swarm review-draft --run ID`. Follow the [citation and signal review steps](../skills/persona-swarm/references/consensus-analysis.md) before finalizing.
 

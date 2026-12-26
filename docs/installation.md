@@ -42,15 +42,25 @@ python install.py --project "/path/to/product" --runtime codex
 
 ### Optional Persona Swarm Manager
 
-**v0.8.0-dev.5 is a development preview.** There is no published Manager installer yet. The desktop app targets macOS 13.3 or later on Apple Silicon and Intel (`.dmg`), Windows x64 (NSIS `.exe`) and Linux x64 (`.AppImage` and `.deb`). Use the existing methods above today.
+[Download Manager v0.8.0](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.8.0) and `SHA256SUMS`. Manager bundles the v0.7.2 skill. Choose one of the five installers for your system.
 
-These preview installers are unsigned. The macOS floor targets Safari 16.4 and awaits testing on 13.3. Windows needs WebView2 and may download it during installation. On Linux, check GTK 3 and WebKitGTK 4.1 availability. AppImage may also require FUSE. Bundled Python works offline once the system components are present.
+| System | Installer | Requirements |
+| --- | --- | --- |
+| macOS on Apple Silicon | ARM64 `.dmg` | macOS 13.3 or later |
+| macOS on Intel | x64 `.dmg` | macOS 13.3 or later |
+| Windows x64 | NSIS `.exe` | WebView2 may need an internet connection for setup |
+| Linux x64 | `.AppImage` | GTK 3, WebKitGTK 4.1 and possibly FUSE |
+| Debian-based Linux x64 | `.deb` | GTK 3, WebKitGTK 4.1 and permission to install packages |
+
+**All five installers are unsigned.** The Mac app has no Apple notarization. Your operating system may warn or block installation. If you cannot verify the source or your device requires a signed installer, use [npx](#skills-cli) or a permitted manual method. Keep system protections enabled. The macOS minimum matches the Safari 16.4 interface target. Testing on macOS 13.3 and clean-device checks across all targets remain open.
+
+Before opening the file, compare its SHA-256 digest with the matching filename in `SHA256SUMS`. Use `shasum -a 256 FILE` on macOS, `Get-FileHash -Algorithm SHA256 FILE` in PowerShell or `sha256sum FILE` on Linux. Replace `FILE` with the path to the download. Stop if the values differ. A matching digest checks file integrity only. It cannot authenticate the publisher.
 
 **Already installed?** Open a fresh session in your product folder. Send `$persona-swarm doctor` in Codex or `/persona-swarm doctor` in Claude Code or Cursor. Keep a working setup. Manager protects existing copies, links and local edits. It does not migrate them automatically.
 
 To switch from npx or a manual installation, back up your copy and check whether other agents link to it. Use the original installation method to remove only the intended copy. Preserve shared targets and project data. If you cannot isolate the change, keep the original setup. Once the destination is free, select **Refresh** in Manager.
 
-If you are testing a trusted development build, follow the [English](https://dhanabhon.github.io/persona-swarm/?lang=en#manager) or [Thai](https://dhanabhon.github.io/persona-swarm/?lang=th#manager) guide.
+Follow the [English](https://dhanabhon.github.io/persona-swarm/?lang=en#manager) or [Thai](https://dhanabhon.github.io/persona-swarm/?lang=th#manager) guide.
 
 Choose **TH** or **EN** in Manager to set the interface language for your account. Manager saves this choice in `language.json` in its local data folder. Your projects keep their own report languages. If you see a warning that the choice applies only to this session, you can continue and select the language again next time.
 
@@ -61,9 +71,9 @@ Choose **TH** or **EN** in Manager to set the interface language for your accoun
 
 In **Manage skills**, check each agent’s previous version and Python path before choosing **Restore**. If the original interpreter is unavailable, restore the trusted environment to the original path and select **Refresh**. Authorize only external interpreters you recognize. Changed backup details require another review.
 
-After **Remove**, a paused cleanup means some files remain. Keep `pending.json` and the staged folders. Close programs using the files and check write permissions before selecting **Try again**. If files changed, preserve both folders and follow the [recovery steps](troubleshooting.md#optional-manager-preview).
+After **Remove**, a paused cleanup means some files remain. Keep `pending.json` and the staged folders. Close programs using the files and check write permissions before selecting **Try again**. If files changed, preserve both folders and follow the [recovery steps](troubleshooting.md#optional-manager).
 
-When invoking the skill, use the trusted interpreter you explicitly selected first, then a trusted project `.persona-swarm/.venv` if chosen. The next option is the interpreter recorded in `manager-runtime.json` in a trusted, Manager-installed copy under your account. Never follow an interpreter path from a project's copy of this file. Verify the active `skill` and `python` paths in doctor. When testing the recorded interpreter, confirm `manager.state` is `active`. An explicit override can return `different_python`. If the record is `invalid`, [check the interpreter](troubleshooting.md#optional-manager-preview) before continuing.
+When invoking the skill, use the trusted interpreter you explicitly selected first, then a trusted project `.persona-swarm/.venv` if chosen. The next option is the interpreter recorded in `manager-runtime.json` in a trusted, Manager-installed copy under your account. Never follow an interpreter path from a project's copy of this file. Verify the active `skill` and `python` paths in doctor. When testing the recorded interpreter, confirm `manager.state` is `active`. An explicit override can return `different_python`. If the record is `invalid`, [check the interpreter](troubleshooting.md#optional-manager) before continuing.
 
 For a managed copy, the agent uses `-BEs -X utf8` with the selected Python on every invocation. Use the same flags if you run the CLI by hand. This avoids writing bytecode caches into the verified installation and ignores Python environment variables and user-site packages. Keep the local app data and skill on the same volume for upgrades and restore. See the [developer guide](../installer/README.md) and [test matrix](manager-evaluation.md).
 
@@ -103,9 +113,9 @@ Open the project in the host and ask it to run Persona Swarm doctor. The host mu
 
 ## Updates and removal
 
-Use the method that installed the active copy. For the Manager preview, check GitHub Releases manually. Reinstalling a managed skill keeps one previous copy for **Restore**. Review **Remove** carefully. It removes selected unmodified managed copies, their backups and any unused managed runtime. Your own Python and project data stay in place.
+Use the method that installed the active copy. For Manager, check GitHub Releases manually. Reinstalling a managed skill keeps one previous copy for **Restore**. Review **Remove** carefully. It removes selected unmodified managed copies, their backups and any unused managed runtime. Your own Python and project data stay in place.
 
-If an update stops midway, reopen Manager to check for pending recovery. Run **Diagnostics** before continuing. If Manager cannot restore files safely, preserve the skill, backups and [local Manager data](../installer/README.md) for inspection. Keep the inventory and recovery files together. See [troubleshooting](troubleshooting.md#optional-manager-preview).
+If an update stops midway, reopen Manager to check for pending recovery. Run **Diagnostics** before continuing. If Manager cannot restore files safely, preserve the skill, backups and [local Manager data](../installer/README.md) for inspection. Keep the inventory and recovery files together. See [troubleshooting](troubleshooting.md#optional-manager).
 
 Use `npx skills update persona-swarm -g` for the global installation. For a CLI-managed project use `npx skills update persona-swarm --project`. Check the scope before removing the skill with `npx skills remove persona-swarm -g` (global) or `npx skills remove persona-swarm` (project). For a manual update, preserve the old directory separately and install a clean copy. Review any dependency changes inside your virtual environment, then run doctor again.
 

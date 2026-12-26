@@ -24,9 +24,9 @@ python -BEs -X utf8 "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --pro
 | No new work appears | Inspect checkpoint for active slots, pause state and remaining budget. Never raise a user-set limit without authorization. |
 | Resume reports changed evidence | Restore the original evidence or start a new run. Preserve the old snapshots for comparison. |
 
-## Optional Manager preview
+## Optional Manager
 
-The [desktop installer](installation.md#optional-persona-swarm-manager) is in development for v0.8.0. If you have no Manager build, use the [global Skills CLI](installation.md#skills-cli). If testing a trusted build, use these checks.
+The [desktop installer](installation.md#optional-persona-swarm-manager) is optional. The v0.8.0 installers are unsigned and the Mac app has no Apple notarization. If your system blocks installation, keep its protections enabled and use the [global Skills CLI](installation.md#skills-cli) where permitted.
 
 | Symptom | What to check |
 |---|---|

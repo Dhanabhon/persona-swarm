@@ -2,7 +2,7 @@
 
 # Persona Swarm
 
-[![Persona Swarm version](https://img.shields.io/github/v/tag/Dhanabhon/persona-swarm?sort=semver&label=version&color=097161)](https://github.com/Dhanabhon/persona-swarm/releases)
+[![Latest repository tag](https://img.shields.io/github/v/tag/Dhanabhon/persona-swarm?sort=semver&label=latest%20tag&color=097161)](https://github.com/Dhanabhon/persona-swarm/releases)
 [![Persona Swarm installs on skills.sh](https://skills.sh/b/dhanabhon/persona-swarm)](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm)
 
 Persona Swarm uses AI persona simulation for UX testing and product validation. Give it a task and a screenshot or transcript. Each agent takes on a different persona and reviews the material independently. The report shows where the agents disagree and which questions to take into user research.
@@ -11,7 +11,7 @@ In the [Pocket Pages demo](#first-evaluation), a journal app offers a seven-day 
 
 **[English user guide](https://dhanabhon.github.io/persona-swarm/?lang=en) · [คู่มือภาษาไทย](https://dhanabhon.github.io/persona-swarm/?lang=th)**
 
-[View on skills.sh](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm) · [Use cases](https://dhanabhon.github.io/persona-swarm/?lang=en#cases) · [Install with npx](#install-with-npx) · [Review your project](https://dhanabhon.github.io/persona-swarm/?lang=en#project) · [Try the demo](#first-evaluation) · [Example output](#example-output)
+[View on skills.sh](https://www.skills.sh/dhanabhon/persona-swarm/persona-swarm) · [Use cases](https://dhanabhon.github.io/persona-swarm/?lang=en#cases) · [Install with npx](#install-with-npx) · [Desktop installer](docs/installation.md#optional-persona-swarm-manager) · [Review your project](https://dhanabhon.github.io/persona-swarm/?lang=en#project) · [Try the demo](#first-evaluation) · [Example output](#example-output)
 
 [Case studies](#case-studies) · [Roadmap to v1.0.0](ROADMAP.md) · [Proposed release criteria](ROADMAP.md#v100-readiness-criteria)
 
@@ -254,9 +254,11 @@ npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 
 Open a fresh Codex session in your product folder and send **`$persona-swarm doctor`**. Python 3.11+ handles local validation, scoring and reports. The agent can run it for you. If the environment is ready, continue to [your first evaluation](#first-evaluation). Repeat the check when changing projects. A working environment can serve multiple projects.
 
-**Optional desktop installation · v0.8.0-dev.5 preview**
+**Optional desktop installation · [Persona Swarm Manager v0.8.0](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.8.0)**
 
-[Persona Swarm Manager](docs/installation.md#optional-persona-swarm-manager) offers an isolated Python or an existing trusted interpreter. It targets macOS 13.3+ (Apple Silicon or Intel), Windows x64 with WebView2 and Linux x64 with GTK 3 and WebKitGTK 4.1. No public Manager download is available yet. If testing Manager, use **Bundled Python** for the shared runtime. For manual commands against a managed skill, use the selected interpreter with `-BEs -X utf8` to prevent Python from writing bytecode into the installation. See [development builds](installer/README.md) and [how we test installation](docs/manager-evaluation.md).
+Manager installs the v0.7.2 skill using bundled Python or an existing trusted interpreter. It targets macOS 13.3+ (Apple Silicon or Intel), Windows x64 with WebView2 and Linux x64 with GTK 3 and WebKitGTK 4.1. The five installers are unsigned. The Mac app has no Apple notarization. Check the [system requirements and SHA-256 instructions](docs/installation.md#optional-persona-swarm-manager) before opening the download.
+
+Choose **Bundled Python** for the shared runtime. For manual commands against a managed skill, use the selected interpreter with `-BEs -X utf8` to prevent Python from writing bytecode into the installation. See [development builds](installer/README.md) and [how we test installation](docs/manager-evaluation.md).
 
 ### Optional project environment
 
@@ -279,7 +281,7 @@ python -BEs -X utf8 "$HOME/.agents/skills/persona-swarm/scripts/doctor.py" --pro
 
 If `doctor.py` reports `needs_init`, open the project in your client and ask it to initialize Persona Swarm. In `.persona-swarm/product.md`, describe the task and how you'll know it succeeded. Remove personal details and secrets from the material you share.
 
-[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Release downloads](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.2)
+[Installation and updates](docs/installation.md) · [Compatibility and test results](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Skill ZIP v0.7.2](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.7.2)
 
 ### Choose your client
 

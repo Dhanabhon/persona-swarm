@@ -117,7 +117,7 @@ function overview() {
   </div>
   <div class="routes">${["project", "demo", "retest"].map(id => `<a href="#${id}">${icon(pages[id][2])} ${title(id)}</a>`).join("")}</div>
   <section class="quick"><h2>${t("เริ่มใช้กับโปรเจกต์จริง", "Start with your own project")}</h2>
-    <p class="choice">${t("สกิลใช้ Python ตรวจคำตอบและคำนวณคะแนน", "The skill uses Python to validate responses and calculate scores.")} <a href="#manager">${t("ดูทางเลือกและสถานะ Manager", "Compare setup options and see Manager status")} ${icon("right")}</a></p>
+    <p class="choice">${t("สกิลใช้ Python ตรวจคำตอบและคำนวณคะแนน", "The skill uses Python to validate responses and calculate scores.")} <a href="#manager">${t("ติดตั้งพร้อม Python ด้วย Manager", "Install with Python using Manager")} ${icon("right")}</a></p>
     <ol>${steps.map(([heading, text, command, id]) => `<li>
       <h3><a href="#${id}">${t(...heading)} ${icon("right")}</a></h3>
       <p>${prose(t(...text))}</p>${snippet(typeof command === "function" ? command() : command)}</li>`).join("")}</ol>
@@ -163,7 +163,7 @@ function footer(id) {
   const i = order.indexOf(id);
   return `<footer>${i ? `<a href="#${order[i-1]}">${icon("left")} ${title(order[i-1])}</a>` : ""}
     ${i + 1 < order.length ? `<a class="next" href="#${order[i+1]}">${title(order[i+1])} ${icon("right")}</a>` : ""}
-    <small>${id === "manager" ? t("Manager · v0.8.0 อยู่ระหว่างพัฒนา", "Manager · v0.8.0 in development") : "Persona Swarm · v0.7.2"}</small></footer>`;
+    <small>${id === "manager" ? "Manager · v0.8.0" : "Persona Swarm · v0.7.2"}</small></footer>`;
 }
 
 function render() {
@@ -192,7 +192,7 @@ function render() {
   }
   nav.setAttribute("aria-label", t("สารบัญ", "Contents"));
   nav.innerHTML = groups.map(([th, en, members]) => `<div class="group"><strong>${t(th, en)}</strong>
-    ${members.map(key => `<a href="#${key}" ${key === id ? 'aria-current="page"' : ""}>${icon(pages[key][2])}${key === "manager" ? `Manager <small>${t("กำลังพัฒนา", "In dev")}</small>` : title(key)}</a>`).join("")}</div>`).join("");
+    ${members.map(key => `<a href="#${key}" ${key === id ? 'aria-current="page"' : ""}>${icon(pages[key][2])}${key === "manager" ? "Manager <small>v0.8.0</small>" : title(key)}</a>`).join("")}</div>`).join("");
   main.innerHTML = (id === "overview" ? overview() : chapter(id)) + footer(id);
   window.scrollTo(0, 0);
   if (section) document.getElementById(`${id}/${section}`)?.scrollIntoView();

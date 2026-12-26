@@ -27,11 +27,11 @@ Use a clean snapshot per trial. Include both a ready machine and a machine missi
 
 For each format, run a clean install in Thai and English. Include Thai characters and spaces in paths, an existing project, a fresh project and a conflicting manual skill. Check Codex, Claude Code and Cursor separately where available. Record unavailable host/OS combinations as **unverified**. A successful build or a local configuration file cannot establish agent support.
 
-### Retest the 0.8.0-dev.5 preview
+### Retest Manager v0.8.0
 
 For both Mac DMGs, check `LSMinimumSystemVersion` is 13.3 and every checked Mach-O deployment target is at most 13.3. Test WebKit, installation and recovery on a clean 13.3 system before claiming minimum-version compatibility. Record WebView2 availability on Windows and GTK 3, WebKitGTK 4.1 and any FUSE requirement on Linux.
 
-Repeat these checks through the packaged app in both languages. Record the observed result separately for each target. Retain the earlier language, agent selection, dependency and installation checks.
+Repeat the dev.5 regression checks through the packaged v0.8.0 app in both languages. Record the observed result separately for each target. Retain the earlier language, agent selection, dependency and installation checks.
 
 | Scenario | Pass condition |
 | --- | --- |
@@ -66,7 +66,7 @@ Repeat these checks through the packaged app in both languages. Record the obser
 | 9. Legacy paths | Repeat the CLI and manual installation checks and an existing project evaluation with Manager absent. Existing installations require no migration. |
 | 10. Real host | Use the [Manager-only setup below](#manager-only-host-check), then follow the worker and report checks in the [native smoke test](../CONTRIBUTING.md#native-smoke-test). Record discovery, isolation, actual worker count, completion and evidence. Never pass old answers to workers. A fixture or simulated IPC response cannot pass this check. |
 
-Record each attempt as pass, fail, blocked or unverified, with the step, reason and reproducible evidence. Require all applicable checks for a claimed target, zero unauthorized changes and zero parity differences. Review licenses, integrity, signing, macOS notarization and clean-device launch before public distribution. Do not infer success on one architecture from another.
+Record each attempt as pass, fail, blocked or unverified, with the step, reason and reproducible evidence. Require all applicable checks for a claimed target, zero unauthorized changes and zero parity differences. Review licenses, integrity, signing, macOS notarization and clean-device launch before public distribution. For v0.8.0, record the missing signatures and notarization as open issues. Keep untested devices marked unverified. Do not infer success on one architecture from another.
 
 ### Manager-only host check
 

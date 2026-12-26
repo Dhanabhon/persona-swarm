@@ -4,7 +4,7 @@ This guide covers the local editor. The [Cursor skills guide](https://cursor.com
 
 ## Install once for your account
 
-Use `npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a cursor` or keep a working installation. The optional [Manager preview](../installation.md#optional-persona-swarm-manager) targets `~/.cursor/skills/persona-swarm`. Confirm discovery in a new session. Account installations need no second project copy. When testing Manager, run `/persona-swarm doctor` and check the `skill` and `python` paths. Expect `manager.state` to be `active` when using the recorded interpreter.
+Use `npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a cursor` or keep a working installation. The optional [Manager](../installation.md#optional-persona-swarm-manager) targets `~/.cursor/skills/persona-swarm`. Confirm discovery in a new session. Account installations need no second project copy. When using Manager, run `/persona-swarm doctor` and check the `skill` and `python` paths. Expect `manager.state` to be `active` when using the recorded interpreter.
 
 ## Install in the project
 

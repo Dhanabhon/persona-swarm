@@ -1,10 +1,12 @@
 # Persona Swarm roadmap to v1.0.0
 
-**Current release · v0.7.2** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
+**[Manager v0.8.0](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.8.0) · Skill v0.7.2** · [Release history](CHANGELOG.md) · [Verification record](docs/acceptance.md)
 
 The goal for v1.0.0 is a repeatable product evaluation process with published evidence of where simulated findings agree with human observations and where they diverge. We plan to keep the limit at 100 personas while improving the quality of the evidence.
 
 ## What ships today
+
+[Manager v0.8.0](docs/installation.md#optional-persona-swarm-manager) offers per-account desktop installation on macOS, Windows and Linux. Its installers are unsigned. The skill, its evaluation logic and existing installation routes stay at v0.7.2.
 
 v0.7.2 adds opt-in [progressive disclosure](skills/persona-swarm/references/progressive.md) for shared video and plain-text documents. Each participant records a decision before the next checkpoint opens.
 
@@ -33,7 +35,7 @@ The following milestones are proposals. The estimates assume continuous developm
 | v0.7.4 | Document Evidence & Capability Detection | Planned |
 | v0.7.5 | Reader Personas & Reading Behavior | Planned |
 | v0.7.6 | Reader Intelligence & Comprehension | Planned |
-| v0.8.0 | Optional Persona Swarm Manager and human validation | Manager in development · research estimate 4–8 weeks |
+| v0.8.0 | Optional Persona Swarm Manager and human validation | Manager released · research estimate 4–8 weeks |
 | v0.9.0 | Release candidate | 1–2 weeks |
 | v1.0.0 | Stable release | After validation |
 
@@ -190,7 +192,7 @@ Review the question before starting workers. A strict deadline can determine a d
 
 ### v0.8.0 · Persona Swarm Manager and research validation
 
-The two tracks can proceed independently. The optional Manager preview can be tested against the current engine while v0.7.x development continues. Keep the skill version, Manager build, runtime and study baseline distinct. A passing installer check provides no evidence of product impact.
+The two tracks can proceed independently. Manager v0.8.0 bundles the v0.7.2 skill while v0.7.x development continues. Keep the skill version, Manager build, runtime and study baseline distinct. A passing installer check provides no evidence of product impact.
 
 #### A · Installation and portability
 
@@ -203,7 +205,7 @@ The two tracks can proceed independently. The optional Manager preview can be te
 | A5 | Build and verify macOS 13.3+ Apple Silicon and Intel DMGs, Windows x64 NSIS and Linux x64 AppImage and deb. | Native build, clean-machine checks, matching offline scorecards, license review, checksums and platform trust checks for each advertised download. |
 | A6 | Reinstall, restore the previous copy and remove selected installations. | Exercise interrupted updates, persistent warnings, reviewed external Python restores, shared runtimes, modified files and resumable cleanup in disposable accounts. Verify the old and new installation paths independently. |
 
-The [Manager development guide](installer/README.md) covers the preview. Apply the [Manager evaluation plan](docs/manager-evaluation.md) per target. Keep the existing installation channels usable throughout. Approve public distribution separately after testing.
+The [Manager development guide](installer/README.md) covers the desktop builds. Apply the [Manager evaluation plan](docs/manager-evaluation.md) per target. Keep the existing installation channels usable throughout. Approve public distribution separately after testing. Signing, macOS notarization and clean-device validation remain open for the unsigned release.
 
 #### B · Human validation and recommendation outcomes
 

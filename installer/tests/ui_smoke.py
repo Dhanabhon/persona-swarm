@@ -8,7 +8,7 @@ DIST = Path(__file__).resolve().parents[1] / "dist"
 FIXTURE = """
 window.requests = [];
 window.snapshot = {
-  version: "0.8.0-dev.5", platform: "aarch64-apple-darwin", payloadReady: true,
+  version: "0.8.0", platform: "aarch64-apple-darwin", payloadReady: true,
   runtimePath: "/Users/demo/Library/Application Support/Persona Swarm/runtimes",
   runtimeBytes: 95750000, skillBytes: 2400000,
   agents: [
@@ -166,7 +166,7 @@ def check_backup_review(page, button, path):
     expect(previous).to_contain_text("ยังคืนค่าไม่ได้")
     button("EN").click()
     page.evaluate("snapshot.agents[0].canRollback = snapshot.agents[0].previous.available = true")
-    page.evaluate("snapshot.agents[0].previous.version = '0.8.0-dev.4'")
+    page.evaluate("snapshot.agents[0].previous.version = '0.8.0-dev.5'")
     page.evaluate("b => Object.assign(snapshot.agents[1], {previous:b, canRollback:true})", backup)
     button("Refresh").click()
     agents.first.check()
@@ -178,7 +178,7 @@ def check_backup_review(page, button, path):
         button(lang).click()
         button(action).click()
         for item in [previous, dialog.locator(".backup").first]:
-            expect(item).to_contain_text("0.8.0-dev.4")
+            expect(item).to_contain_text("0.8.0-dev.5")
             expect(item).to_contain_text(label)
             expect(item).to_contain_text(path)
         expect(dialog.locator(".backup").nth(1)).to_contain_text(backup["python"])

@@ -60,7 +60,7 @@ def test_bilingual_guide_offline(tmp_path):
         heading = page.locator("main h1")
         page.locator("main a[href='#manager']").first.click()
         expect(heading).to_have_text("Persona Swarm Manager")
-        expect(page.locator(".notice").first).to_contain_text("อยู่ระหว่างพัฒนา")
+        expect(page.locator(".notice").first).to_contain_text("ไม่มีลายเซ็นดิจิทัล")
         page.locator("#search").click()
         page.locator("#query").fill("Persona Swarm Manager")
         expect(page.locator("#results a").first).to_have_attribute("href", "#manager")
@@ -106,10 +106,28 @@ def test_bilingual_guide_offline(tmp_path):
                 expect(heading).to_be_visible()
                 if route == "#manager":
                     expect(heading).to_have_text("Persona Swarm Manager")
-                    status = "อยู่ระหว่างพัฒนา" if lang == "th" else "in development"
-                    expect(page.locator(".notice").first).to_contain_text(status)
+                    release = "https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.8.0"
+                    expect(page.locator(f"article a[href='{release}']")).to_be_visible()
+                    expect(current).to_contain_text("v0.8.0")
+                    expect(page.locator("footer small")).to_have_text("Manager · v0.8.0")
+                    expect(page.locator("article")).not_to_contain_text("v0.8.0-dev")
+                    notice = page.locator(".notice").first
+                    expect(notice).to_contain_text("ไม่มีลายเซ็นดิจิทัล" if lang == "th" else "unsigned")
+                    expect(notice).to_contain_text(
+                        "notarization" if lang == "th" else "not notarized"
+                    )
                     for term in (
-                        "v0.8.0-dev.5",
+                        "v0.8.0",
+                        "aarch64.dmg",
+                        "x64.dmg",
+                        "x64-setup.exe",
+                        "amd64.deb",
+                        "amd64.AppImage",
+                        "SHA256SUMS",
+                        "shasum -a 256",
+                        "Get-FileHash",
+                        "sha256sum",
+                        "หากไม่ตรงให้หยุด" if lang == "th" else "Stop if they differ",
                         "macOS 13.3+",
                         "Safari 16.4",
                         "WebView2",
@@ -143,7 +161,7 @@ def test_bilingual_guide_offline(tmp_path):
                     expect(page.locator("article a[href='#install/3']")).to_be_visible()
                     expect(page.locator("article h2")).to_have_count(4)
                     expect(page.locator("footer a.next")).to_have_attribute("href", "#project")
-                    expect(page.locator("article a[href*='releases/download']")).to_have_count(0)
+                    expect(page.locator("article a.related[href='#manager/2']")).to_be_visible()
                 elif route != "#overview":
                     expect(heading).to_have_text(current.text_content())
                 code = page.locator("main pre code").all_text_contents()

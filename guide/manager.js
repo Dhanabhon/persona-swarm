@@ -5,10 +5,11 @@ function managerGuide(lang) {
       "Manager เป็นแอปสำหรับผู้ที่อยากติดตั้งสกิลโดยไม่ต้องพิมพ์คำสั่ง เลือกใช้ Python ที่มาพร้อมแอปหรือชุดที่เตรียมไว้เองได้",
       "Manager is an optional desktop installer. Choose the Python included with the app or use an environment you already maintain."
     )],
-    ["note", t("v0.8.0-dev.5 อยู่ระหว่างพัฒนา", "v0.8.0-dev.5 is in development"), t(
-      "Manager รุ่นนี้ใช้สำหรับทดสอบ ยังไม่มีตัวติดตั้งรุ่นเผยแพร่ หากต้องการใช้ Persona Swarm ตอนนี้ ให้ติดตั้งด้วย npx หรือเลือกวิธีอื่นด้านล่าง",
-      "This Manager build is for testing. There is no public release yet. To use Persona Swarm today, install with npx or use the manual route below."
+    ["note", t("ก่อนดาวน์โหลด Manager v0.8.0", "Before downloading Manager v0.8.0"), t(
+      "ตัวติดตั้งไม่มีลายเซ็นดิจิทัลของผู้เผยแพร่ และแอป macOS ยังไม่ผ่านการรับรองจาก Apple (notarization) หากระบบบล็อกการติดตั้ง ให้คงการตั้งค่าความปลอดภัยไว้แล้วเลือกวิธี npx หรือติดตั้งเอง",
+      "These installers are unsigned. Apple has not notarized the macOS app. If your system blocks installation, keep its security settings in place and use npx or the manual option."
     )],
+    ["link", t("เลือกตัวติดตั้งและตรวจไฟล์ก่อนเปิด", "Choose an installer and verify your download"), "#manager/2"],
     ["link", t("ติดตั้งสกิลแบบ Global ด้วย npx", "Install the skill globally with npx"), "#install"],
     ["link", t("ติดตั้งในโปรเจกต์เดียว", "Install for one project"), "#install/3"],
     ["link", t("ใช้ไฟล์ ZIP หรือ install.py", "Use a ZIP or install.py"), "https://github.com/Dhanabhon/persona-swarm/blob/main/docs/installation.md"],
@@ -40,19 +41,30 @@ function managerGuide(lang) {
       "Select Python directly in a trusted environment, for example `.venv/bin/python` or `.venv/Scripts/python.exe`. If a shim or wrapper starts Python at a different path, Manager stops before replacing your existing skill."
     )],
     ["link", t("ให้ Codex ตรวจความพร้อม หรือเตรียมสภาพแวดล้อมแยกเอง", "Check readiness in Codex or set up your own environment"), "#project/1"],
-    ["h2", t("สำหรับผู้ทดสอบ Manager", "Testing a development build")],
+    ["h2", t("ดาวน์โหลดและติดตั้ง Manager", "Download and install Manager")],
+    ["link", t("ดาวน์โหลด Manager v0.8.0 จาก GitHub Releases", "Download Manager v0.8.0 from GitHub Releases"), "https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.8.0"],
     ["p", t(
-      "ใช้เฉพาะแพ็กเกจจากแหล่งที่คุณเชื่อถือ ตรวจระบบปฏิบัติการและซีพียูให้ตรงกับเครื่อง รายการนี้คือเป้าหมายในการทดสอบ บางเครื่องอาจต้องมีส่วนประกอบของระบบเพิ่มเติม",
-      "Use only a trusted build that matches your operating system and processor. These are test targets. A device may still need additional system components."
+      "ในหัวข้อ Assets เลือกไฟล์ที่ลงท้ายตรงกับระบบและชิปของเครื่องเพียงไฟล์เดียว พร้อมดาวน์โหลด `SHA256SUMS` จากรุ่นเดียวกัน",
+      "Under Assets, choose one installer by matching its filename ending to your system and processor. Download `SHA256SUMS` from the same release."
     )],
     ["facts", [
-      ["macOS 13.3+", "Apple Silicon / Intel · `.dmg`"],
-      ["Windows", "x64 · NSIS `.exe` · WebView2"],
-      ["Linux", "x64 · `.AppImage` / `.deb` · GTK 3 · WebKitGTK 4.1"]
+      ["macOS 13.3+ · Apple Silicon", "`aarch64.dmg`"],
+      ["macOS 13.3+ · Intel", "`x64.dmg`"],
+      ["Windows x64", "`x64-setup.exe` · NSIS · WebView2"],
+      ["Linux x64 · AppImage", "`amd64.AppImage`"],
+      ["Linux x64 · Debian / Ubuntu", "`amd64.deb`"]
     ]],
     ["p", t(
-      "รุ่นทดสอบนี้ยังไม่ได้ลงนามรับรองผู้เผยแพร่ กำหนด macOS ขั้นต่ำไว้ที่ 13.3 ตามเป้าหมาย Safari 16.4 ของหน้าจอแอป ยังต้องทดสอบบนเครื่องรุ่นขั้นต่ำ หาก Windows ยังไม่มี WebView2 อาจต้องใช้อินเทอร์เน็ตเพื่อติดตั้ง ส่วน AppImage บน Linux อาจต้องใช้ FUSE",
-      "These previews are unsigned. The macOS minimum of 13.3 matches the Safari 16.4 interface target. Testing on that minimum is still pending. Windows may need internet access to install WebView2. AppImage may require FUSE on Linux."
+      "กำหนด macOS ขั้นต่ำ 13.3 ตามเป้าหมาย Safari 16.4 ยังไม่ได้ทดสอบบน macOS 13.3 โดยตรง Windows อาจต้องใช้อินเทอร์เน็ตเพื่อติดตั้ง WebView2 ส่วน Linux ต้องมี GTK 3 และ WebKitGTK 4.1 และ AppImage อาจต้องใช้ FUSE",
+      "The macOS minimum of 13.3 matches the Safari 16.4 interface target. Testing on macOS 13.3 is still pending. Windows may need internet access to install WebView2. Linux needs GTK 3 and WebKitGTK 4.1. AppImage may also require FUSE."
+    )],
+    ["note", t("ตรวจ SHA-256 ก่อนเปิดไฟล์", "Check SHA-256 before opening the file"), t(
+      "ใช้เครื่องมือตรวจ SHA-256 หรือพิมพ์ `shasum -a 256` บน Mac, `Get-FileHash` ใน Windows PowerShell หรือ `sha256sum` บน Linux ตามด้วยเว้นวรรคและพาธไฟล์ในเครื่องหมายคำพูด เทียบค่ากับบรรทัดชื่อไฟล์เดียวกันใน `SHA256SUMS` หากไม่ตรงให้หยุด ค่าที่ตรงกันยืนยันได้เพียงว่าไฟล์ตรงกับรายการที่ตรวจ",
+      "Use a SHA-256 utility or run `shasum -a 256` on macOS, `Get-FileHash` in Windows PowerShell or `sha256sum` on Linux followed by a space and the quoted file path. Compare the result with that filename’s entry in `SHA256SUMS`. Stop if they differ. A match verifies file integrity only."
+    )],
+    ["p", t(
+      "บน Mac เปิด DMG ลากแอปไปที่ Applications แล้วนำดิสก์ออก บน Windows เปิดตัวติดตั้ง ส่วน Linux ใช้ตัวจัดการแพ็กเกจติดตั้งไฟล์ .deb หรืออนุญาตให้เรียกใช้ไฟล์ AppImage จากนั้นเปิด Manager",
+      "On macOS, open the DMG, drag the app to Applications and eject the disk image. On Windows, run the installer. On Linux, install the .deb with your package manager or mark the AppImage as executable. Then open Manager."
     )],
     ["p", t(
       "เลือก `TH` หรือ `EN` ที่มุมขวาบนของ Manager แอปจะจำภาษาที่เลือกล่าสุดไว้สำหรับบัญชีนี้ ภาษาของรายงานยังใช้ค่าที่ตั้งไว้ในแต่ละโปรเจกต์ หากบันทึกไม่ได้ แอปจะแจ้งว่าใช้ภาษาที่เลือกได้เฉพาะครั้งนี้",

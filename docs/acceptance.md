@@ -1,8 +1,8 @@
 # Persona Swarm acceptance record
 
-## v0.8.0 Manager development preview
+## v0.8.0 Manager
 
-The [dev.5 test matrix](manager-evaluation.md#retest-the-080-dev5-preview) covers the current preview. Record results by commit and target, separating hosted checks from clean installations.
+The [v0.8.0 installers](https://github.com/Dhanabhon/persona-swarm/releases/tag/v0.8.0) bundle the v0.7.2 skill. The packages are unsigned and the Mac app has no Apple notarization. Clean-device checks, including macOS 13.3, remain open. Apply the [regression matrix](manager-evaluation.md#retest-manager-v080) to each build. Record results by commit and target, separating hosted checks from clean installations.
 
 ### Historical dev.1 results
 

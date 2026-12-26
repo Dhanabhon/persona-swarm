@@ -12,7 +12,7 @@ function installation(lang) {
       "AI จำลองมุมมองผู้ใช้ ส่วน Python ตรวจรูปแบบคำตอบ คำนวณคะแนน และสร้างรายงานในเครื่อง คุณไม่ต้องเขียนโปรแกรมเอง คำสั่ง npx ด้านล่างติดตั้งเฉพาะสกิล ก่อนประเมินต้องมี Python และไลบรารีที่รองรับ",
       "AI simulates user perspectives. Python checks response formats, calculates scores and builds reports locally. You do not need to write code. The npx command installs the skill only. A working Python environment with the required packages is still needed for evaluation."
     )],
-    ["link", t("เปรียบเทียบวิธีติดตั้งและดูสถานะ Manager รุ่น v0.8.0", "Compare installation options and check Manager v0.8.0 status"), "#manager"],
+    ["link", t("ติดตั้งพร้อม Python ด้วย Manager v0.8.0", "Install with bundled Python using Manager v0.8.0"), "#manager"],
     ["h2", t("ติดตั้งครั้งเดียวด้วย npx", "Install once with npx")],
     ["p", t(
       "ใช้ Node.js ที่มี `npx` เปิด Terminal ที่โฟลเดอร์ใดก็ได้ แล้วรันคำสั่งนี้ จากนั้นให้ Codex ตรวจ Python ในโปรเจกต์ของคุณ",

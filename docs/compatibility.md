@@ -2,9 +2,9 @@
 
 For adversarial runs, check that the host can launch five additional isolated reviewers. They can run in batches after the persona assignments. A host with only one free slot can run them sequentially. Without independent workers, adversarial review is unavailable. See [acceptance records by release](acceptance.md).
 
-## v0.8.0 optional Manager preview
+## v0.8.0 optional Manager
 
-The [desktop installer](installation.md#optional-persona-swarm-manager) targets user-level copies for Codex, Claude Code and Cursor. The [verification record](acceptance.md#v080-manager-development-preview) distinguishes package tests, Codex discovery and live evaluations. The earlier CLI results below apply to their original methods. The Manager preview does not change the ten-client CLI distribution or supply an AI host.
+The [desktop installer](installation.md#optional-persona-swarm-manager) targets user-level copies for Codex, Claude Code and Cursor. The [verification record](acceptance.md#v080-manager) distinguishes package tests, Codex discovery and live evaluations. The earlier CLI results below apply to their original methods. Manager does not change the ten-client CLI distribution or supply an AI host.
 
 ## v0.7.2 progressive disclosure
 
