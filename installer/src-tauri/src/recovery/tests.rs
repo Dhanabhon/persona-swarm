@@ -37,12 +37,19 @@ fn initial(store: &Store, backup: bool) -> Result<Inventory> {
 
 fn interrupt(store: &Store, phase: &str) -> Result<()> {
     let _lock = store.lock()?;
+    if phase == "partial-cleanup" {
+        partial_cleanup(store)?;
+        std::process::exit(73);
+    }
     let live = store.skill("codex")?;
     let backup = store.previous("codex");
     let mut data = if phase == "install" {
         Inventory::default()
     } else {
-        initial(store, matches!(phase, "rollback" | "uninstall"))?
+        initial(
+            store,
+            matches!(phase, "rollback" | "uninstall" | "committed-uninstall"),
+        )?
     };
     if phase == "undo-reinstall" {
         data.previous
@@ -61,9 +68,13 @@ fn interrupt(store: &Store, phase: &str) -> Result<()> {
             changes.relocate(&backup, &live)?;
             changes.relocate(&new, &backup)?;
         }
-        "uninstall" => {
+        "uninstall" | "committed-uninstall" => {
             changes.relocate(&backup, &changes.work("older-codex"))?;
             changes.relocate(&live, &changes.work("old-codex"))?;
+            if phase == "committed-uninstall" {
+                // dev.4 persisted only the rename journal at this point.
+                changes.commit(&Inventory::default())?;
+            }
         }
         "undo-reinstall" => {
             // Failure to persist an unchanged inventory, followed by an exit
@@ -113,6 +124,8 @@ fn recover_after_process_exit() -> Result<()> {
         "uninstall",
         "committed",
         "undo-reinstall",
+        "partial-cleanup",
+        "committed-uninstall",
     ] {
         let tmp = tempfile::tempdir()?;
         let home = tmp.path().join("ทดสอบ Recovery");
@@ -143,8 +156,11 @@ fn recover_after_process_exit() -> Result<()> {
         assert!(!store.root.join(PENDING).exists());
         let data = store.inventory()?;
         let state = store.inspect(&data, "codex")?;
-        if phase == "install" {
+        if matches!(phase, "install" | "partial-cleanup" | "committed-uninstall") {
             assert_eq!(state, "available");
+            assert!(!fs::read_dir(&store.root)?
+                .flatten()
+                .any(|e| e.file_name().to_string_lossy().starts_with("install-")));
         } else {
             assert_eq!(state, "managed");
             assert_eq!(
@@ -313,5 +329,166 @@ fn failed_update_preflights_all_directories_before_undo() -> Result<()> {
     assert_eq!(fs::read_to_string(live.join("SKILL.md"))?, "two");
     assert_eq!(fs::read_to_string(backup.join("note"))?, "keep");
     assert!(store.root.join(PENDING).is_file());
+    Ok(())
+}
+
+#[cfg(all(unix, has_payload))]
+#[test]
+fn readonly_scripts_report_partial_uninstall_and_retry_under_lock() -> Result<()> {
+    use crate::manager::Action;
+    use std::os::unix::fs::PermissionsExt;
+
+    let (_temp, app) = crate::tests::sandbox()?;
+    let ids = ["codex".to_owned()];
+    app.change(&ids, Action::Install(None))?;
+    let store = &app.store;
+    let scripts = store.skill("codex")?.join("scripts");
+    let permissions = scripts.metadata()?.permissions();
+    fs::set_permissions(&scripts, fs::Permissions::from_mode(0o555))?;
+    let result = app.change(&ids, Action::Uninstall);
+    let pending = store.root.join(PENDING);
+    let stage = fs::read_dir(&store.root)?
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| p.join("old-codex/scripts").is_dir());
+    let retry = app.status();
+
+    // Some CI runners can delete read-only contents (for example root).
+    // No leftovers is a successful cleanup on those machines.
+    let Some(stage) = stage else {
+        result?;
+        retry?;
+        assert!(!pending.exists());
+        return Ok(());
+    };
+    let remaining = stage.join("old-codex/scripts");
+    fs::set_permissions(&remaining, permissions)?;
+    for err in [result.err(), retry.err()] {
+        let err = err.context("Unreported cleanup failure")?;
+        assert!(err.is::<CleanupRequired>(), "{err:#}");
+        assert!(format!("{err:#}").contains(&remaining.display().to_string()));
+        let message = crate::command_error(err);
+        assert_eq!(message["kind"], "cleanup");
+        assert_eq!(message["removed"], serde_json::json!(["Codex"]));
+    }
+    assert!(pending.is_file() && fs::read_dir(&remaining)?.next().is_some());
+    assert!(store.inventory()?.active.is_empty());
+    assert!(!store.skill("codex")?.exists());
+    let status = serde_json::to_value(app.status()?)?;
+    assert_eq!(status["recovered"], true);
+    assert!(!pending.exists() && !stage.exists());
+    assert_eq!(store.inspect(&store.inventory()?, "codex")?, "available");
+    assert!(!store.lock()?.recovered);
+    Ok(())
+}
+
+// Set up the exact committed cleanup phase and remove just one owned file.
+// On retry a whole-tree fingerprint would no longer match.
+fn partial_cleanup(store: &Store) -> Result<PathBuf> {
+    let live = store.skill("codex")?;
+    let mut data = initial(store, false)?;
+    fs::write(live.join("first.txt"), "first")?;
+    let hash = fingerprint(&live)?;
+    data.active.get_mut("codex").unwrap().hash = hash.clone();
+    store.save(&data)?;
+    let mut changes = Changes::new(store)?;
+    let old = changes.work("old-codex");
+    changes.relocate_checked(&live, &old, &hash)?;
+    changes.commit(&Inventory::default())?;
+    let journal = &mut changes.journal;
+    journal.prepared.insert(old.clone(), hash);
+    journal.cleanup = Some(Cleanup::capture(&journal.stage, &journal.prepared)?);
+    journal.write(store)?;
+    fs::remove_file(old.join("first.txt"))?;
+    Ok(old)
+}
+
+#[test]
+fn cleanup_retry_protects_new_changed_and_linked_files() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let store = fixture(tmp.path());
+    let lock = store.lock()?;
+    let old = partial_cleanup(&store)?;
+    let original = old.join("SKILL.md");
+    let note = old.join("user.txt");
+    fs::write(&note, "preserve")?;
+    drop(lock);
+    assert!(store.lock().err().unwrap().is::<CleanupRequired>());
+    assert_eq!(fs::read_to_string(&note)?, "preserve");
+    assert_eq!(fs::read_to_string(&original)?, "one");
+    fs::rename(&note, tmp.path().join("user-backup.txt"))?;
+    fs::write(&original, "edited")?;
+    assert!(store.lock().err().unwrap().is::<CleanupRequired>());
+    assert_eq!(fs::read_to_string(&original)?, "edited");
+    #[cfg(unix)]
+    {
+        let outside = tmp.path().join("outside");
+        fs::write(&outside, "one")?;
+        fs::rename(&original, tmp.path().join("edited.md"))?;
+        std::os::unix::fs::symlink(&outside, &original)?;
+        assert!(store.lock().err().unwrap().is::<CleanupRequired>());
+        assert!(original.is_symlink());
+        assert_eq!(fs::read_to_string(outside)?, "one");
+        fs::remove_file(&original)?;
+    }
+    fs::write(&original, "one")?;
+    assert!(store.lock()?.recovered);
+    assert!(!old.exists() && !store.root.join(PENDING).exists());
+    Ok(())
+}
+
+#[test]
+fn cleanup_retry_after_stage_has_been_removed() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let store = fixture(tmp.path());
+    let lock = store.lock()?;
+    let old = partial_cleanup(&store)?;
+    fs::remove_file(old.join("SKILL.md"))?;
+    fs::remove_dir(&old)?;
+    fs::remove_dir(old.parent().unwrap())?;
+    drop(lock);
+    assert!(store.lock()?.recovered);
+    assert!(!store.root.join(PENDING).exists());
+    assert!(!store.lock()?.recovered);
+    Ok(())
+}
+
+#[cfg(windows)]
+#[test]
+fn cleanup_retries_after_windows_file_lock_is_released() -> Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let tmp = tempfile::tempdir()?;
+    let store = fixture(tmp.path());
+    let guard = store.lock()?;
+    let old = partial_cleanup(&store)?;
+    let path = old.join("SKILL.md");
+    // Allow hash verification, but deny FILE_SHARE_DELETE until the app exits.
+    let reader = File::options().read(true).share_mode(1).open(&path)?;
+    drop(guard);
+    let error = store.lock().err().context("Locked file removed")?;
+    assert!(error.is::<CleanupRequired>());
+    assert!(format!("{error:#}").contains(&path.display().to_string()));
+    assert!(path.is_file() && store.root.join(PENDING).is_file());
+    drop(reader);
+    assert!(store.lock()?.recovered);
+    assert!(!old.exists() && !store.root.join(PENDING).exists());
+    Ok(())
+}
+
+#[test]
+fn cleanup_rejects_an_unrecorded_root_even_if_its_contents_match() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let store = fixture(tmp.path());
+    let guard = store.lock()?;
+    let old = partial_cleanup(&store)?;
+    let pending = store.root.join(PENDING);
+    let mut journal: Journal = serde_json::from_reader(File::open(&pending)?)?;
+    journal.prepared.clear();
+    journal.write(&store)?;
+    drop(guard);
+    assert!(store.lock().err().unwrap().is::<CleanupRequired>());
+    assert_eq!(fs::read_to_string(old.join("SKILL.md"))?, "one");
+    assert!(pending.is_file());
     Ok(())
 }

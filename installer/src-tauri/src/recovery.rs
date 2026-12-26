@@ -10,7 +10,13 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use tempfile::NamedTempFile;
 
+mod cleanup;
+use cleanup::Cleanup;
+pub use cleanup::CleanupRequired;
+
 const PENDING: &str = "pending.json";
+// A cleanup record may include several thousand files from bundled runtimes.
+const MAX_JOURNAL_BYTES: u64 = 16 * 1024 * 1024;
 
 #[derive(Debug)]
 pub struct RecoveryRequired;
@@ -35,6 +41,11 @@ struct Journal {
     before: Inventory,
     after: Option<Inventory>,
     moves: Vec<Movement>,
+    // dev.4 journals contain only the fields above.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    prepared: BTreeMap<PathBuf, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cleanup: Option<Cleanup>,
 }
 
 fn sync_parent(path: &Path) -> Result<()> {
@@ -49,6 +60,10 @@ impl Journal {
     fn write(&self, store: &Store) -> Result<()> {
         let mut out = NamedTempFile::new_in(&store.root)?;
         serde_json::to_writer(&mut out, self)?;
+        ensure!(
+            out.as_file().metadata()?.len() <= MAX_JOURNAL_BYTES,
+            "Recovery journal too large"
+        );
         out.as_file().sync_all()?;
         let path = store.root.join(PENDING);
         out.persist(&path)?;
@@ -105,7 +120,7 @@ impl Journal {
         );
         check_directory(&self.stage)?;
         ensure!(
-            self.stage.is_dir() && self.moves.len() <= 32,
+            (self.stage.is_dir() || self.cleanup.is_some()) && self.moves.len() <= 32,
             "Incomplete recovery journal"
         );
         for m in &self.moves {
@@ -174,7 +189,7 @@ pub fn recover(store: &Store) -> Result<bool> {
         return recover_legacy(store);
     }
     ensure!(
-        path.is_file() && path.metadata()?.len() <= 1024 * 1024,
+        path.is_file() && path.metadata()?.len() <= MAX_JOURNAL_BYTES,
         "Invalid recovery journal"
     );
     let mut journal: Journal = serde_json::from_reader(File::open(&path)?)?;
@@ -185,42 +200,64 @@ pub fn recover(store: &Store) -> Result<bool> {
     Ok(true)
 }
 
-fn remove_verified(dir: &Path, hash: &str) {
-    if dir.is_dir() && fingerprint(dir).is_ok_and(|actual| actual == hash) {
-        let _ = fs::remove_dir_all(dir);
-    }
-}
-
 impl Journal {
-    // Use the same checks during ordinary completion and on the next launch.
+    // Complete all renames and commit or undo first. A separate cleanup phase
+    // in the same atomic journal then survives deletions of individual files.
     fn finish(&mut self, store: &Store, committed: bool) -> Result<()> {
-        self.preflight(committed)?;
-        let cleanup: Vec<_> = self
-            .moves
-            .iter()
-            .filter_map(|m| {
+        if self.cleanup.is_none() {
+            self.preflight(committed)?;
+            if committed {
+                // Prepared copies now belong to the active installation.
+                self.prepared.clear();
+            }
+            for m in &self.moves {
                 let file = if committed { &m.to } else { &m.from };
-                (file.parent() == Some(self.stage.as_path()))
-                    .then(|| (file.clone(), m.hash.clone()))
-            })
-            .collect();
-        if !committed {
-            ensure!(
-                store.inventory()? == self.before,
-                "Inventory changed during recovery"
-            );
-            self.rollback(store)?;
+                if file.parent() == Some(self.stage.as_path()) {
+                    self.prepared.insert(file.clone(), m.hash.clone());
+                }
+            }
+            if !committed {
+                ensure!(
+                    store.inventory()? == self.before,
+                    "Inventory changed during recovery"
+                );
+                self.rollback(store)?;
+            }
         }
+        self.finish_cleanup(store)
+            .with_context(|| format!("Staging folder {}", self.stage.display()))
+            .with_context(|| CleanupRequired {
+                removed: AGENTS
+                    .iter()
+                    .filter_map(|&(id, name, _)| {
+                        let after = self.after.as_ref()?;
+                        (committed
+                            && self.before.active.contains_key(id)
+                            && !after.active.contains_key(id))
+                        .then_some(name)
+                    })
+                    .collect(),
+            })
+    }
+
+    fn finish_cleanup(&mut self, store: &Store) -> Result<()> {
+        let inventory = store.inventory()?;
+        ensure!(
+            self.after.as_ref().unwrap_or(&self.before) == &inventory,
+            "Inventory changed during cleanup"
+        );
+        if self.cleanup.is_none() {
+            self.cleanup = Some(Cleanup::capture(&self.stage, &self.prepared)?);
+            self.write(store)?;
+        }
+        self.cleanup
+            .as_ref()
+            .context("Missing cleanup record")?
+            .resume(&self.stage, &self.prepared)?;
         let path = store.root.join(PENDING);
         sync_parent(&path)?;
         fs::remove_file(&path)?;
-        sync_parent(&path)?;
-        // Unknown or changed files stay on disk, even after a successful commit.
-        for (dir, hash) in cleanup {
-            remove_verified(&dir, &hash);
-        }
-        let _ = fs::remove_dir(&self.stage);
-        Ok(())
+        sync_parent(&path)
     }
 }
 
@@ -252,7 +289,6 @@ fn recover_legacy(store: &Store) -> Result<bool> {
 pub struct Changes<'a> {
     store: &'a Store,
     journal: Journal,
-    prepared: BTreeMap<PathBuf, String>,
 }
 
 impl<'a> Changes<'a> {
@@ -270,8 +306,9 @@ impl<'a> Changes<'a> {
             .keep();
         Ok(Self {
             store,
-            prepared: BTreeMap::new(),
             journal: Journal {
+                prepared: BTreeMap::new(),
+                cleanup: None,
                 stage,
                 before,
                 after: None,
@@ -286,7 +323,7 @@ impl<'a> Changes<'a> {
     pub fn prepared_skill(&mut self, id: &str) -> Result<String> {
         let path = self.work(id);
         let hash = fingerprint(&path)?;
-        self.prepared.insert(path, hash.clone());
+        self.journal.prepared.insert(path, hash.clone());
         Ok(hash)
     }
 
@@ -338,16 +375,14 @@ impl<'a> Changes<'a> {
     }
 
     pub fn finish(mut self, result: Result<()>) -> Result<()> {
-        if exists(&self.store.root.join(PENDING))? {
+        if exists(&self.store.root.join(PENDING))? || !self.journal.prepared.is_empty() {
             self.journal
                 .finish(self.store, result.is_ok())
                 .context(RecoveryRequired)?;
+        } else {
+            // No managed file was moved. Leave unknown or partial input intact.
+            let _ = fs::remove_dir(&self.journal.stage);
         }
-        // A diagnostic may fail before the first rename.
-        for (path, hash) in &self.prepared {
-            remove_verified(path, hash);
-        }
-        let _ = fs::remove_dir(&self.journal.stage);
         result
     }
 }

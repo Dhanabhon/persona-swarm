@@ -9,8 +9,9 @@
   import fontLicense from '../../skills/persona-swarm/assets/fonts/OFL.txt?raw';
   import { english, thai } from './copy';
   import {
-    apply, diagnose, formatBytes, isPythonFailure, openLink, platformName, saveLanguage, status,
-    type Action, type Agent, type Language, type LanguagePreference, type PythonFailure, type Status, type View
+    apply, diagnose, failure, formatBytes, openLink, platformName, saveLanguage, status,
+    type Action, type Agent, type Backup, type Failure, type Language, type LanguagePreference,
+    type Paused, type Status, type View
   } from './manager';
 
   const menu = [
@@ -22,7 +23,8 @@
   let { preference }: { preference: LanguagePreference } = $props();
   let language = $derived(preference.language);
   let languageWarning = $state(false);
-  let recoveryPaused = $state(false);
+  let blocked = $state<Paused>();
+  let cleanupFinished = $state(false);
   let languageRevision = 0;
   let text = $derived(language === 'th' ? thai : english);
   let page = $state<View>('install');
@@ -33,7 +35,7 @@
   let trust = $state(false);
   let job = $state<Action | 'diagnose' | 'status' | null>('status');
   let completed = $state<Action | null>(null);
-  let error = $state<string | PythonFailure>('');
+  let error = $state<Failure>('');
   let report = $state<Awaited<ReturnType<typeof diagnose>>>();
   let request = $state<Action>('install');
   let dialog: HTMLDialogElement;
@@ -45,7 +47,8 @@
   let managed = $derived(agents.filter(a => a.state === 'managed'));
   let chosen = $derived(agents.filter(a => selected.includes(a.id)));
   let ready = $derived(!job && chosen.length > 0);
-  let canRestore = $derived(ready && chosen.every(a => a.state === 'managed' && a.canRollback));
+  let canRestore = $derived(ready && chosen.every(a =>
+    a.state === 'managed' && a.canRollback && a.previous?.available));
   let protectedCopies = $derived(agents.filter(a => !usable(a)));
   let hasExisting = $derived(protectedCopies.some(a => a.state === 'conflict'));
   let hasEdits = $derived(protectedCopies.some(a => a.state === 'modified'));
@@ -55,7 +58,8 @@
     (runtime === 'bundled' || validPath));
   let fileSize = $derived(info ? formatBytes(info.skillBytes * chosen.length +
     (runtime === 'bundled' ? info.runtimeBytes : 0)) : '');
-  let needsTrust = $derived(request === 'install' && runtime === 'existing');
+  let needsTrust = $derived(request === 'install' ? runtime === 'existing'
+    : request === 'rollback' && chosen.some(a => a.previous?.bundled === false));
 
   $effect(() => {
     document.documentElement.lang = language;
@@ -81,15 +85,25 @@
     selected = next === 'diagnostics' && managed[0] ? [managed[0].id] : [];
     report = undefined;
     completed = null;
+    cleanupFinished = false;
     error = '';
     content?.scrollTo(0, 0);
   }
 
-  function showError(reason: unknown) {
-    recoveryPaused = typeof reason === 'object' && reason !== null &&
-      'kind' in reason && reason.kind === 'recovery';
-    error = recoveryPaused && typeof reason === 'object' && reason && 'detail' in reason
-      ? String(reason.detail) : isPythonFailure(reason) ? reason : String(reason);
+  function isBlocking(reason: Failure): reason is Paused {
+    return typeof reason !== 'string' && (reason.kind === 'recovery' || reason.kind === 'cleanup');
+  }
+
+  function showError(reason: Failure) {
+    if (isBlocking(reason)) {
+      // A stale snapshot cannot be used for another action. Only a successful
+      // status scan may clear this warning, even if the user switches views.
+      blocked = reason;
+      info = undefined;
+      navigate(page);
+    } else {
+      error = reason;
+    }
     content?.scrollTo(0, 0);
   }
 
@@ -111,9 +125,14 @@
     try {
       info = await status();
       navigate(page);
+      cleanupFinished = blocked?.kind === 'cleanup';
+      blocked = undefined;
+      return true;
     } catch (reason) {
       info = undefined;
-      showError(reason);
+      navigate(page);
+      showError(failure(reason));
+      return false;
     } finally {
       job = null;
     }
@@ -127,18 +146,24 @@
   }
 
   async function confirm() {
-    if (job || !chosen.length || (needsTrust && !trust)) return;
+    if (!ready || (request === 'rollback' && !canRestore) || (needsTrust && !trust)) return;
     job = request;
     error = '';
     try {
-      info = await apply(request, chosen, runtime === 'bundled' ? null : executable.trim());
+      info = await apply(request, chosen, runtime === 'bundled' ? null : executable.trim(), trust);
       navigate(request === 'uninstall' && !managed.length ? 'install' : 'manage');
       completed = request;
-    } catch (reason) {
-      // Re-scan after a partial failure so a stale preview cannot be reused.
+    } catch (cause) {
+      const reason = failure(cause);
+      if (isBlocking(reason)) {
+        showError(reason);
+        return;
+      }
+      // Keep any new recovery error from the scan instead of replacing it
+      // with the original action error.
       const targets = chosen.map(a => a.id);
-      await refresh();
-      if (page === 'install' && isPythonFailure(reason)) {
+      if (!(await refresh())) return;
+      if (page === 'install' && typeof reason !== 'string' && 'packages' in reason) {
         selected = agents.filter(a => targets.includes(a.id) && usable(a)).map(a => a.id);
       }
       showError(reason);
@@ -156,7 +181,7 @@
     try {
       report = await diagnose(chosen[0].id);
     } catch (reason) {
-      showError(reason);
+      showError(failure(reason));
     } finally {
       job = null;
     }
@@ -167,12 +192,23 @@
     try {
       await openLink(target);
     } catch (reason) {
-      showError(reason);
+      showError(failure(reason));
     }
   }
 
   onMount(() => { void refresh(); });
 </script>
+
+{#snippet backupInfo(backup: Backup)}
+  <span class="backup">
+    <span class={['badge', backup.available ? 'success' : 'warn']}>{text.previous} v{backup.version}</span>
+    <span>{backup.bundled ? text.bundled : text.existing}</span>
+    <code>{backup.python}</code>
+    {#if !backup.available}
+      <span class="invalid">{backup.bundled ? text.unavailableBundled : text.unavailableExternal}</span>
+    {/if}
+  </span>
+{/snippet}
 
 {#snippet agentRow(agent: Agent)}
   <label class={['agent flex items-center gap-3', {active: selected.includes(agent.id), locked: !usable(agent)}]}>
@@ -198,13 +234,14 @@
       {#if page !== 'install' && agent.python}
         <code>{agent.bundled ? text.bundled : text.existing} · {agent.python}</code>
       {/if}
+      {#if page === 'manage' && agent.previous}
+        {@render backupInfo(agent.previous)}
+      {/if}
     </span>
     {#if page === 'install'}
       <span class={['badge', {warn: !usable(agent), success: agent.state === 'managed'}]}>
         {text.states[agent.state]}
       </span>
-    {:else if page === 'manage' && agent.canRollback}
-      <span class="badge success">{text.previous}</span>
     {/if}
   </label>
 {/snippet}
@@ -286,9 +323,20 @@
         <RefreshCw size={16} class={job === 'status' ? 'animate-spin' : ''} />{text.rescan}
       </button>
     </div>
-    {#if info?.recovered}
+    {#if blocked}
+      <div class="notice danger" role="alert" data-blocked={blocked.kind}>
+        <CircleAlert size={18} />
+        <div class="min-w-0 flex-1">
+          {#if blocked.removed?.length}
+            <div>{text.removedAgents} {blocked.removed.join(', ')}</div>
+          {/if}
+          <strong>{blocked.kind === 'cleanup' ? text.cleanup : text.recoveryPaused}</strong>
+          <pre>{blocked.detail}</pre>
+        </div>
+      </div>
+    {:else if cleanupFinished || info?.recovered}
       <div class="notice positive" role="status" data-recovered>
-        <CircleCheck size={18} /><span>{text.recovered}</span>
+        <CircleCheck size={18} /><span>{cleanupFinished ? text.cleanupFinished : text.recovered}</span>
       </div>
     {/if}
     {#if languageWarning}
@@ -301,15 +349,17 @@
         <CircleAlert size={18} />
         <div class="min-w-0 flex-1">
           {#if typeof error === 'string'}
-            <strong>{recoveryPaused ? text.recoveryPaused : text.error}</strong><pre>{error}</pre>
+            <strong>{text.error}</strong><pre>{error}</pre>
+          {:else if !('packages' in error)}
+            <strong>{text.backupChanged}</strong><pre>{error.detail}</pre>
           {:else}
-            <strong>{error.packages.length ? text.missing : text.pythonFailure}</strong>
+            <strong>{error.kind === 'launcher' ? text.launcher : error.packages.length ? text.missing : text.pythonFailure}</strong>
             {#if error.packages.length}
               <ul class="pins">
                 {#each error.packages as pin}<li><code>{pin}</code></li>{/each}
               </ul>
             {/if}
-            <p class="mt-2">{text.pythonHelp}</p>
+            <p class="mt-2">{error.kind === 'launcher' ? text.launcherHelp : text.pythonHelp}</p>
             {#if info?.payloadReady && ((page === 'install' && runtime === 'existing') ||
               (page === 'diagnostics' && chosen[0] && !chosen[0].bundled))}
               <div class="flex flex-wrap items-center gap-2 mt-3">
@@ -450,22 +500,27 @@
   <p class="intro">{request === 'install' ? text.installNotice : request === 'rollback' ? text.restoreNotice : text.removeNotice}</p>
   <div class="summary">
     {#each chosen as agent}
-      <div><strong>{agent.name}</strong><code>{agent.path}</code></div>
+      <div>
+        <strong>{agent.name}</strong><code>{agent.path}</code>
+        {#if request === 'rollback' && agent.previous}
+          {@render backupInfo(agent.previous)}
+        {/if}
+      </div>
     {/each}
     {#if info && request === 'install'}
       <div>
         <strong>{runtime === 'bundled' ? text.sharedRuntime : text.existing}</strong>
         <code>{runtime === 'bundled' ? info.runtimePath : executable.trim()}</code>
-        {#if needsTrust}
-          <label class="flex items-start gap-2 mt-3">
-            <input type="checkbox" disabled={!!job} bind:checked={trust} />
-            {text.trust}
-          </label>
-        {/if}
       </div>
       <div class="flex justify-between gap-4"><strong>{text.files}</strong>{fileSize}</div>
     {/if}
   </div>
+  {#if needsTrust}
+    <label class="flex items-start gap-2 mb-5">
+      <input class="mt-1" type="checkbox" disabled={!!job} bind:checked={trust} />
+      {request === 'rollback' ? text.restoreTrust : text.trust}
+    </label>
+  {/if}
   <div class="flex gap-3 justify-end items-center">
     <button disabled={!!job} class="secondary" onclick={() => dialog.close()}>
       {request === 'uninstall' ? text.keep : text.cancel}

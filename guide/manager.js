@@ -5,7 +5,7 @@ function managerGuide(lang) {
       "Manager เป็นแอปสำหรับผู้ที่อยากติดตั้งสกิลโดยไม่ต้องพิมพ์คำสั่ง เลือกใช้ Python ที่มาพร้อมแอปหรือชุดที่เตรียมไว้เองได้",
       "Manager is an optional desktop installer. Choose the Python included with the app or use an environment you already maintain."
     )],
-    ["note", t("v0.8.0-dev.4 อยู่ระหว่างพัฒนา", "v0.8.0-dev.4 is in development"), t(
+    ["note", t("v0.8.0-dev.5 อยู่ระหว่างพัฒนา", "v0.8.0-dev.5 is in development"), t(
       "Manager รุ่นนี้ใช้สำหรับทดสอบ ยังไม่มีตัวติดตั้งรุ่นเผยแพร่ หากต้องการใช้ Persona Swarm ตอนนี้ ให้ติดตั้งด้วย npx หรือเลือกวิธีอื่นด้านล่าง",
       "This Manager build is for testing. There is no public release yet. To use Persona Swarm today, install with npx or use the manual route below."
     )],
@@ -35,6 +35,10 @@ function managerGuide(lang) {
       "ถ้าใช้สภาพแวดล้อมเสมือน ให้เลือกไฟล์ Python ในโฟลเดอร์ `bin` หรือ `Scripts` ของชุดนั้น หากพาธหรือลิงก์ชี้ไปยัง Python ที่ Manager ดูแล หรือคุณใช้ Python ชุดนั้นสร้าง venv ให้เลือก “Python ที่ให้มาด้วย” เพื่อให้ Manager รู้ว่ายังมี Agent ใดใช้งานอยู่",
       "For a virtual environment, choose the Python launcher in its `bin` or `Scripts` folder. If a path or link points to Manager’s own Python, or you used it to create the venv, choose Bundled Python so Manager can track which agents still need it."
     )],
+    ["note", t("ตัวเรียกใช้ส่งต่อไปยัง Python อีกชุด", "Launcher forwards to another Python"), t(
+      "เลือกไฟล์ Python โดยตรง เช่น `.venv/bin/python` หรือ `.venv/Scripts/python.exe` ในชุดที่เชื่อถือได้ ถ้าเลือก shim หรือ wrapper ที่เปิด Python คนละพาธ Manager จะหยุดก่อนแทนที่สกิลเดิม",
+      "Select Python directly in a trusted environment, for example `.venv/bin/python` or `.venv/Scripts/python.exe`. If a shim or wrapper starts Python at a different path, Manager stops before replacing your existing skill."
+    )],
     ["link", t("ให้ Codex ตรวจความพร้อม หรือเตรียมสภาพแวดล้อมแยกเอง", "Check readiness in Codex or set up your own environment"), "#project/1"],
     ["h2", t("สำหรับผู้ทดสอบ Manager", "Testing a development build")],
     ["p", t(
@@ -42,10 +46,14 @@ function managerGuide(lang) {
       "Use only a trusted build that matches your operating system and processor. These are test targets. A device may still need additional system components."
     )],
     ["facts", [
-      ["macOS", "Apple Silicon / Intel · `.dmg`"],
-      ["Windows", "x64 · NSIS `.exe`"],
-      ["Linux", "x64 · `.AppImage` / `.deb`"]
+      ["macOS 13.3+", "Apple Silicon / Intel · `.dmg`"],
+      ["Windows", "x64 · NSIS `.exe` · WebView2"],
+      ["Linux", "x64 · `.AppImage` / `.deb` · GTK 3 · WebKitGTK 4.1"]
     ]],
+    ["p", t(
+      "รุ่นทดสอบนี้ยังไม่ได้ลงนามรับรองผู้เผยแพร่ กำหนด macOS ขั้นต่ำไว้ที่ 13.3 ตามเป้าหมาย Safari 16.4 ของหน้าจอแอป ยังต้องทดสอบบนเครื่องรุ่นขั้นต่ำ หาก Windows ยังไม่มี WebView2 อาจต้องใช้อินเทอร์เน็ตเพื่อติดตั้ง ส่วน AppImage บน Linux อาจต้องใช้ FUSE",
+      "These previews are unsigned. The macOS minimum of 13.3 matches the Safari 16.4 interface target. Testing on that minimum is still pending. Windows may need internet access to install WebView2. AppImage may require FUSE on Linux."
+    )],
     ["p", t(
       "เลือก `TH` หรือ `EN` ที่มุมขวาบนของ Manager แอปจะจำภาษาที่เลือกล่าสุดไว้สำหรับบัญชีนี้ ภาษาของรายงานยังใช้ค่าที่ตั้งไว้ในแต่ละโปรเจกต์ หากบันทึกไม่ได้ แอปจะแจ้งว่าใช้ภาษาที่เลือกได้เฉพาะครั้งนี้",
       "Choose `TH` or `EN` at the top right of Manager. The app remembers your last choice for this account. Each project keeps its own report language. If Manager cannot save the change, a warning tells you it applies only to this session."
@@ -101,6 +109,14 @@ function managerGuide(lang) {
     ["p", t(
       "กด “ดูรุ่นที่เผยแพร่” เพื่อดู GitHub Releases ด้วยตนเอง Manager ไม่ตรวจออนไลน์อัตโนมัติ การติดตั้งสกิลซ้ำผ่าน Manager จะเก็บสำเนาก่อนหน้าไว้หนึ่งรุ่น หากต้องการคืนค่า ให้เปิดหน้า “จัดการสกิล” แล้วเลือก “ย้อนกลับ” เมื่อมีสำเนาสำรอง",
       "Choose View releases to open GitHub Releases manually. Manager does not check online automatically. Reinstalling a managed skill keeps one previous copy. In Manage skills, select Restore when a backup is available."
+    )],
+    ["p", t(
+      "ตรวจเวอร์ชันและพาธ Python ของสำเนาสำรองแยกตาม Agent ถ้า Python เดิมหายไป ให้คืนชุดที่เชื่อถือได้ไว้ที่พาธเดิมแล้วกด “ตรวจอีกครั้ง” ก่อนย้อนกลับ ให้ยืนยันเฉพาะเมื่อเชื่อถือ Python ภายนอกทุกพาธที่แสดง หากข้อมูลเปลี่ยน ให้ตรวจรายการใหม่",
+      "Review the backup version and Python path for each agent. If the previous Python is missing, put the trusted environment back at its original path and select Refresh. Confirm only if you trust every external Python shown. Review the list again if it changes."
+    )],
+    ["note", t("ลบไฟล์ยังไม่ครบ", "Cleanup paused"), t(
+      "การเปลี่ยนแปลงอาจบันทึกแล้วแต่ยังมีไฟล์ค้าง ให้เก็บบันทึกไว้ ปิดแอปที่ใช้ไฟล์ตามพาธที่แสดง ตรวจสิทธิ์ แล้วกด “ลองอีกครั้ง” หรือเปิด Manager ใหม่ หากพบไฟล์ที่แก้ไขหรือเพิ่มเอง ให้หยุดและสำรองข้อมูลก่อน",
+      "The change may already be recorded while some files remain. Keep the records, close apps using the listed files, check permissions and select Try again or reopen Manager. If you find edited or added files, stop and back them up first."
     )],
     ["note", t("หากแอปปิดกลางคัน", "If an update was interrupted"), t(
       "เปิด Manager อีกครั้งเพื่อให้แอปตรวจและกู้คืนรายการที่ค้างอยู่ แล้วตรวจสอบระบบก่อนใช้งาน หากแอปไม่สามารถยืนยันได้ว่าไฟล์ใดปลอดภัย ให้หยุดและเก็บทั้งโฟลเดอร์สกิลและข้อมูลของ Manager ไว้ ตรวจสำเนาสำรองก่อนลองใหม่ เก็บ `pending.json`, `inventory.json` และไฟล์ที่ใช้กู้คืนไว้ให้ครบ",

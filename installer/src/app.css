@@ -153,6 +153,9 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--green); width:
 }
 .path input[aria-invalid="true"] { border-color: var(--error); }
 .invalid { color: var(--error); }
+.backup { display: block; margin-top: 8px; font-size: 13px; }
+.backup .badge { display: inline-block; margin-right: 6px; }
+.backup .invalid { display: block; margin-top: 4px; }
 .notice {
   border-radius: 10px;
   margin-top: 18px;
@@ -177,10 +180,10 @@ dialog {
   max-height: 90vh;
 }
 dialog::backdrop { background: #10262460; }
-.summary { margin-block: 20px; padding: 3px 16px; background: #f5f8f7; border-radius: 10px; }
+dialog[open][aria-labelledby="review-title"] { display: flex; flex-direction: column; }
+.summary { overflow-y: auto; min-height: 0; margin-block: 20px; padding: 3px 16px; background: #f5f8f7; border-radius: 10px; }
 .summary > div { padding-block: 11px; }
 .summary > div + div { border-top: 1px solid var(--line); }
-.summary label input { margin-top: 3px; }
 details { margin-top: 15px; }
 summary { color: var(--green); }
 @media (max-width: 940px) {

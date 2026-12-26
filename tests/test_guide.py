@@ -109,8 +109,15 @@ def test_bilingual_guide_offline(tmp_path):
                     status = "อยู่ระหว่างพัฒนา" if lang == "th" else "in development"
                     expect(page.locator(".notice").first).to_contain_text(status)
                     for term in (
-                        "v0.8.0-dev.4",
-                        "macOS",
+                        "v0.8.0-dev.5",
+                        "macOS 13.3+",
+                        "Safari 16.4",
+                        "WebView2",
+                        "WebKitGTK 4.1",
+                        ".venv/bin/python",
+                        "สำเนาสำรองแยกตาม Agent" if lang == "th" else "backup version",
+                        "Python ภายนอกทุกพาธ" if lang == "th" else "every external Python",
+                        "ลบไฟล์ยังไม่ครบ" if lang == "th" else "Cleanup paused",
                         "Windows",
                         "Linux",
                         "manager.state",

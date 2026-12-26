@@ -55,12 +55,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - uses: actions/setup-node@v7
         with:
           node-version: "22.22.3"
       - uses: pnpm/action-setup@v6
         with:
           version: "11.21.0"
+          cache: true
+          cache_dependency_path: installer/pnpm-lock.yaml
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -74,43 +78,62 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
           pnpm install --frozen-lockfile
           pnpm build
+      - name: Cache Rust dependencies for this host and target
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: installer/src-tauri
+          key: ${{ matrix.os }}-${{ matrix.target }}
+          cache-bin: false
+      - name: Cache pinned CPython archives, notices and wheels
+        id: runtime
+        uses: actions/cache@v5
+        with:
+          path: build/installer-cache
+          key: manager-runtime-v1-${{ matrix.target }}-${{ hashFiles('installer/runtime/**', 'tools/build_runtime.py') }}
+      # The Intel job tests the Intel host once. The cross job still builds
+      # and lints ARM code, verifies the app and includes native test inputs.
       - name: Test the bilingual guide and Manager interface offline
+        if: env.CROSS_ARM != 'yes'
         run: |
           python -m pip install '.[test]'
           python -m playwright install --only-shell chromium
           python -m pytest -q tests/test_guide.py
           python installer/tests/ui_smoke.py
-      - name: Build a host runtime and compare offline fixture scores
+      - name: Stage the pinned runtime for the requested target
+        run: |
+          flags=()
+          if [[ "${{ steps.runtime.outputs.cache-hit }}" == true ]]; then
+            flags+=(--offline)
+          fi
+          python tools/build_runtime.py --target "$TARGET" "${flags[@]}"
+      - name: Verify native package and compare offline fixture scores
+        if: env.CROSS_ARM != 'yes'
         run: |
           python -m pytest -q tests/test_manager_package.py
-          if [[ "$CROSS_ARM" == yes ]]; then
-            python tools/build_runtime.py --target x86_64-apple-darwin
-          else
-            python tools/build_runtime.py --target "$TARGET"
-          fi
           python tools/verify_package.py --compare-modeled
       - name: Check the Manager with the native payload embedded
+        if: env.CROSS_ARM != 'yes'
         working-directory: installer/src-tauri
         run: |
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
-      - name: Stage pinned Apple Silicon runtime on Intel
+      - name: Check the Apple Silicon target on Intel
         if: env.CROSS_ARM == 'yes'
+        working-directory: installer/src-tauri
         run: |
           rustup target add "$TARGET"
-          python tools/build_runtime.py --target "$TARGET"
-          cargo clippy --manifest-path installer/src-tauri/Cargo.toml --locked --all-targets --target "$TARGET" -- -D warnings
+          cargo clippy --locked --all-targets --target "$TARGET" -- -D warnings
       - name: Build unsigned installers
         working-directory: installer
         run: |
-          if [[ "$CROSS_ARM" == yes ]]; then
-            pnpm exec tauri build --ci --no-sign --target "$TARGET" --bundles app,dmg -- --locked
-          elif [[ "$RUNNER_OS" == "macOS" ]]; then
-            pnpm exec tauri build --ci --no-sign --bundles app,dmg -- --locked
-          else
-            pnpm exec tauri build --ci --no-sign --bundles "$BUNDLES" -- --locked
-          fi
+          # The frontend has already been built and checked above.
+          printf '%s\n' '{"build":{"beforeBuildCommand":null}}' > "$RUNNER_TEMP/ci-build.json"
+          target_args=()
+          if [[ "$CROSS_ARM" == yes ]]; then target_args+=(--target "$TARGET"); fi
+          formats="$BUNDLES"
+          if [[ "$RUNNER_OS" == macOS ]]; then formats=app,dmg; fi
+          pnpm exec tauri build --ci --no-sign --config "$RUNNER_TEMP/ci-build.json" "${target_args[@]}" --bundles "$formats" -- --locked
       - name: Collect each requested format and verify SHA-256 checksums
         run: |
           bundle="installer/src-tauri/target/release/bundle"
@@ -121,6 +144,8 @@ jobs:
             python tools/verify_mac_app.py "$bundle"/macos/*.app --target "$TARGET"
           fi
           python tools/manager_checksums.py "$BUNDLES" --bundle-dir "$bundle"
+          # Never put installer bundles in the dependency cache.
+          mv "$bundle" "$RUNNER_TEMP/manager-bundle"
           cd build/manager-preview
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             shasum -a 256 -c SHA256SUMS

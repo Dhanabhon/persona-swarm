@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Manager 0.8.0-dev.5 checks the running Python before replacement, shows backup versions and interpreter paths, and asks for trust before restoring an external Python. Interrupted cleanup can resume and warnings stay visible across tabs. Both Mac builds declare macOS 13.3. The bilingual guide and package checks cover the new behavior.
+- Reuse dependency caches and the compiled frontend in Manager preview builds. Run duplicate Intel host checks once while keeping separate ARM checks and native verification inputs.
 - Manager 0.8.0-dev.4 protects managed copies from Python cache issues, rejects ambiguous interpreter paths and links into its private runtime, and checks for interrupted updates on restart. The Thai and English guides cover safe commands and recovery.
 - Manager 0.8.0-dev.3 saves the selected interface language when you choose TH or EN so it survives an immediate quit. A warning explains when the choice can only be used for the current session.
 - Manager 0.8.0-dev.2 requires explicit agent selection, ignores empty agent folders, and explains how to keep or migrate an existing installation. Python dependency errors now show the required versions and a reviewed switch to bundled Python in Thai and English.

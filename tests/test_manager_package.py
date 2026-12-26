@@ -139,3 +139,32 @@ def test_mac_verification_rejects_a_different_app(tmp_path, builder):
     (tmp_path / "python.zip").write_bytes(b"unexpected runtime")
     with pytest.raises(ValueError, match="python archive"):
         verify_mac_app.verify(app, tmp_path, build.ARM_MAC)
+
+
+def test_minimum_matches_built_mac_app(builder):
+    import verify_mac_app as mac
+
+    build, _ = builder
+    config = json.loads((build.TAURI / "tauri.conf.json").read_text())
+    minimum = config["bundle"]["macOS"]["minimumSystemVersion"]
+    assert minimum == "13.3"
+    info = {"CFBundleShortVersionString": config["version"], "LSMinimumSystemVersion": minimum}
+    mac.check_plist(info, config["version"], minimum)
+    with pytest.raises(ValueError, match="version"):
+        mac.check_plist(info, "other", minimum)
+    with pytest.raises(ValueError, match="LSMinimumSystemVersion"):
+        mac.check_plist({**info, "LSMinimumSystemVersion": "10.13"}, config["version"], minimum)
+
+
+def test_check_macos_load_commands(builder):
+    import verify_mac_app as mac
+
+    legacy = "  cmd LC_VERSION_MIN_MACOSX\n cmdsize 16\n version 10.15\n sdk 14.0\n"
+    modern = "  cmd LC_BUILD_VERSION\n cmdsize 32\n platform 1\n minos 13.3.0\n sdk 26.0\n"
+    assert mac.check_minimum(legacy, "13.3", "python") == "10.15"
+    assert mac.check_minimum(modern, "13.3", "app") == "13.3.0"
+    with pytest.raises(ValueError, match="above declared"):
+        mac.check_minimum(modern.replace("13.3.0", "13.10"), "13.3", "app")
+    for invalid in ("", legacy + modern, "sdk 14.0\n"):
+        with pytest.raises(ValueError, match="Cannot identify"):
+            mac.check_minimum(invalid, "13.3", "app")

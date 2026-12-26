@@ -1,4 +1,8 @@
+mod backup;
 mod python_path;
+
+pub use backup::{Backup, BackupUnavailable};
+pub use python_path::LauncherMismatch;
 
 use crate::payload::{
     fingerprint, is_link, isolate_bytecode, matches_installation, unpack, Payload, TARGET, VERSION,
@@ -25,6 +29,7 @@ struct Agent {
     version: Option<String>,
     python: Option<PathBuf>,
     bundled: bool,
+    previous: Option<Backup>,
     can_rollback: bool,
 }
 
@@ -110,6 +115,13 @@ impl Manager<'_> {
                     }
                 }
             }
+            let previous = data.previous.get(id).map(|copy| {
+                let mut backup = Backup::describe(copy, &self.store, &data);
+                if let Some(key) = &copy.runtime {
+                    backup.available &= runtime_ok[key];
+                }
+                backup
+            });
             agents.push(Agent {
                 id,
                 name,
@@ -119,7 +131,8 @@ impl Manager<'_> {
                 version: current.map(|c| c.version.clone()),
                 python: current.map(|c| c.python.clone()),
                 bundled: current.is_some_and(|c| c.runtime.is_some()),
-                can_rollback: state == "managed" && data.previous.contains_key(id),
+                can_rollback: state == "managed" && previous.as_ref().is_some_and(|b| b.available),
+                previous,
             });
         }
         let meta = self.package.as_ref().map(|p| &p.meta);
@@ -176,6 +189,40 @@ impl Manager<'_> {
     }
 
     pub fn change(&self, ids: &[String], action: Action) -> Result<Status> {
+        // Tests of the internal lifecycle use the same review path as the UI.
+        #[cfg(test)]
+        if matches!(action, Action::Rollback) {
+            let expected = self
+                .status()?
+                .agents
+                .into_iter()
+                .filter(|agent| ids.iter().any(|id| id == agent.id))
+                .filter_map(|agent| agent.previous.map(|copy| (agent.id.to_owned(), copy)))
+                .collect();
+            return self.rollback_reviewed(ids, &expected, true);
+        }
+        ensure!(
+            !matches!(action, Action::Rollback),
+            "Review the backup before restoring"
+        );
+        self.change_checked(ids, action, None)
+    }
+
+    pub fn rollback_reviewed(
+        &self,
+        ids: &[String],
+        expected: &BTreeMap<String, Backup>,
+        trust: bool,
+    ) -> Result<Status> {
+        self.change_checked(ids, Action::Rollback, Some((expected, trust)))
+    }
+
+    fn change_checked(
+        &self,
+        ids: &[String],
+        action: Action,
+        review: Option<(&BTreeMap<String, Backup>, bool)>,
+    ) -> Result<Status> {
         ensure!(
             !ids.is_empty()
                 && ids.len() <= AGENTS.len()
@@ -184,6 +231,11 @@ impl Manager<'_> {
         );
         let guard = self.store.lock()?;
         let mut data = self.store.inventory()?;
+        // Compare every target under the transaction lock before running even
+        // the first interpreter. No path from the review request is executed.
+        if let Some((expected, trust)) = review {
+            backup::check_review(&self.store, &data, ids, expected, trust)?;
+        }
         for id in ids {
             let state = self
                 .store
@@ -192,14 +244,16 @@ impl Manager<'_> {
             if !matches!(action, Action::Install(_)) {
                 ensure!(state == "managed", "No managed copy for {id}");
             }
-            if matches!(action, Action::Rollback) {
-                ensure!(data.previous.contains_key(id), "No previous copy for {id}");
-            }
             if let Some(copy) = data.active.get(id) {
                 self.prepare_copy(&data, copy, &self.store.skill(id)?)?;
             }
             if let Some(copy) = data.previous.get(id) {
-                self.prepare_copy(&data, copy, &self.store.previous(id))?;
+                let prepared = self.prepare_copy(&data, copy, &self.store.previous(id));
+                if matches!(action, Action::Rollback) {
+                    prepared.with_context(|| BackupUnavailable::new(id, &copy.python))?;
+                } else {
+                    prepared?;
+                }
             }
         }
         let mut changes = Changes::new(&self.store)?;
@@ -281,9 +335,10 @@ impl Manager<'_> {
                 let before = data.previous.remove(id).context("Backup missing")?;
                 if before.runtime.is_none() {
                     python_path::independent(&before.python, &self.store, data)
-                        .context(PythonCheck::default())?;
+                        .with_context(|| BackupUnavailable::new(id, &before.python))?;
                 }
-                doctor(&before.python, &previous, id)?;
+                doctor(&before.python, &previous, id)
+                    .with_context(|| BackupUnavailable::new(id, &before.python))?;
                 let temporary = changes.work(id);
                 let current = &data.active[id].hash;
                 changes.relocate_checked(&path, &temporary, current)?;
@@ -359,6 +414,10 @@ impl std::fmt::Display for PythonCheck {
 
 fn doctor(python: &Path, skill: &Path, id: &str) -> Result<String> {
     let (success, value) = python_report(python, skill, id).context(PythonCheck::default())?;
+    // Staging has no active marker. Check the actual launcher before a
+    // forwarding shim can replace a working copy or prompt dependency fixes
+    // in the wrong environment.
+    python_path::check_reported(python, value["python"].as_str())?;
     if !success || value["ok"] != true {
         // Read pins from this copy, including when restoring an older skill.
         let pins = std::fs::read_to_string(skill.join("requirements.txt")).unwrap_or_default();

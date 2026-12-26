@@ -1,6 +1,6 @@
 //! Check interpreter ownership without replacing a user's venv launcher by its target.
 use crate::store::{Inventory, Store};
-use anyhow::{ensure, Result};
+use anyhow::{ensure, Context, Result};
 use same_file::is_same_file;
 use std::path::{Component, Path};
 
@@ -9,6 +9,49 @@ const MANAGED_EXE: &str = if cfg!(windows) {
 } else {
     "bin/python3"
 };
+
+#[derive(Debug)]
+pub struct LauncherMismatch;
+impl std::fmt::Display for LauncherMismatch {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Select the Python executable directly, without a forwarding launcher")
+    }
+}
+
+// Match the account marker's pathlib.Path comparison. Resolving links would
+// collapse a venv's launcher and the base Python into the same interpreter.
+fn same_launcher(selected: &Path, reported: &Path) -> bool {
+    #[cfg(windows)]
+    {
+        let folded = |part: Component<'_>| part.as_os_str().to_string_lossy().to_lowercase();
+        selected
+            .components()
+            .map(folded)
+            .eq(reported.components().map(folded))
+    }
+    #[cfg(not(windows))]
+    {
+        // pathlib preserves exactly two initial POSIX separators, which
+        // std::path otherwise treats as a single root.
+        let double_root = |path: &Path| {
+            let bytes = path.as_os_str().as_encoded_bytes();
+            bytes.starts_with(b"//") && !bytes.starts_with(b"///")
+        };
+        selected == reported && double_root(selected) == double_root(reported)
+    }
+}
+
+pub(super) fn check_reported(selected: &Path, reported: Option<&str>) -> Result<()> {
+    if reported.is_some_and(|path| same_launcher(selected, Path::new(path))) {
+        return Ok(());
+    }
+    Err(anyhow::anyhow!(
+        "Selected {} · sys.executable {}",
+        selected.display(),
+        reported.unwrap_or("(missing)")
+    ))
+    .context(LauncherMismatch)
+}
 
 pub(super) fn validate(path: &Path) -> Result<()> {
     ensure!(
@@ -21,6 +64,14 @@ pub(super) fn validate(path: &Path) -> Result<()> {
                 .is_some_and(|s| s.to_ascii_lowercase().starts_with("python")),
         "Choose an absolute path to a trusted Python executable without parent components"
     );
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        ensure!(
+            path.metadata()?.permissions().mode() & 0o111 != 0,
+            "Python is not executable"
+        );
+    }
     #[cfg(windows)]
     ensure!(
         path.extension()
@@ -127,6 +178,16 @@ mod tests {
     use super::*;
     use std::fs;
 
+    fn executable(path: &Path, contents: &[u8]) -> Result<()> {
+        fs::write(path, contents)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(path, fs::Permissions::from_mode(0o755))?;
+        }
+        Ok(())
+    }
+
     #[test]
     fn reject_parent_components_and_managed_file_aliases() -> Result<()> {
         let tmp = tempfile::tempdir()?;
@@ -137,13 +198,13 @@ mod tests {
         let key = "0".repeat(64);
         let managed = store.runtime(&key)?.join(MANAGED_EXE);
         fs::create_dir_all(managed.parent().unwrap())?;
-        fs::write(&managed, b"managed")?;
+        executable(&managed, b"managed")?;
         let mut data = Inventory::default();
         data.runtimes.insert(key, "fixture".into());
         let external = tmp.path().join("User Python");
         fs::create_dir(&external)?;
         let python = external.join("python.exe");
-        fs::write(&python, b"external")?;
+        executable(&python, b"external")?;
         independent(&python, &store, &data)?;
         let parent = external.join("..").join("User Python/python.exe");
         assert!(parent.is_file());
@@ -174,7 +235,7 @@ mod tests {
         let managed = runtime.join(MANAGED_EXE);
         let base = managed.parent().unwrap();
         fs::create_dir_all(base)?;
-        fs::write(&managed, b"managed")?;
+        executable(&managed, b"managed")?;
         let mut data = Inventory::default();
         data.runtimes.insert(key, "fixture".into());
         let venv = tmp.path().join("My Project");
@@ -254,6 +315,71 @@ mod tests {
         assert!(!bundled.exists());
         assert!(launcher.is_symlink());
         assert!(external.join(&package.meta.python).is_file());
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod reported_tests {
+    use super::*;
+
+    #[test]
+    fn require_reported_launcher_path() {
+        let selected = if cfg!(windows) {
+            r"C:\project\Scripts\python.exe"
+        } else {
+            "/project/bin/python3"
+        };
+        let path = Path::new(selected);
+        assert!(check_reported(path, Some(selected)).is_ok());
+        assert!(check_reported(path, None).is_err());
+        assert!(check_reported(path, Some(&selected.replace("project", "base"))).is_err());
+        #[cfg(windows)]
+        {
+            assert!(check_reported(path, Some("c:/PROJECT/Scripts/python.exe")).is_ok());
+            assert!(check_reported(path, Some("D:/project/Scripts/python.exe")).is_err());
+            assert!(check_reported(path, Some("C:project/Scripts/python.exe")).is_err());
+        }
+        #[cfg(unix)]
+        {
+            assert!(check_reported(path, Some("/PROJECT/bin/python3")).is_err());
+            assert!(check_reported(path, Some("//project/bin/python3")).is_err());
+            assert!(check_reported(path, Some("/project/./bin//python3")).is_ok());
+        }
+    }
+
+    #[cfg(all(has_payload, unix))]
+    #[test]
+    fn forwarding_shim_is_refused_before_a_working_copy_is_replaced() -> Result<()> {
+        use crate::manager::Action;
+        use crate::payload::unpack;
+        use std::fs;
+        use std::os::unix::fs::PermissionsExt;
+        let (_tmp, m) = crate::tests::sandbox()?;
+        let ids = ["codex".to_owned()];
+        let pkg = m.package.as_ref().unwrap();
+        let external = m.store.home.join("External");
+        unpack(pkg.python, &external, pkg.meta.python_bytes)?;
+        let python = external.join(&pkg.meta.python);
+        m.change(&ids, Action::Install(Some(python.clone())))?;
+        let before = m.store.inventory()?;
+        let launcher = external.join("python3");
+        fs::write(
+            &launcher,
+            b"#!/bin/sh\nexec \"$(dirname \"$0\")/bin/python3\" \"$@\"\n",
+        )?;
+        fs::set_permissions(&launcher, fs::Permissions::from_mode(0o755))?;
+        let err = m
+            .change(&ids, Action::Install(Some(launcher.clone())))
+            .err()
+            .expect("forwarding launcher");
+        assert!(err.is::<LauncherMismatch>(), "{err:#}");
+        let detail = format!("{err:#}");
+        assert!(detail.contains(&python.display().to_string()));
+        assert!(detail.contains(&launcher.display().to_string()));
+        assert!(m.store.inventory()? == before);
+        assert!(!m.store.previous("codex").exists());
+        m.diagnose("codex")?;
         Ok(())
     }
 }

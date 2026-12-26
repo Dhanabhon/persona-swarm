@@ -200,8 +200,8 @@ The two tracks can proceed independently. The optional Manager preview can be te
 | A2 | Bundle pinned standalone CPython and wheels with the same self-contained skill. | Offline doctor, initialization and preview in English and Thai, with Python and Node absent from PATH. |
 | A3 | Provide a Thai and English desktop interface with a review step and diagnostics. | First-time users can complete setup without typing terminal commands and identify what will change. |
 | A4 | Install once per account for selected agents. Preserve npx, manual copies and user-managed environments. | Two projects work without reinstalling. Conflicts stop before replacement. System Python, PATH and project history are preserved. |
-| A5 | Build and verify Apple Silicon and Intel DMGs, Windows x64 NSIS and Linux x64 AppImage and deb. | Native build, clean-machine checks, matching offline scorecards, license review, checksums and platform trust checks for each advertised download. |
-| A6 | Reinstall, restore the previous copy and remove selected installations. | Exercise interrupted updates, shared runtimes, modified files and uninstall in disposable accounts. Verify the old and new installation paths independently. |
+| A5 | Build and verify macOS 13.3+ Apple Silicon and Intel DMGs, Windows x64 NSIS and Linux x64 AppImage and deb. | Native build, clean-machine checks, matching offline scorecards, license review, checksums and platform trust checks for each advertised download. |
+| A6 | Reinstall, restore the previous copy and remove selected installations. | Exercise interrupted updates, persistent warnings, reviewed external Python restores, shared runtimes, modified files and resumable cleanup in disposable accounts. Verify the old and new installation paths independently. |
 
 The [Manager development guide](installer/README.md) covers the preview. Apply the [Manager evaluation plan](docs/manager-evaluation.md) per target. Keep the existing installation channels usable throughout. Approve public distribution separately after testing.
 

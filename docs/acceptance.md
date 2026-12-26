@@ -2,6 +2,10 @@
 
 ## v0.8.0 Manager development preview
 
+The [dev.5 test matrix](manager-evaluation.md#retest-the-080-dev5-preview) covers the current preview. Record results by commit and target, separating hosted checks from clean installations.
+
+### Historical dev.1 results
+
 The local Apple Silicon build of **0.8.0-dev.1** produced a DMG and an app bundle. The DMG passed disk image verification and SHA-256 comparison. macOS opened the app in a temporary home and reported its 1080 × 790 window. No Developer ID signing, notarization or public release has taken place. See the [evaluation plan](manager-evaluation.md) for the remaining checks.
 
 | Scope | Evidence | Limits |

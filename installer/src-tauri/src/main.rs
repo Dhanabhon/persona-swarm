@@ -7,14 +7,28 @@ mod recovery;
 mod store;
 
 use language::{InitialLanguage, Language, Preferences};
-use manager::{Action, Manager, Status};
+use manager::{Action, Backup, Manager, Status};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 fn command_error(err: anyhow::Error) -> Value {
     let detail = format!("{err:#}");
-    if err.is::<recovery::RecoveryRequired>() {
-        return json!({"kind": "recovery", "detail": detail});
+    // A committed cleanup failure may also carry RecoveryRequired context.
+    if let Some(paused) = err.downcast_ref::<recovery::CleanupRequired>() {
+        return json!({"kind":"cleanup", "detail":detail, "removed":paused.removed});
+    }
+    let kind = if err.is::<recovery::RecoveryRequired>() {
+        Some("recovery")
+    } else if err.is::<manager::BackupUnavailable>() {
+        Some("backup")
+    } else if err.is::<manager::LauncherMismatch>() {
+        Some("launcher")
+    } else {
+        None
+    };
+    if let Some(kind) = kind {
+        return json!({"kind": kind, "detail": detail});
     }
     if let Some(manager::PythonCheck(packages)) = err.downcast_ref() {
         json!({ "kind": "python", "packages": packages, "detail": detail })
@@ -77,8 +91,12 @@ async fn uninstall(agents: Vec<String>) -> Result<Status, Value> {
 }
 
 #[tauri::command]
-async fn rollback(agents: Vec<String>) -> Result<Status, Value> {
-    execute(move |app| app.change(&agents, Action::Rollback)).await
+async fn rollback(
+    agents: Vec<String>,
+    expected: BTreeMap<String, Backup>,
+    trust: bool,
+) -> Result<Status, Value> {
+    execute(move |app| app.rollback_reviewed(&agents, &expected, trust)).await
 }
 
 #[tauri::command]

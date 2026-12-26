@@ -197,7 +197,7 @@ const referenceChapters = {
         ['Windows', '`%LOCALAPPDATA%\\PersonaSwarm`'],
         ['Linux', '`$XDG_DATA_HOME/PersonaSwarm` · `~/.local/share/PersonaSwarm`']
       ]],
-      ['p', 'เก็บ `pending.json`, `inventory.json`, `install-*` และ `previous` ไว้ด้วยกัน อย่าลบไฟล์เพื่อรีเซ็ตสถานะ หากต้องกู้คืนเอง ให้ใช้สำเนาสำรองที่ตรวจสอบแล้ว เก็บไฟล์ที่แก้เองและปลายทางของลิงก์ไว้ครบ'],
+      ['p', 'คำเตือนและพาธที่ค้างจะยังแสดงเมื่อเปลี่ยนหน้า หากลบไฟล์ยังไม่ครบ ให้ปิดแอปที่ใช้งานไฟล์ ตรวจสิทธิ์แล้วกด “ลองอีกครั้ง” เก็บ `pending.json`, `inventory.json`, `install-*` และ `previous` ไว้ด้วยกัน อย่าลบไฟล์เพื่อรีเซ็ตสถานะ หากต้องกู้คืนเอง ให้ใช้สำเนาสำรองที่ตรวจสอบแล้ว เก็บไฟล์ที่แก้เองและปลายทางของลิงก์ไว้ครบ'],
       ['link', 'ตรวจสำเนาที่ใช้งานและพาธ Python', '#manager/3'],
       ['note', 'ส่งข้อมูลเท่าที่จำเป็น', 'หากต้องแจ้งปัญหา ให้ระบุเวอร์ชัน คำสั่ง และข้อความผิดพลาดที่ลบข้อมูลส่วนตัวแล้ว เก็บกุญแจเข้าถึง ไฟล์ต้นฉบับ และรายงานภายในไว้ในเครื่อง'],
       ['link', 'ดูวิธีแก้ปัญหาเพิ่มเติม', 'https://github.com/Dhanabhon/persona-swarm/blob/main/docs/troubleshooting.md'],
@@ -238,7 +238,7 @@ const referenceChapters = {
         ['Windows', '`%LOCALAPPDATA%\\PersonaSwarm`'],
         ['Linux', '`$XDG_DATA_HOME/PersonaSwarm` · `~/.local/share/PersonaSwarm`']
       ]],
-      ['p', 'Keep `pending.json`, `inventory.json`, `install-*` and `previous` together. Avoid deleting files to reset the installation. For manual recovery, use a verified backup and preserve local edits and linked targets.'],
+      ['p', 'Warnings and paths remain visible across tabs. If cleanup paused, close apps using the files, check permissions and select Try again. Keep `pending.json`, `inventory.json`, `install-*` and `previous` together. Avoid deleting files to reset the installation. For manual recovery, use a verified backup and preserve local edits and linked targets.'],
       ['link', 'Check the active copy and Python path', '#manager/3'],
       ['note', 'Share only what is necessary', 'When reporting a problem, include the version, command and sanitized error. Keep credentials, original recordings and private reports on your machine.'],
       ['link', 'More troubleshooting steps', 'https://github.com/Dhanabhon/persona-swarm/blob/main/docs/troubleshooting.md'],

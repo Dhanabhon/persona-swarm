@@ -20,20 +20,26 @@ Use a clean snapshot per trial. Include both a ready machine and a machine missi
 
 | Target | Packages | Additional scenarios |
 | --- | --- | --- |
-| macOS Apple Silicon | DMG | Open the app from Applications after ejecting the volume. Check quarantine and signing. |
-| macOS Intel | DMG | Repeat on Intel hardware, including an account with spaces in its home path. |
+| macOS 13.3+ Apple Silicon | DMG | Open the app from Applications after ejecting the volume. Check quarantine and signing. |
+| macOS 13.3+ Intel | DMG | Repeat on Intel hardware, including an account with spaces in its home path. |
 | Windows x64 | NSIS EXE | Standard account, WebView2 installed or missing, long paths and files held open. |
 | Linux x64 | AppImage and deb | Test both formats separately, including missing desktop libraries and FUSE. Record OS package permissions. |
 
 For each format, run a clean install in Thai and English. Include Thai characters and spaces in paths, an existing project, a fresh project and a conflicting manual skill. Check Codex, Claude Code and Cursor separately where available. Record unavailable host/OS combinations as **unverified**. A successful build or a local configuration file cannot establish agent support.
 
-### Retest the 0.8.0-dev.4 preview
+### Retest the 0.8.0-dev.5 preview
+
+For both Mac DMGs, check `LSMinimumSystemVersion` is 13.3 and every checked Mach-O deployment target is at most 13.3. Test WebKit, installation and recovery on a clean 13.3 system before claiming minimum-version compatibility. Record WebView2 availability on Windows and GTK 3, WebKitGTK 4.1 and any FUSE requirement on Linux.
 
 Repeat these checks through the packaged app in both languages. Record the observed result separately for each target. Retain the earlier language, agent selection, dependency and installation checks.
 
 | Scenario | Pass condition |
 | --- | --- |
 | Bytecode and local edits | Copy the guide’s terminal commands in both languages. Check that managed files remain unchanged and Diagnostics, reinstall and removal work. Repeat with a recognized legacy cache in the skill or runtime. Verify that cache data is preserved separately. An unrelated file, invalid cache, source edit or link must remain protected. |
+| Forwarding launcher | Install with a trusted external interpreter, then try a wrapper reporting a different `sys.executable`. Refuse the replacement. The original installation still passes Diagnostics. Repeat with a genuine independent venv. |
+| Incomplete cleanup | Make the installed scripts read-only or hold a Windows file open. Require a warning with paths and preserved records. Release the lock, retry and verify no leftovers. Repeat with edited and added files, interrupted cleanup and a full test volume. Preserve unrecognized content. |
+| Backup review | Use external Python, reinstall with bundled Python and move the original interpreter. Require a disabled restore with the previous path. Restore the path, review each agent’s version and interpreter and require explicit trust before executing external Python. Reject a stale review. |
+| Persistent warning | With recovery blocked, switch tabs and languages. The warning, path and retry action must survive navigation and a failed retry. Clear only on a successful retry. |
 | Shared interpreter | Install one agent with Bundled Python. For another agent try Existing Python via a path or link back to that runtime. Repeat with a venv created from the bundle using a copied launcher. Manager must refuse both and accept an independent compatible venv. Select Bundled Python explicitly, then remove one agent at a time in either order. The remaining installation must still pass Diagnostics. Include an older aliased setup and verify that its interpreter survives while needed. |
 | Interpreter path | Choose an absolute path containing a `..` segment. Confirm rejection before any installation change. Retry with a valid external venv launcher. Confirm the selected launcher is retained. In a fresh session check the installed skill, interpreter and `manager.state` of `active`. |
 | Interrupted operation | In a disposable snapshot, interrupt installation, update, restore and removal at each move and inventory write. Reopen and check the resulting skill, runtime, backups, inventory and project bytes. Verify recovery is repeatable. Include an interrupted undo after a failed same-version reinstall, and edits before a move, before commit and before cleanup. With an unexpected destination or changed files, require safe refusal and preserved data. Distinguish simulated disk states from process termination or power loss. |

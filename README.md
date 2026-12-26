@@ -254,9 +254,9 @@ npx skills add Dhanabhon/persona-swarm --skill persona-swarm -g -a codex
 
 Open a fresh Codex session in your product folder and send **`$persona-swarm doctor`**. Python 3.11+ handles local validation, scoring and reports. The agent can run it for you. If the environment is ready, continue to [your first evaluation](#first-evaluation). Repeat the check when changing projects. A working environment can serve multiple projects.
 
-**Optional desktop installation · v0.8.0-dev.4 preview**
+**Optional desktop installation · v0.8.0-dev.5 preview**
 
-[Persona Swarm Manager](docs/installation.md#optional-persona-swarm-manager) offers an isolated Python or an existing trusted interpreter. It targets macOS, Windows and Linux. No public Manager download is available yet. If testing Manager, use **Bundled Python** for the shared runtime. For manual commands against a managed skill, use the selected interpreter with `-BEs -X utf8` to prevent Python from writing bytecode into the installation. See [development builds](installer/README.md) and [how we test installation](docs/manager-evaluation.md).
+[Persona Swarm Manager](docs/installation.md#optional-persona-swarm-manager) offers an isolated Python or an existing trusted interpreter. It targets macOS 13.3+ (Apple Silicon or Intel), Windows x64 with WebView2 and Linux x64 with GTK 3 and WebKitGTK 4.1. No public Manager download is available yet. If testing Manager, use **Bundled Python** for the shared runtime. For manual commands against a managed skill, use the selected interpreter with `-BEs -X utf8` to prevent Python from writing bytecode into the installation. See [development builds](installer/README.md) and [how we test installation](docs/manager-evaluation.md).
 
 ### Optional project environment
 
